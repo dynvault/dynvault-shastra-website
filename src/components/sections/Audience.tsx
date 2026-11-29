@@ -5,21 +5,24 @@ import styles from "./Audience.module.css";
 
 const SECTION_ID = "audience";
 
-/** Who it is for, set as one typographic run; the primary segment leads. */
+/** The v2 audience section: a numbered list; the primary segment leads. */
 export function Audience() {
   return (
-    <Section id={SECTION_ID} className={styles.section}>
-      <div className={styles.inner}>
+    <Section id={SECTION_ID}>
+      <div className={styles.grid}>
         <SectionHeading sectionId={SECTION_ID} index={chapters.audience} eyebrow={audience.eyebrow} title={audience.title} />
 
-        <ul role="list" className={styles.segments} data-reveal="">
-          {audience.segments.map((segment) => (
-            <li key={segment.name} className={styles.segment} data-primary={segment.primary || undefined}>
+        <ol role="list" className={styles.segments} data-reveal-stagger="">
+          {audience.segments.map((segment, index) => (
+            <li key={segment.name} className={styles.segment}>
+              <span className={`${styles.index} numeric`} aria-hidden="true">
+                {index + 1}
+              </span>
               <span className={styles.name}>{segment.name}</span>
               {segment.primary ? <span className={styles.primary}>Primary focus</span> : null}
             </li>
           ))}
-        </ul>
+        </ol>
       </div>
     </Section>
   );

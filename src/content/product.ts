@@ -60,8 +60,6 @@ export const problem = {
   eyebrow: "The problem",
   title: ["Fifteen years to grow.", "One night to lose."],
   lead: "High-value trees are prime targets, and today’s protection can’t keep up.",
-  /** Labels for the headline's scale graphic (it restates the headline only). */
-  scale: { grow: "Fifteen years to grow", lose: "One night" },
   points: [
     {
       title: "Trees are stolen every year",

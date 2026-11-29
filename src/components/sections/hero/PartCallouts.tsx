@@ -69,7 +69,7 @@ function resolve(slots: Slot[], extent: (s: Size) => number, min: number, max: n
 
 /**
  * Callouts for the exploded tracker. Each part gets a dot on its silhouette
- * edge, a short leader and a numbered tag. In landscape each tag sits just
+ * edge, a short leader and a tag (styled as the v2 hero's pill labels). In landscape each tag sits just
  * above or below its own part (alternating), moved past any larger neighbour
  * it would otherwise cover, and kept inside the visible stage; in portrait,
  * in a column to the right of the assembly. Tags never sit on the model.
@@ -197,7 +197,6 @@ export function PartCallouts({ parts, listenerRef, ready }: PartCalloutsProps) {
           <span className={styles.dot} />
           <span className={styles.leader} />
           <span className={styles.tag} data-tag="">
-            <span className={`${styles.number} numeric`}>{String(index + 1).padStart(2, "0")}</span>
             {item.label}
           </span>
         </li>

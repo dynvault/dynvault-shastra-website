@@ -14,9 +14,22 @@
   background: var(--color-surface-muted);
 }
 
+.mist {
+  background: linear-gradient(180deg, var(--color-white) 0%, var(--emerald-mist) 100%);
+}
+
 .emerald {
   background: var(--color-emerald);
   color: var(--color-on-emerald);
+}
+
+/* Slides over the previous section like a sheet of paper (v2). */
+.sheet {
+  --sheet-radius: clamp(1.5rem, 4vw, 3rem);
+  z-index: 2;
+  margin-top: calc(var(--sheet-radius) * -1);
+  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+  box-shadow: 0 -24px 48px -32px color-mix(in srgb, var(--color-emerald) 60%, transparent);
 }
 
 /* --- Chapter label ------------------------------------------------------- */

@@ -1,17 +1,23 @@
 /* ==========================================================================
-   Hero story
+   Hero story (restored from v2, 1cc886c)
    Base styles: a normal stacked layout (no JS, reduced motion).
-   Story mode (html.js + motion allowed): a pinned, full-viewport white
-   studio where the 3D tracker turns and separates while copy cross-fades.
+   Story mode (html.js + motion allowed): a pinned, full-viewport stage where
+   the 3D tracker turns and separates while copy cross-fades.
+
+   The hero is one of the page's emerald chapters (with the gateway and the
+   close). Its ground is built only from v4 tokens: emerald, its deep tone
+   and a light lift at the top, all tints of the brand palette.
    ========================================================================== */
 
-/* A white product studio: the tracker is the darkest thing in view, so it
-   reads first. Emerald carries the type; tangerine only the pulse, the
-   primary action and the part markers. */
 .hero {
+  /* Lightest emerald used under text: Tangerine 4.6:1, White 10:1 on it. */
+  --emerald-lift: color-mix(in oklab, var(--color-emerald) 92%, var(--color-white));
   position: relative;
-  background: var(--color-white);
-  color: var(--color-emerald);
+  background:
+    radial-gradient(110% 70% at 50% -10%, var(--emerald-lift) 0%, transparent 62%),
+    linear-gradient(180deg, var(--color-emerald) 0%, var(--emerald-deep) 100%);
+  background-color: var(--color-emerald);
+  color: var(--color-white);
 }
 
 .stage {
@@ -26,23 +32,44 @@
   transform-origin: 50% 30%;
 }
 
-/* Studio light: one soft emerald pool where the product stands, nothing
-   else. Kept at 6% emerald so secondary text stays ≥ 4.8:1 even inside it. */
 .backdrop {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  --light-at: 72% 58%;
-  background: radial-gradient(
-    ellipse 30% 34% at var(--light-at),
-    color-mix(in oklab, var(--color-emerald) 6%, var(--color-white)) 0%,
-    transparent 75%
-  );
+  /* Where the light pools: behind the tracker (moved under it on portrait). */
+  --light-at: 70% 46%;
+  background:
+    /* Soft light pooling behind the tracker. Kept at 86% emerald so tangerine
+       eyebrow text stays above 4.5:1 wherever it overlaps. */
+    radial-gradient(
+      ellipse 46% 52% at var(--light-at),
+      color-mix(in oklab, var(--color-emerald) 86%, var(--color-white)) 0%,
+      transparent 70%
+    ),
+    /* Faint sunrise warmth low on the right. */
+    radial-gradient(
+      ellipse 55% 40% at 88% 104%,
+      color-mix(in srgb, var(--color-tangerine) 16%, transparent) 0%,
+      transparent 70%
+    );
+}
+
+/* Fine technical grid, faded towards the edges. */
+.backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, color-mix(in srgb, var(--color-white) 5%, transparent) 1px, transparent 1px) 0 0 /
+      6rem 6rem,
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-white) 5%, transparent) 1px, transparent 1px) 0 0 /
+      6rem 6rem;
+  mask-image: radial-gradient(ellipse 80% 70% at 60% 50%, #000 30%, transparent 80%);
 }
 
 @media (max-aspect-ratio: 17/20) {
   .backdrop {
-    --light-at: 50% 76%;
+    --light-at: 50% 74%;
   }
 }
 
@@ -117,154 +144,127 @@
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
-  font-size: var(--text-label);
+  gap: var(--space-2);
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: var(--tracking-label);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-text-secondary);
+  color: var(--color-tangerine);
 }
 
-/* A short tangerine signal before the label: the heartbeat, at rest. */
-.eyebrowMark {
-  width: var(--space-6);
-  height: 2px;
-  background: var(--color-tangerine);
-}
-
+/* v2 type values, pinned here so the v4 scale elsewhere does not alter it. */
 .title {
-  font-size: var(--text-display);
-  font-weight: 600;
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
+  max-width: 11ch;
+  font-size: clamp(2.75rem, 1.6rem + 5vw, 5.5rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
 }
 
 .titleLine {
-  display: block;
-  white-space: nowrap;
-}
-
-.titleLine:last-child {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.2em;
+  gap: 0.18em;
+  white-space: nowrap;
+  color: var(--color-tangerine);
 }
 
-/* The heartbeat is the one tangerine element in the headline. */
 .pulse {
-  --pulse-light: var(--color-tangerine);
-  --pulse-halo: var(--color-tangerine);
-  width: 1.6em;
-  height: 0.5em;
-  color: color-mix(in oklab, var(--color-emerald) 40%, var(--color-white));
+  width: 2em;
+  height: 0.58em;
+  color: var(--color-white);
   flex-shrink: 0;
 }
 
 .lead {
-  max-width: 31rem;
+  max-width: 34rem;
   font-size: var(--text-lead);
-  line-height: 1.55;
-  color: var(--color-text-secondary);
+  color: var(--color-on-emerald-secondary);
 }
 
 .lead strong {
   font-weight: 600;
-  color: var(--color-emerald);
+  color: var(--color-white);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) var(--space-8);
-  margin-top: var(--space-2);
-}
-
-/* --- Facts bar ------------------------------------------------------------ */
-
-.factsBar {
-  position: relative;
-  order: 3;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-6);
+  gap: var(--space-3);
 }
 
 .facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, max-content));
-  gap: var(--space-6) clamp(var(--space-6), 4vw, var(--space-16));
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+  margin-top: var(--space-4);
   padding-top: var(--space-5);
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-on-emerald-border);
+  max-width: 36rem;
 }
 
 .fact {
-  display: grid;
-  align-content: start;
+  display: flex;
+  flex-direction: column-reverse;
   gap: var(--space-1);
-}
-
-.fact > dd {
-  order: -1;
 }
 
 .factValue {
   font-family: var(--font-display);
-  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.625rem);
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1.1;
 }
 
 .factLabel {
-  max-width: 13rem;
-  font-size: var(--text-small);
-  line-height: 1.4;
-  color: var(--color-text-secondary);
-}
-
-.cue {
-  display: none;
+  font-size: var(--text-label);
+  color: var(--color-on-emerald-secondary);
 }
 
 /* --- Inside copy ---------------------------------------------------------- */
 
 .inside {
   position: relative;
-  order: 4;
-  display: grid;
-  gap: var(--space-5);
-}
-
-.insideHead {
+  order: 3;
   display: grid;
   gap: var(--space-4);
 }
 
 .insideTitle {
-  max-width: 16ch;
-  font-size: var(--text-h2);
+  max-width: 22ch;
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: -0.018em;
 }
 
 .accent {
-  color: var(--color-text-secondary);
+  color: var(--color-tangerine);
 }
 
 .insideText {
-  max-width: 34rem;
+  max-width: 40rem;
   font-size: var(--text-lead);
-  line-height: 1.55;
-  color: var(--color-text-secondary);
+  color: var(--color-on-emerald-secondary);
+}
+
+/* Part callouts: PartCallouts (v4 placement engine) in its emerald tone. */
+
+/* --- Cue + tagline -------------------------------------------------------- */
+
+.cue {
+  display: none;
 }
 
 .tagline {
-  order: 5;
-  font-family: var(--font-display);
-  font-size: var(--text-h3);
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  color: var(--color-text-secondary);
+  order: 4;
+  justify-self: center;
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--color-on-emerald-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-small);
+  font-style: italic;
+  color: var(--color-on-emerald-secondary);
 }
 
 /* ==========================================================================
@@ -288,7 +288,7 @@
 
   /* Poster sits where the 3D model first appears. */
   :global(html.js) .poster {
-    padding: 22svh 8% 14svh 54%;
+    padding: 22svh 8% 6svh 52%;
   }
 
   :global(html.js) .fallbackExploded {
@@ -297,14 +297,13 @@
   }
 
   :global(html.js) .posterExploded {
-    padding: 46svh 6% 8svh;
+    padding: 48svh 6% 8svh;
   }
 
   :global(html.js) .intro {
     position: absolute;
     inset: 0;
     padding-top: var(--header-height);
-    padding-bottom: clamp(7rem, 16svh, 10rem);
     pointer-events: none;
   }
 
@@ -312,57 +311,36 @@
     pointer-events: auto;
   }
 
-  :global(html.js) .factsBar {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: clamp(var(--space-6), 5svh, var(--space-12));
-  }
-
-  :global(html.js) .cue {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding-bottom: var(--space-1);
-    font-size: var(--text-label);
-    font-weight: 600;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--color-text-secondary);
-  }
-
-  :global(html.js) .cueLine {
-    position: relative;
-    width: var(--space-10);
-    height: 1px;
-    overflow: hidden;
-    background: var(--color-border);
-  }
-
-  /* A light runs along the cue line: the same signal as the heartbeat. */
-  :global(html.js) .cueLine::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--color-tangerine);
-    transform: translateX(-100%);
-    animation: cue 2.4s var(--ease-in-out) infinite;
-  }
-
   :global(html.js) .inside {
     position: absolute;
-    top: calc(var(--header-height) + clamp(var(--space-6), 6svh, var(--space-16)));
+    top: calc(var(--header-height) + 8svh);
     left: 0;
     right: 0;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
-    align-items: end;
-    column-gap: var(--space-16);
+    justify-items: center;
+    text-align: center;
     visibility: hidden;
   }
 
-  :global(html.js) .insideText {
-    justify-self: end;
-    font-size: var(--text-body);
+  :global(html.js) .cue {
+    position: absolute;
+    left: 50%;
+    bottom: var(--space-6);
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-label);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-on-emerald-secondary);
+    transform: translateX(-50%);
+  }
+
+  :global(html.js) .cueLine {
+    width: 1px;
+    height: 2.5rem;
+    background: linear-gradient(var(--color-tangerine), transparent);
+    transform-origin: top;
+    animation: cue 2.2s var(--ease-out) infinite;
   }
 
   :global(html.js) .tagline {
@@ -371,77 +349,50 @@
 
   @keyframes cue {
     0% {
-      transform: translateX(-100%);
+      transform: scaleY(0);
     }
-    60%,
+    50% {
+      transform: scaleY(1);
+      transform-origin: top;
+    }
+    51% {
+      transform-origin: bottom;
+    }
     100% {
-      transform: translateX(100%);
+      transform: scaleY(0);
+      transform-origin: bottom;
     }
   }
 }
 
-/* Short landscape screens: drop the facts so the stage stays uncluttered. */
-@media (prefers-reduced-motion: no-preference) and (min-aspect-ratio: 17/20) and (max-height: 699px) {
-  :global(html.js) .facts {
-    display: none;
-  }
-
-  :global(html.js) .intro {
-    padding-bottom: var(--space-16);
-  }
-}
-
-/* Portrait screens: copy on top, tracker below; it explodes vertically with
-   callouts in a column to its right. */
+/* Portrait screens: copy on top, tracker below; it explodes vertically. */
 @media (prefers-reduced-motion: no-preference) and (max-aspect-ratio: 17/20) {
   :global(html.js) .intro {
     align-content: start;
     padding-top: calc(var(--header-height) + var(--space-6));
-    padding-bottom: 0;
     gap: var(--space-4);
   }
 
-  :global(html.js) .title {
-    font-size: clamp(2.5rem, 1.2rem + 6.4vw, 4.75rem);
-  }
-
-  :global(html.js) .lead {
-    font-size: var(--text-body);
-    max-width: 34rem;
-  }
-
-  :global(html.js) .actions {
-    margin-top: 0;
+  :global(html.js) .intro .facts,
+  :global(html.js) .intro .lead {
+    display: none;
   }
 
   :global(html.js) .poster {
-    padding: 52svh 15% 12svh;
+    padding: 48svh 15% 6svh;
   }
 
   :global(html.js) .posterExploded {
     padding: 52svh 4% 10svh;
   }
 
-  :global(html.js) .factsBar {
-    justify-content: center;
-  }
-
-  :global(html.js) .facts {
-    display: none;
-  }
-
   :global(html.js) .inside {
-    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    text-align: left;
+    padding-right: 40%;
   }
 
   :global(html.js) .insideText {
-    display: none;
-  }
-}
-
-/* Short portrait phones: the lead gives way to the product. */
-@media (prefers-reduced-motion: no-preference) and (max-aspect-ratio: 17/20) and (max-height: 820px) {
-  :global(html.js) .lead {
     display: none;
   }
 }
@@ -457,7 +408,6 @@
   }
 
   .intro,
-  .factsBar,
   .inside {
     grid-column: 1;
   }

@@ -38,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${inter.variable} ${interTight.variable}`}
-      data-header-tone="light"
+      data-header-tone="dark"
       suppressHydrationWarning
     >
       <head>

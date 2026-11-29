@@ -11,7 +11,7 @@
   height: var(--header-height);
   color: var(--header-fg);
   /* Over the top of the hero the bar is invisible; the logo and links sit
-     directly on the white product studio. */
+     directly on the emerald hero (header tone starts "dark"). */
   background: transparent;
   box-shadow: inset 0 -1px 0 transparent;
   transition:

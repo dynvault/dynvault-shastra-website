@@ -1,0 +1,36 @@
+.list {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-8) var(--space-6);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md);
+  background: var(--color-emerald);
+  color: var(--color-tangerine);
+}
+
+.title {
+  font-size: var(--text-h3);
+  letter-spacing: -0.015em;
+}
+
+.text {
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+}

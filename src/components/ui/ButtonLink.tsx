@@ -6,9 +6,10 @@ type ButtonLinkProps = {
   /**
    * primary: the single key action (tangerine).
    * secondary: solid emerald, for light grounds.
+   * outline-on-dark: a hairline-outlined secondary action on emerald (hero).
    * text / text-on-dark: an understated link with an arrow.
    */
-  variant?: "primary" | "secondary" | "text" | "text-on-dark";
+  variant?: "primary" | "secondary" | "outline-on-dark" | "text" | "text-on-dark";
   /** Arrow direction; "down" for in-page anchors to a later section. */
   arrow?: "right" | "down" | "none";
   className?: string;

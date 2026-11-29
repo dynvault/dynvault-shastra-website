@@ -2,13 +2,16 @@ import styles from "./Section.module.css";
 
 /**
  * Section grounds. White is the default; `muted` is a faint emerald tint for
- * rhythm; `emerald` is reserved for the few deliberate brand chapters.
+ * rhythm and `mist` the same tint as a soft white-to-mint fall (v2 sections);
+ * `emerald` is reserved for the few deliberate brand chapters.
  */
-export type SectionTone = "light" | "muted" | "emerald";
+export type SectionTone = "light" | "muted" | "mist" | "emerald";
 
 type SectionProps = {
   id: string;
   tone?: SectionTone;
+  /** Slides over the previous section with rounded top corners (v2). */
+  sheet?: boolean;
   className?: string;
   /** Wrap children in the page container (default true). */
   contained?: boolean;
@@ -16,9 +19,11 @@ type SectionProps = {
 };
 
 /** Page section landmark. Its heading must use `headingId(id)`. */
-export function Section({ id, tone = "light", className, contained = true, children }: SectionProps) {
+export function Section({ id, tone = "light", sheet = false, className, contained = true, children }: SectionProps) {
   const dark = tone === "emerald";
-  const classes = [styles.section, styles[tone], dark && styles.dark, className].filter(Boolean).join(" ");
+  const classes = [styles.section, styles[tone], dark && styles.dark, sheet && styles.sheet, className]
+    .filter(Boolean)
+    .join(" ");
   return (
     <section
       id={id}
