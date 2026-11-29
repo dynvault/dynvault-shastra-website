@@ -1,30 +1,16 @@
-/* Set on the emerald "night" environment (Section tone="emerald"). */
+/* Set on the emerald "night" ground (Section tone="emerald"). */
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-6);
-  font-size: var(--text-label);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-on-emerald-secondary);
-}
-
-.eyebrow::before {
-  content: "";
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--color-tangerine);
+.head {
+  display: grid;
+  gap: var(--space-8);
 }
 
 .statement {
-  max-width: 16ch;
-  font-size: clamp(2.75rem, 1.4rem + 6vw, 7rem);
-  line-height: 0.98;
-  letter-spacing: -0.035em;
+  max-width: 15ch;
+  font-size: var(--text-statement);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
 }
 
 .line {
@@ -38,38 +24,104 @@
 }
 
 .lead {
-  max-width: 32rem;
-  margin-top: var(--space-8);
+  max-width: 30rem;
   font-size: var(--text-lead);
+  line-height: 1.55;
   color: var(--color-on-emerald-secondary);
 }
 
+/* --- Scale: fifteen years against one night ------------------------------ */
+
+.scale {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-2);
+  margin-top: clamp(var(--space-16), 7vw, var(--space-24));
+}
+
+.years,
+.night {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.yearsBar {
+  display: flex;
+  justify-content: space-between;
+  height: 1.5rem;
+  border-bottom: 1px solid var(--color-on-emerald-secondary);
+  transform-origin: left;
+}
+
+.tick {
+  width: 1px;
+  height: 0.75rem;
+  margin-top: auto;
+  background: var(--color-on-emerald-secondary);
+}
+
+.tick:first-child,
+.tick:last-child {
+  height: 100%;
+}
+
+.nightBar {
+  width: clamp(0.5rem, 1vw, 0.875rem);
+  height: 1.5rem;
+  background: var(--color-tangerine);
+}
+
+.scaleLabel {
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-on-emerald-secondary);
+}
+
+.night .scaleLabel {
+  justify-self: end;
+  color: var(--color-tangerine);
+}
+
+/* --- Points ---------------------------------------------------------------- */
+
 .points {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: var(--space-10) var(--space-8);
-  margin-top: clamp(var(--space-16), 8vw, var(--space-24));
+  margin-top: clamp(var(--space-16), 6vw, var(--space-20));
 }
 
 .point {
   display: grid;
   align-content: start;
   gap: var(--space-3);
-  padding-top: var(--space-6);
+  padding-top: var(--space-5);
   border-top: 1px solid var(--color-on-emerald-border);
 }
 
 .point[data-focus] {
-  border-top: 3px solid var(--color-tangerine);
-  padding-top: calc(var(--space-6) - 2px);
+  border-top-color: var(--color-tangerine);
+  box-shadow: inset 0 1px 0 var(--color-tangerine);
 }
 
-.number {
-  font-family: var(--font-display);
-  font-size: var(--text-small);
-  font-weight: 700;
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-label);
+  font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--color-on-emerald-secondary);
+}
+
+.focus {
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-tangerine);
 }
 
 .title {
@@ -77,20 +129,39 @@
   letter-spacing: -0.015em;
 }
 
-.badge {
-  display: inline-block;
-  margin-left: var(--space-2);
-  padding: 0.125rem var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--color-tangerine);
-  color: var(--color-emerald);
-  font-family: var(--font-body);
-  font-size: var(--text-label);
-  font-weight: 600;
-  letter-spacing: 0;
-  vertical-align: 0.2em;
+.text {
+  font-size: var(--text-small);
+  line-height: 1.55;
+  color: var(--color-on-emerald-secondary);
 }
 
-.text {
-  color: var(--color-on-emerald-secondary);
+@media (min-width: 900px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+    grid-template-areas:
+      "label label"
+      "statement lead";
+    align-items: end;
+    column-gap: var(--space-16);
+  }
+
+  .head > :first-child {
+    grid-area: label;
+  }
+
+  .statement {
+    grid-area: statement;
+  }
+
+  .lead {
+    grid-area: lead;
+    padding-bottom: 0.6em;
+  }
+}
+
+@media (max-width: 599px) {
+  .scaleLabel {
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+  }
 }

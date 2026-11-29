@@ -1,84 +1,121 @@
+/* The close: emerald, continuing without a seam into the footer. */
 .section {
   position: relative;
-  z-index: 2;
-  margin-top: calc(var(--sheet-radius) * -1);
-  padding-block: clamp(var(--space-24), 12vw, 10rem);
-  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
-  background: var(--env-horizon);
-  background-color: var(--color-emerald);
+  padding-top: clamp(var(--space-24), 11vw, 11rem);
+  padding-bottom: clamp(var(--space-16), 7vw, var(--space-24));
+  background: var(--color-emerald);
   color: var(--color-white);
-  overflow: hidden;
+  overflow-x: clip;
 }
 
-/* Full-width heartbeat trace behind the content. */
+.head {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-on-emerald-secondary);
+}
+
+.eyebrowMark {
+  width: var(--space-6);
+  height: 2px;
+  background: var(--color-tangerine);
+}
+
+.title {
+  max-width: 17ch;
+  font-size: var(--text-statement);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+}
+
+.line {
+  display: block;
+}
+
+.line:last-child {
+  color: var(--color-on-emerald-secondary);
+}
+
+/* --- Trace -------------------------------------------------------------------- */
+
 .trace {
-  position: absolute;
-  left: 0;
-  top: 50%;
+  margin-block: clamp(var(--space-10), 5vw, var(--space-16));
+}
+
+.traceSvg {
   width: 100%;
-  height: clamp(8rem, 22vw, 16rem);
-  transform: translateY(-50%);
+  height: clamp(4.5rem, 9vw, 7.5rem);
+  overflow: visible;
   fill: none;
-  pointer-events: none;
+  transform-origin: left;
 }
 
 .traceBase {
-  stroke: color-mix(in srgb, var(--color-white) 9%, transparent);
-  stroke-width: 2;
+  stroke: color-mix(in srgb, var(--color-white) 34%, var(--color-emerald));
+  stroke-width: 1.25;
+  stroke-linejoin: round;
 }
 
+/* A short tangerine light that rides the trace and lands on the beat. */
 .tracePulse {
   stroke: var(--color-tangerine);
-  stroke-width: 2.5;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 0.14 0.86;
-  stroke-dashoffset: 0.14;
-  opacity: 0.55;
+  stroke-dasharray: 0.12 1.2;
+  stroke-dashoffset: 0.12;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .tracePulse {
-    animation: trace 4s linear infinite;
+    animation: trace 5s var(--ease-in-out) infinite;
   }
 }
 
 @keyframes trace {
-  to {
-    stroke-dashoffset: -0.86;
+  0% {
+    stroke-dashoffset: 0.12;
+  }
+  70%,
+  100% {
+    stroke-dashoffset: -1;
   }
 }
 
-.inner {
-  position: relative;
+/* --- Action --------------------------------------------------------------------- */
+
+.action {
   display: grid;
-  justify-items: center;
-  gap: var(--space-5);
-  text-align: center;
-}
-
-.logo {
-  margin-bottom: var(--space-6);
-}
-
-.eyebrow {
-  font-size: var(--text-label);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-tangerine);
-}
-
-.title {
-  max-width: 16ch;
-  font-size: clamp(2.5rem, 1.4rem + 4.5vw, 5.5rem);
-  line-height: 1;
-  letter-spacing: -0.035em;
+  gap: var(--space-8);
+  align-items: center;
 }
 
 .lead {
-  max-width: var(--text-max);
-  margin-bottom: var(--space-4);
+  max-width: 28rem;
   font-size: var(--text-lead);
+  line-height: 1.5;
   color: var(--color-on-emerald-secondary);
+}
+
+.button {
+  justify-self: start;
+  min-height: 3.5rem;
+  padding-inline: var(--space-8) var(--space-6);
+  font-size: var(--text-body);
+}
+
+@media (min-width: 768px) {
+  .action {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
 }

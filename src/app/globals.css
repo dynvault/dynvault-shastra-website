@@ -8,17 +8,16 @@
 
    Hierarchy (DESIGN.md §3):
      Primary   White      the dominant foundation: most surfaces
-     Secondary Emerald    identity: text, selected brand chapters
-                          (How it works, Mobile app, the close), detail
-     Tertiary  Tangerine  a rare accent: key action, pulse, light
+     Secondary Emerald    identity: all type, three deliberate emerald
+                          chapters (Problem, Gateway, the close)
+     Tertiary  Tangerine  a rare signal: the heartbeat, the key action,
+                          focus, the active state
 
    Contrast notes (WCAG):
      Emerald on White ........ 12.3 : 1
      text-secondary on White ..  5.3 : 1   (5.0 on surface-muted)
-     on-emerald-secondary .....  7.8 : 1   on Emerald
-     Gradient extremes (verified): White 10:1 and Tangerine 4.6:1 on
-     --emerald-lift; Emerald 11.3:1 and text-secondary 4.9:1 on
-     --tangerine-warm; White 10.7:1 on the tangerine horizon glow.
+     on-emerald-secondary .....  7.8 : 1   on Emerald (6.9 on emerald-deep
+                                            is higher: deep is darker)
      Tangerine on Emerald .....  5.7 : 1
      Emerald on Tangerine .....  5.7 : 1   (button text)
      White on Tangerine .......  2.2 : 1   — never use
@@ -37,59 +36,38 @@
   --color-surface: var(--color-white);
   --color-surface-muted: color-mix(in srgb, var(--color-emerald) 4%, var(--color-white));
   --color-border: color-mix(in srgb, var(--color-emerald) 14%, var(--color-white));
+  --color-rule-strong: color-mix(in srgb, var(--color-emerald) 32%, var(--color-white));
   --color-on-emerald: var(--color-white);
   --color-on-emerald-secondary: color-mix(in srgb, var(--color-white) 76%, var(--color-emerald));
   --color-on-emerald-border: color-mix(in srgb, var(--color-white) 18%, var(--color-emerald));
-  --color-on-emerald-surface: color-mix(in srgb, var(--color-white) 7%, var(--color-emerald));
+  --color-on-emerald-surface: color-mix(in srgb, var(--color-white) 6%, var(--color-emerald));
 
-  /* Tonal scale — tonal variations of the brand colours only. OKLab mixing
-     keeps Emerald's hue while changing lightness. */
+  /* Tonal scale — OKLab mixing keeps Emerald's hue while changing lightness. */
   --emerald-deep: color-mix(in oklab, var(--color-emerald), black 32%);
-  /* Lightest emerald used under text: Tangerine 4.6:1, White 10:1 on it. */
-  --emerald-lift: color-mix(in oklab, var(--color-emerald) 92%, var(--color-white));
-  --emerald-glow: color-mix(in oklab, var(--color-emerald) 48%, var(--color-white));
   --emerald-mist: color-mix(in oklab, var(--color-emerald) 6%, var(--color-white));
-  --tangerine-warm: color-mix(in oklab, var(--color-tangerine) 12%, var(--color-white));
-  --tangerine-haze: color-mix(in srgb, var(--color-tangerine) 26%, transparent);
-
-  /* Environments — layered gradients per section character.
-     Text contrast is checked at the darkest/lightest point of each gradient. */
-
-  /* Hero product studio: white, with emerald light pooling under the
-     product and a faint warm horizon. At its deepest point (≈ 6% emerald):
-     Emerald 11.1:1, text-secondary 4.8:1. */
-  --env-studio:
-    radial-gradient(120% 60% at 50% 118%, var(--emerald-mist) 0%, transparent 70%),
-    linear-gradient(180deg, var(--color-white) 0%, var(--color-white) 55%, color-mix(in oklab, var(--emerald-mist) 60%, var(--color-white)) 100%);
-  --env-emerald:
-    radial-gradient(110% 70% at 50% -10%, var(--emerald-lift) 0%, transparent 62%),
-    linear-gradient(180deg, var(--color-emerald) 0%, var(--emerald-deep) 100%);
-  --env-horizon:
-    radial-gradient(75% 42% at 50% 108%, var(--tangerine-haze) 0%, transparent 72%),
-    radial-gradient(110% 70% at 50% -10%, var(--emerald-lift) 0%, transparent 62%),
-    linear-gradient(180deg, var(--color-emerald) 0%, var(--emerald-deep) 100%);
-  /* White with a single warm light in one corner: tangerine as light, not fill. */
-  --env-dawn:
-    radial-gradient(55% 50% at 92% 8%, color-mix(in oklab, var(--tangerine-warm) 80%, var(--color-white)) 0%, transparent 70%),
-    var(--color-white);
-  --env-mist: linear-gradient(180deg, var(--color-white) 0%, var(--emerald-mist) 100%);
-  --env-light: var(--color-white);
 
   /* Typography */
   --font-body: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-inter-tight), var(--font-body);
 
-  --text-display: clamp(2.75rem, 1.6rem + 5vw, 5.5rem);
-  --text-h2: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
-  --text-h3: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
-  --text-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  /* One scale for the whole page. Display is the hero headline only;
+     statement is reserved for the two typographic chapters (Problem, close). */
+  --text-display: clamp(2.75rem, 1.55rem + 4.6vw, 6rem);
+  --text-statement: clamp(2.5rem, 1.35rem + 4.4vw, 5.5rem);
+  --text-h2: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+  --text-h3: clamp(1.125rem, 1.06rem + 0.3vw, 1.3125rem);
+  --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
   --text-body: 1rem;
   --text-small: 0.875rem;
-  --text-label: 0.8125rem;
+  --text-label: 0.75rem;
 
-  --leading-tight: 1.04;
-  --leading-heading: 1.1;
+  --leading-tight: 0.98;
+  --leading-heading: 1.06;
   --leading-body: 1.6;
+
+  --tracking-display: -0.038em;
+  --tracking-heading: -0.028em;
+  --tracking-label: 0.14em;
 
   /* Spacing — 4px base */
   --space-1: 0.25rem;
@@ -105,26 +83,28 @@
   --space-20: 5rem;
   --space-24: 6rem;
   --space-32: 8rem;
+  --space-40: 10rem;
 
-  --section-space: clamp(var(--space-20), 6vw + var(--space-8), var(--space-32));
-  --page-gutter: clamp(var(--space-5), 4vw, var(--space-12));
-  --page-max: 80rem;
-  --text-max: 38rem;
+  --section-space: clamp(var(--space-20), 5vw + var(--space-12), var(--space-40));
+  --page-gutter: clamp(var(--space-5), 4vw, var(--space-16));
+  --page-max: 82rem;
+  --text-max: 36rem;
 
-  /* Shape */
+  /* Shape — restrained, consistent radii. */
+  --radius-xs: 0.25rem;
   --radius-sm: 0.5rem;
-  --radius-md: 0.875rem;
-  --radius-lg: 1.5rem;
-  --radius-xl: 2rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
   --radius-pill: 999px;
-  --sheet-radius: clamp(1.5rem, 4vw, 3rem);
 
   --header-height: 4.5rem;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --duration-fast: 160ms;
   --duration-base: 280ms;
+  --duration-slow: 520ms;
 }
 
 /* --- Base ---------------------------------------------------------------- */
@@ -156,6 +136,7 @@ body {
   font-family: var(--font-body);
   font-size: var(--text-body);
   line-height: var(--leading-body);
+  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
@@ -165,9 +146,9 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
   line-height: var(--leading-heading);
-  letter-spacing: -0.018em;
+  letter-spacing: var(--tracking-heading);
   text-wrap: balance;
 }
 
@@ -185,10 +166,18 @@ a {
   color: inherit;
 }
 
+button {
+  font: inherit;
+}
+
 ul[role="list"],
 ol[role="list"] {
   list-style: none;
   padding: 0;
+}
+
+dd {
+  margin: 0;
 }
 
 ::selection {
@@ -197,9 +186,9 @@ ol[role="list"] {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-tangerine);
+  outline: 2px solid var(--color-tangerine);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
 }
 
 /* --- Utilities ------------------------------------------------------------ */
@@ -209,6 +198,11 @@ ol[role="list"] {
   max-width: calc(var(--page-max) + var(--page-gutter) * 2);
   margin-inline: auto;
   padding-inline: var(--page-gutter);
+}
+
+/* Technical numerals: specs, indices, measurements. */
+.numeric {
+  font-variant-numeric: tabular-nums;
 }
 
 .visually-hidden {
@@ -229,7 +223,7 @@ ol[role="list"] {
   left: var(--space-3);
   z-index: 100;
   padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--color-tangerine);
   color: var(--color-emerald);
   font-weight: 600;
@@ -239,6 +233,11 @@ ol[role="list"] {
 
 .skip-link:focus-visible {
   transform: none;
+}
+
+/* Mobile navigation open: the page underneath stays put. */
+html[data-menu-open] body {
+  overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {

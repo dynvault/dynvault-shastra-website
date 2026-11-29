@@ -6,16 +6,17 @@ import { NavLinks } from "./NavLinks";
 import styles from "./SiteHeader.module.css";
 
 /**
- * Fixed header that adapts to the section beneath it: light-on-emerald over
- * dark sections, emerald-on-white elsewhere (driven by html[data-header-tone]).
+ * Fixed header. Transparent over the top of the hero, then a quiet white
+ * (or emerald, over emerald chapters) bar once the page scrolls. Driven by
+ * html[data-scrolled] and html[data-header-tone] (see ScrollEffects).
  */
 export function SiteHeader() {
   return (
     <header className={styles.header}>
       <div className={`container ${styles.inner}`}>
         <a href="#top" className={styles.brand} aria-label="SHASTRA, back to top">
-          <Logo variant="white" height={22} className={styles.logoOnDark} />
-          <Logo variant="emerald" height={22} className={styles.logoOnLight} />
+          <Logo variant="white" height={20} className={styles.logoOnDark} eager />
+          <Logo variant="emerald" height={20} className={styles.logoOnLight} eager />
         </a>
 
         <nav aria-label="Primary" className={styles.desktopNav}>
@@ -26,10 +27,9 @@ export function SiteHeader() {
           <ButtonLink href={site.contact.href} className={styles.cta}>
             {site.contact.label}
           </ButtonLink>
-          <MobileNav items={navItems} contact={site.contact} />
+          <MobileNav items={navItems} contact={site.contact} company={site.company} />
         </div>
       </div>
-      <span className={styles.progress} data-scroll-progress="" aria-hidden="true" />
     </header>
   );
 }

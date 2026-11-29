@@ -12,19 +12,18 @@ import { registerLenis } from "@/lib/scroll";
  * - lerp 0.14: responsive, with a short settle rather than long inertia.
  * - Touch keeps native scrolling (syncTouch off), so mobile feels like mobile.
  * - Lenis honours prefers-reduced-motion itself (1:1 scrolling, instant
- *   anchor jumps). Anchor links are handled with a header offset.
+ *   anchor jumps). Anchor links land under the fixed header through the
+ *   page's CSS scroll-padding-top, which Lenis reads; adding an offset here
+ *   as well would apply the header height twice.
  */
 export function SmoothScroll() {
   useEffect(() => {
-    const headerHeight =
-      parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-height")) * 16 || 72;
-
     const lenis = new Lenis({
       autoRaf: false,
       lerp: 0.14,
       wheelMultiplier: 1,
       syncTouch: false,
-      anchors: { offset: -headerHeight },
+      anchors: true,
       respectReducedMotion: true,
     });
     registerLenis(lenis);

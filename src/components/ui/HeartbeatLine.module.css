@@ -36,7 +36,7 @@
 }
 
 .halo {
-  stroke: var(--pulse-halo, var(--emerald-glow));
+  stroke: var(--pulse-halo, color-mix(in oklab, var(--color-emerald) 48%, var(--color-white)));
   stroke-width: 9;
   opacity: 0.35;
   filter: blur(3px);

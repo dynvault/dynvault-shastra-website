@@ -1,6 +1,7 @@
 "use client";
 
 import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { scrollToHash } from "@/lib/scroll";
 
 /**
  * Declarative scroll effects for server-rendered sections. Sections opt in
@@ -13,8 +14,14 @@ import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/gsap";
  *   data-scale-in            grow from 70% to full size while entering
  *   data-words               each [data-word] brightens as it is scrolled past
  *   data-grow-y              scaleY 0 → 1 while its section scrolls through
+ *   data-draw-x              scaleX 0 → 1 as it crosses the lower viewport
+ *   data-chapter             an emerald chapter opens from a slightly inset
+ *                            panel to full width as it rises (scrubbed, so
+ *                            it reverses exactly when scrolling back up)
  *   data-tone="emerald"      header switches to its light-on-dark variant
- *   data-scroll-progress     scaleX bound to overall page progress
+ *
+ * Also sets html[data-scrolled] once the page leaves the very top, so the
+ * header can sit transparently over the hero.
  */
 export function ScrollEffects() {
   useGSAP(() => {
@@ -39,6 +46,14 @@ export function ScrollEffects() {
       );
     }
 
+    // Driven by the scroll position itself: a start/end range would go
+    // inactive at the very bottom of the page and drop the header's ground.
+    const setScrolled = (self: ScrollTrigger) => {
+      if (self.scroll() > 24) root.dataset.scrolled = "";
+      else delete root.dataset.scrolled;
+    };
+    ScrollTrigger.create({ start: 0, end: "max", onUpdate: setScrolled, onRefresh: setScrolled });
+
     const mm = gsap.matchMedia();
     mm.add(MOTION_OK, () => {
       // Reveals animate opacity only (never visibility), so content that has
@@ -55,10 +70,10 @@ export function ScrollEffects() {
         );
 
       for (const el of gsap.utils.toArray<HTMLElement>("[data-reveal]")) {
-        reveal(el, el, { y: 48, duration: 1.1 });
+        reveal(el, el, { y: 24, duration: 0.9 });
       }
       for (const group of gsap.utils.toArray<HTMLElement>("[data-reveal-stagger]")) {
-        reveal(group.children, group, { y: 40, duration: 0.9, stagger: 0.09 });
+        reveal(group.children, group, { y: 20, duration: 0.8, stagger: 0.07 });
       }
 
       // Keyboard focus landing inside unrevealed content reveals it at once.
@@ -116,6 +131,30 @@ export function ScrollEffects() {
         );
       }
 
+      for (const el of gsap.utils.toArray<HTMLElement>("[data-chapter]")) {
+        gsap.fromTo(
+          el,
+          { clipPath: "inset(0% 2.5% 0% 2.5% round 1.25rem)" },
+          {
+            clipPath: "inset(0% 0% 0% 0% round 0rem)",
+            ease: "none",
+            scrollTrigger: { trigger: el, start: "top bottom", end: "top 40%", scrub: true },
+          },
+        );
+      }
+
+      for (const el of gsap.utils.toArray<HTMLElement>("[data-draw-x]")) {
+        gsap.fromTo(
+          el,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            ease: "none",
+            scrollTrigger: { trigger: el, start: "top 92%", end: "top 66%", scrub: 0.4 },
+          },
+        );
+      }
+
       for (const block of gsap.utils.toArray<HTMLElement>("[data-words]")) {
         gsap.fromTo(
           block.querySelectorAll("[data-word]"),
@@ -131,14 +170,6 @@ export function ScrollEffects() {
 
       return () => document.removeEventListener("focusin", revealOnFocus);
     });
-
-    for (const bar of gsap.utils.toArray<HTMLElement>("[data-scroll-progress]")) {
-      gsap.fromTo(
-        bar,
-        { scaleX: 0 },
-        { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } },
-      );
-    }
 
     // Sections hydrate and pin after this runs, and images/fonts settle
     // later still. Re-measure every trigger whenever the page height changes.
@@ -158,6 +189,9 @@ export function ScrollEffects() {
     const frame = requestAnimationFrame(() => {
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
+      // A deep link (/#gateway) was resolved before the hero pin added its
+      // scroll length; land it again now that the layout is final.
+      if (location.hash.length > 1) scrollToHash(location.hash, true);
     });
 
     return () => {

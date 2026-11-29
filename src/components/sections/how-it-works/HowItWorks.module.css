@@ -1,157 +1,288 @@
-/* Base: a stacked sequence with a visual under each step (mobile, reduced
-   motion, no JS). Story mode adds a pinned stage on desktop. */
+/* ==========================================================================
+   How it works — the system diagram.
+   Phone and tablet: a vertical flow, visual beside copy, links running down.
+   Desktop: one horizontal line from trunk to phone on a shared ground line.
+   ========================================================================== */
 
-.story {
-  display: grid;
-  gap: var(--space-12);
-  margin-top: var(--space-12);
-}
-
-.timeline {
-  position: relative;
+.head {
   display: grid;
   gap: var(--space-8);
 }
 
-.track {
-  display: none;
-}
-
-.steps {
-  display: grid;
-  gap: var(--space-10);
-}
-
-.step {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--space-2) var(--space-5);
-  transition: opacity var(--duration-base) var(--ease-out);
-}
-
-.index {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1.5px solid var(--color-on-emerald-border);
-  border-radius: 50%;
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: 22rem;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-rule-strong);
   font-size: var(--text-small);
-  font-weight: 700;
-  transition:
-    background-color var(--duration-base) var(--ease-out),
-    border-color var(--duration-base) var(--ease-out),
-    color var(--duration-base) var(--ease-out);
+  font-weight: 500;
+  line-height: 1.5;
 }
 
-.step[data-active] .index {
-  border-color: var(--color-tangerine);
-  background: var(--color-tangerine);
-  color: var(--color-emerald);
+.noteIcon {
+  flex-shrink: 0;
+  margin-top: 0.05rem;
 }
 
-.stepBody {
+/* --- Flow -------------------------------------------------------------------- */
+
+.flow {
+  --visual-w: 6.5rem;
+  --visual-h: 9rem;
+  --link-h: 5.5rem;
   display: grid;
-  gap: var(--space-1);
-  padding-top: var(--space-2);
+  margin-top: clamp(var(--space-12), 6vw, var(--space-20));
+}
+
+.node {
+  display: grid;
+  grid-template-columns: var(--visual-w) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.visual {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: var(--visual-h);
+}
+
+.render {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.render img {
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+
+/* The tracker is small; the tower stands tall. */
+.visual[data-visual="0"] .render {
+  height: 72%;
+}
+
+.copy {
+  display: grid;
+  gap: var(--space-2);
+  align-content: center;
 }
 
 .place {
+  display: flex;
+  gap: var(--space-3);
   font-size: var(--text-label);
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-  color: var(--color-tangerine);
+  color: var(--color-text-secondary);
+}
+
+.place > :first-child {
+  letter-spacing: 0.04em;
+  color: var(--color-emerald);
 }
 
 .name {
-  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
 }
 
 .text {
-  max-width: 26rem;
-  color: var(--color-on-emerald-secondary);
+  max-width: 24rem;
+  color: var(--color-text-secondary);
 }
+
+/* --- Links between steps ------------------------------------------------------ */
 
 .link {
-  display: inline-flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--visual-w) minmax(0, 1fr);
+  gap: var(--space-6);
   align-items: center;
-  gap: var(--space-2);
+  height: var(--link-h);
+}
+
+.linkLabel {
+  grid-column: 2;
   justify-self: start;
-  margin-top: var(--space-3);
   padding: var(--space-1) var(--space-3);
-  border: 1px dashed var(--color-tangerine);
-  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-xs);
+  background: var(--color-white);
   font-size: var(--text-label);
   font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
-.inlineVisual {
-  grid-column: 2;
-  margin-top: var(--space-4);
+/* The wire is drawn horizontally and rotated to run down the visual column
+   on small screens, so one set of transforms serves both layouts. */
+.wire {
+  position: absolute;
+  top: 0;
+  left: calc(var(--visual-w) / 2);
+  width: var(--link-h);
+  height: 9px;
+  margin-top: -4px;
+  transform-origin: 0 50%;
+  transform: rotate(90deg);
+  overflow: hidden;
 }
 
-.note {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  justify-self: start;
-  padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-pill);
-  background: var(--color-on-emerald-surface);
-  border: 1px solid var(--color-on-emerald-border);
-  font-size: var(--text-small);
-  font-weight: 500;
+.wireLine {
+  position: absolute;
+  inset: 4px 6px auto 0;
+  height: 1px;
+  background: var(--color-emerald);
+  transform-origin: left;
 }
 
-.note svg {
-  flex-shrink: 0;
-  color: var(--color-tangerine);
+/* Arrowhead at the receiving end. */
+.wire::after {
+  content: "";
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  width: 6px;
+  height: 6px;
+  border-top: 1px solid var(--color-emerald);
+  border-right: 1px solid var(--color-emerald);
+  transform: rotate(45deg);
 }
 
-.stage {
-  display: none;
+/* A heartbeat travelling the wire: the full-width strip slides so its dot,
+   at the strip's right end, moves from sender to receiver. */
+.signal {
+  position: absolute;
+  inset: 0 6px 0 0;
+  transform: translateX(-100%);
+  opacity: 0;
 }
 
-/* --- Visuals --------------------------------------------------------------- */
-
-.visualImage {
-  position: relative;
-  height: 16rem;
-  border-radius: var(--radius-xl);
-  background: var(--color-white);
+.signal::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-tangerine);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-tangerine) 28%, transparent);
 }
 
-.visualImage img {
-  padding: var(--space-6);
-  object-fit: contain;
+@media (prefers-reduced-motion: no-preference) {
+  .signal {
+    animation: signal 3.2s var(--ease-in-out) infinite;
+  }
+
+  /* The second link fires after the first arrives: tracker → gateway → phone. */
+  .step[data-step="1"] .signal {
+    animation-delay: 1.4s;
+  }
 }
+
+@keyframes signal {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  40% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  48%,
+  100% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+}
+
+/* --- Phone: the deck's example alert ------------------------------------------ */
 
 .phone {
-  width: min(100%, 18rem);
-  aspect-ratio: 9 / 16;
-  max-height: 22rem;
-  padding: 0.5rem;
-  border-radius: 2.25rem;
-  background: color-mix(in srgb, var(--color-white) 14%, var(--color-emerald));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-white) 10%, transparent);
+  width: min(100%, 5.5rem);
+  aspect-ratio: 9 / 18;
+  padding: 0.3rem;
+  border-radius: 1rem;
+  background: var(--color-emerald);
 }
 
 .phoneScreen {
   display: grid;
   align-content: start;
-  gap: var(--space-4);
+  gap: var(--space-2);
   height: 100%;
-  padding: var(--space-10) var(--space-4) var(--space-4);
-  border-radius: 1.85rem;
+  padding: 1.25rem 0.3rem 0.3rem;
+  border-radius: 0.75rem;
   background: var(--color-white);
+  overflow: hidden;
+}
+
+/* Icon and app name on one row; the alert title and detail beneath, full
+   width, so nothing wraps inside a narrow phone. */
+.alert {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 10px 20px -16px color-mix(in srgb, var(--color-emerald) 60%, transparent);
+}
+
+.alertIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-xs);
+  background: var(--color-tangerine);
   color: var(--color-emerald);
 }
 
+.alertBody {
+  display: contents;
+  line-height: 1.3;
+}
+
+.alertTitle,
+.alertDetail {
+  grid-column: 1 / -1;
+}
+
+.alertApp,
+.alertTitle,
+.alertDetail {
+  line-height: 1.3;
+}
+
+.alertApp,
+.alertDetail {
+  font-size: 0.6875rem;
+  color: var(--color-text-secondary);
+}
+
+.alertTitle {
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
 .phoneCaption {
-  font-size: var(--text-label);
+  margin-top: var(--space-2);
+  font-size: 0.625rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   text-align: center;
   color: var(--color-text-secondary);
@@ -159,149 +290,149 @@
 
 .triggers {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 
 .triggers li {
-  padding: var(--space-1) var(--space-3);
+  padding: 0.125rem var(--space-2);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-label);
+  border-radius: var(--radius-xs);
+  font-size: 0.6875rem;
   font-weight: 600;
 }
 
-.alert {
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-white);
-  box-shadow: 0 16px 32px -20px color-mix(in srgb, var(--color-emerald) 55%, transparent);
-}
-
-.alertIcon {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 2rem;
-  height: 2rem;
-  border-radius: var(--radius-sm);
-  background: var(--color-tangerine);
-  color: var(--color-emerald);
-}
-
-.alertBody {
-  display: grid;
-  line-height: 1.35;
-}
-
-.alertApp,
-.alertDetail {
-  font-size: var(--text-label);
-  color: var(--color-text-secondary);
-}
-
-.alertTitle {
-  font-weight: 700;
-}
-
-/* ==========================================================================
-   Story mode: desktop, JS, motion allowed
-   ========================================================================== */
-
-@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
-  :global(html.js) .story {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    align-items: center;
-    gap: var(--space-16);
-    height: calc(100svh - 112px - var(--space-12));
-    min-height: 32rem;
-    max-height: 46rem;
-    margin-top: var(--space-16);
+/* On small screens the phone is a thumbnail: show only its frame and alert. */
+@media (max-width: 959px) {
+  .phoneScreen {
+    padding-top: 0.875rem;
   }
 
-  :global(html.js) .timeline {
-    padding-left: var(--space-8);
+  .alert {
+    padding: 0.25rem;
+    gap: 0.25rem;
   }
 
-  :global(html.js) .track {
-    display: block;
-    position: absolute;
-    left: 0;
-    top: var(--space-2);
-    bottom: 4.5rem;
-    width: 2px;
-    background: var(--color-on-emerald-border);
+  .alertIcon {
+    width: 1rem;
+    height: 1rem;
   }
 
-  :global(html.js) .fill {
-    position: absolute;
-    inset: 0;
-    background: var(--color-tangerine);
-    transform: scaleY(0);
-    transform-origin: top;
+  .alertIcon svg {
+    width: 10px;
+    height: 10px;
   }
 
-  :global(html.js) .steps {
-    gap: var(--space-6);
-  }
-
-  :global(html.js) .step:not([data-active]) {
-    opacity: 0.38;
-  }
-
-  :global(html.js) .inlineVisual {
+  .alertApp,
+  .alertDetail,
+  .phoneCaption,
+  .triggers {
     display: none;
   }
 
-  :global(html.js) .stage {
+  .alertTitle {
+    font-size: 0.5rem;
+    line-height: 1.2;
+  }
+}
+
+/* ==========================================================================
+   Desktop: the horizontal system line
+   ========================================================================== */
+
+@media (min-width: 960px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: var(--space-16);
+  }
+
+  .flow {
+    --visual-h: clamp(18rem, 26vw, 24rem);
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1.75fr) minmax(0, 1fr);
+  }
+
+  .step {
+    display: grid;
+  }
+
+  .step:has(.link) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr);
+  }
+
+  .node {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--visual-h) auto;
+    gap: var(--space-8);
+    align-items: stretch;
+  }
+
+  /* Shared ground line under the three visuals. */
+  .visual {
+    height: auto;
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--color-rule-strong);
+  }
+
+  .visual[data-visual="0"] .render {
+    height: 58%;
+  }
+
+  .copy {
+    align-content: start;
+    padding-right: var(--space-6);
+  }
+
+  .link {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: var(--space-4);
+    height: var(--visual-h);
+    padding-bottom: var(--space-5);
+  }
+
+  .linkLabel {
+    grid-column: 1;
+    justify-self: center;
+    text-align: center;
+  }
+
+  .wire {
     position: relative;
-    display: grid;
-    place-items: center;
-    height: 100%;
-    border-radius: var(--radius-xl);
-    background: radial-gradient(
-      circle at 50% 45%,
-      color-mix(in srgb, var(--color-white) 12%, var(--color-emerald)),
-      var(--color-on-emerald-surface) 70%
-    );
-    border: 1px solid var(--color-on-emerald-border);
-    overflow: hidden;
-  }
-
-  :global(html.js) .stageItem {
-    display: grid;
-    place-items: center;
+    top: auto;
+    left: auto;
     width: 100%;
-    height: 100%;
-    padding: var(--space-10);
+    margin-top: 0;
+    transform: none;
   }
 
-  :global(html.js) .stageItem .visualImage {
-    width: 100%;
-    height: 100%;
-    background: transparent;
-  }
-
-  :global(html.js) .stageItem .phone {
-    max-height: none;
-    height: 90%;
+  .phone {
     width: auto;
+    height: 100%;
+    max-width: 100%;
+    padding: 0.5rem;
+    border-radius: 2rem;
   }
 
-  :global(html.js) .stageLabel {
-    position: absolute;
-    left: var(--space-6);
-    bottom: var(--space-5);
-    font-size: var(--text-small);
-    font-weight: 600;
-    color: var(--color-on-emerald-secondary);
+  .phoneScreen {
+    gap: var(--space-3);
+    padding: 2.25rem 0.625rem 0.625rem;
+    border-radius: 1.5rem;
   }
 
-  :global(html.js) .stageLabel span {
-    color: var(--color-tangerine);
+  .alert {
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-3);
+  }
+
+  .alertIcon {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .visual[data-visual="2"] {
+    align-items: flex-end;
   }
 }

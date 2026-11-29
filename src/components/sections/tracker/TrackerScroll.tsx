@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRef, useState, type ReactNode } from "react";
 import type { Media } from "@/content/media";
 import type { Spec } from "@/content/product";
+import { SpecTable } from "@/components/ui/SpecTable";
 import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import styles from "./TrackerScroll.module.css";
 
@@ -21,6 +22,8 @@ type TrackerScrollProps = {
   views: readonly TrackerScrollView[];
   highlight: { value: string; label: string };
   specs: readonly Spec[];
+  /** Qualifier shown under the highlight (e.g. that a figure is a target). */
+  highlightNote?: string;
 };
 
 /**
@@ -44,7 +47,7 @@ const positionOf = (index: number, active: number): Position =>
  * dissolves the shell, inside → cap pushes in, cap → exploded pulls back.
  * Selecting never scrolls the page.
  */
-export function TrackerScroll({ intro, views, highlight, specs }: TrackerScrollProps) {
+export function TrackerScroll({ intro, views, highlight, specs, highlightNote }: TrackerScrollProps) {
   const root = useRef<HTMLDivElement>(null);
   const progress = useRef<HTMLSpanElement>(null);
   const [active, setActive] = useState(0);
@@ -91,103 +94,97 @@ export function TrackerScroll({ intro, views, highlight, specs }: TrackerScrollP
   const current = views[active];
 
   return (
-    <div ref={root} className={styles.experience} data-story={story || undefined}>
-      <div className={styles.composition}>
-        <div className={styles.intro}>{intro}</div>
+    <>
+      <div ref={root} className={styles.experience} data-story={story || undefined}>
+        <div className={styles.composition}>
+          <div className={styles.intro}>{intro}</div>
 
-        <div className={styles.stage}>
-          <div className={styles.lights} aria-hidden="true">
-            {views.map((view, index) => (
-              <span key={view.id} className={styles.light} data-light={view.id} data-active={index === active || undefined} />
-            ))}
+          <div className={styles.stage}>
+            {views.map((view, index) => {
+              const position = positionOf(index, active);
+              return (
+                <figure
+                  key={view.id}
+                  className={styles.frame}
+                  data-frame={view.id}
+                  data-position={position}
+                  aria-hidden={position === "active" ? undefined : true}
+                >
+                  <div className={styles.image}>
+                    <Image src={view.image.src} alt={view.image.alt} fill sizes="(min-width: 1200px) 50vw, 92vw" />
+                  </div>
+                  <figcaption className={styles.frameCaption}>
+                    <span className={styles.frameLabel}>{view.label}</span>
+                    {view.caption}
+                  </figcaption>
+                </figure>
+              );
+            })}
+
           </div>
 
-          {views.map((view, index) => {
-            const position = positionOf(index, active);
-            return (
-              <figure
-                key={view.id}
-                className={styles.frame}
-                data-frame={view.id}
-                data-position={position}
-                aria-hidden={position === "active" ? undefined : true}
-              >
-                <div className={styles.image}>
-                  <Image src={view.image.src} alt={view.image.alt} fill sizes="(min-width: 1200px) 50vw, 92vw" />
-                </div>
-                <figcaption className={styles.frameCaption}>
-                  <span className={styles.frameLabel}>{view.label}</span>
-                  {view.caption}
-                </figcaption>
-              </figure>
-            );
-          })}
-
-          <span className={styles.track} aria-hidden="true">
-            <span ref={progress} className={styles.fill} style={fill} />
-          </span>
-        </div>
-
-        <div role="group" aria-label="Tracker views" className={styles.selectors}>
-          {views.map((view, index) => {
-            const isActive = index === active;
-            return (
-              <button
-                key={view.id}
-                type="button"
-                className={styles.selector}
-                aria-pressed={isActive}
-                onClick={() => select(index)}
-              >
-                {isActive ? (
-                  <motion.span
-                    layoutId="tracker-view"
-                    className={styles.selectorPill}
-                    transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 38 }}
-                  />
-                ) : null}
-                <span className={styles.selectorLabel}>{view.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className={styles.caption} aria-hidden="true">
-          <span className={styles.captionIndex}>{String(active + 1).padStart(2, "0")}</span>
-          <span className={styles.captionBody}>
-            <span className={styles.captionLabel}>{current.label}</span>
+          <p className={styles.caption} aria-hidden="true">
+            <span className={`${styles.captionLabel} numeric`}>
+              {String(active + 1).padStart(2, "0")} {current.label}
+            </span>
             {/* Keyed so each new caption fades in. */}
             <span key={current.id} className={styles.captionText}>
               {current.caption}
             </span>
-          </span>
-        </div>
+          </p>
 
-        {/* Announces a view chosen with the selectors (not every scroll step). */}
-        <p className="visually-hidden" aria-live="polite">
-          {announcement}
-        </p>
+          <div className={styles.index}>
+            <span className={styles.track} aria-hidden="true">
+              <span ref={progress} className={styles.fill} style={fill} />
+            </span>
+            <div role="group" aria-label="Tracker views" className={styles.selectors}>
+              {views.map((view, index) => {
+                const isActive = index === active;
+                return (
+                  <button
+                    key={view.id}
+                    type="button"
+                    className={styles.selector}
+                    aria-pressed={isActive}
+                    onClick={() => select(index)}
+                  >
+                    {isActive ? (
+                      <motion.span
+                        layoutId="tracker-view"
+                        className={styles.selectorMark}
+                        transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 40 }}
+                      />
+                    ) : null}
+                    <span className={styles.thumb} aria-hidden="true">
+                      <Image src={view.image.src} alt="" fill sizes="7rem" />
+                    </span>
+                    <span className={styles.selectorText}>
+                      <span className={`${styles.selectorIndex} numeric`} aria-hidden="true">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className={styles.selectorLabel}>{view.label}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-        <div className={styles.battery}>
-          <span className={styles.batteryValue}>{highlight.value}</span>
-          <span className={styles.batteryLabel}>{highlight.label}</span>
-        </div>
-
-        <div className={styles.specs}>
-          <h3 className={styles.specsTitle}>Tracker specifications</h3>
-          <dl className={styles.specList}>
-            {specs.map((spec) => (
-              <div key={spec.label} className={styles.spec}>
-                <dt className={styles.specLabel}>{spec.label}</dt>
-                <dd className={styles.specValue}>
-                  {spec.value}
-                  {spec.note ? <span className={styles.specNote}> ({spec.note})</span> : null}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {/* Announces a view chosen with the selectors (not every scroll step). */}
+          <p className="visually-hidden" aria-live="polite">
+            {announcement}
+          </p>
         </div>
       </div>
-    </div>
+
+      <div className={styles.specs} data-reveal="">
+        <div className={styles.highlight}>
+          <span className={`${styles.highlightValue} numeric`}>{highlight.value}</span>
+          <span className={styles.highlightLabel}>{highlight.label}</span>
+          {highlightNote ? <span className={styles.highlightNote}>{highlightNote}</span> : null}
+        </div>
+        <SpecTable title="Tracker specifications" specs={specs} className={styles.specTable} />
+      </div>
+    </>
   );
 }

@@ -2,38 +2,32 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
   min-height: 3rem;
-  padding: var(--space-3) var(--space-6);
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-body);
+  padding: var(--space-3) var(--space-5) var(--space-3) var(--space-6);
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.2;
+  letter-spacing: -0.005em;
   text-decoration: none;
   white-space: nowrap;
   transition:
     background-color var(--duration-base) var(--ease-out),
-    border-color var(--duration-base) var(--ease-out),
-    color var(--duration-base) var(--ease-out),
-    box-shadow var(--duration-base) var(--ease-out),
-    transform var(--duration-base) var(--ease-out);
+    color var(--duration-base) var(--ease-out);
 }
 
-.button:hover {
-  transform: translateY(-1px);
+.arrow {
+  flex-shrink: 0;
+  transition: transform var(--duration-base) var(--ease-out);
 }
 
-.button:active {
-  transform: translateY(1px);
-  transition-duration: var(--duration-fast);
+.arrow[data-direction="down"] {
+  rotate: 90deg;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .button:hover,
-  .button:active {
-    transform: none;
-  }
+.button:hover .arrow {
+  transform: translateX(3px);
 }
 
 /* Emerald text on Tangerine: 5.7:1 */
@@ -42,29 +36,44 @@
   color: var(--color-emerald);
 }
 
-/* A warm haze settles under the button on hover. */
 .primary:hover {
-  background: color-mix(in oklab, var(--color-tangerine) 90%, var(--color-white));
-  box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--color-tangerine) 80%, transparent);
+  background: color-mix(in oklab, var(--color-tangerine) 88%, var(--color-white));
 }
 
 .secondary {
-  border-color: var(--color-emerald);
-  color: var(--color-emerald);
-}
-
-.secondary:hover {
   background: var(--color-emerald);
   color: var(--color-white);
 }
 
-.secondary-on-dark {
-  border-color: var(--color-on-emerald-secondary);
+.secondary:hover {
+  background: color-mix(in oklab, var(--color-emerald) 86%, var(--color-white));
+}
+
+/* Understated: no fill, the arrow carries the affordance. */
+.text,
+.text-on-dark {
+  min-height: 3rem;
+  padding-inline: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.text {
+  color: var(--color-emerald);
+}
+
+.text-on-dark {
   color: var(--color-white);
 }
 
-.secondary-on-dark:hover {
-  background: var(--color-white);
-  border-color: var(--color-white);
-  color: var(--color-emerald);
+.text > span,
+.text-on-dark > span {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size var(--duration-base) var(--ease-out);
+}
+
+.text:hover > span,
+.text-on-dark:hover > span {
+  background-size: 100% 1px;
 }

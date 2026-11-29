@@ -5,24 +5,23 @@ import styles from "./HowItWorks.module.css";
 
 type Alert = { app: string; title: string; detail: string; triggers: readonly string[] };
 
-/** Visual for step `index`: tracker render, gateway render, or example alert. */
+/** Visual for step `index`: tracker render, gateway render, or the deck's example alert. */
 export function StepVisual({ index, alert }: { index: number; alert: Alert }) {
   if (index === 0 || index === 1) {
     const image = index === 0 ? media.trackerHero : media.gatewayTower;
     return (
-      <div className={styles.visualImage}>
-        <Image src={image.src} alt={image.alt} fill sizes="(min-width: 900px) 30rem, 80vw" />
+      <div className={styles.render}>
+        <Image src={image.src} alt={image.alt} fill sizes="(min-width: 960px) 16rem, 6rem" />
       </div>
     );
   }
 
   return (
-    <div className={styles.phone}>
+    <figure className={styles.phone}>
       <div className={styles.phoneScreen}>
-        <p className={styles.phoneCaption}>Example alert</p>
         <div className={styles.alert}>
           <span className={styles.alertIcon}>
-            <Icon name="bell" size={18} />
+            <Icon name="bell" size={16} />
           </span>
           <span className={styles.alertBody}>
             <span className={styles.alertApp}>{alert.app}</span>
@@ -37,6 +36,7 @@ export function StepVisual({ index, alert }: { index: number; alert: Alert }) {
           ))}
         </ul>
       </div>
-    </div>
+      <figcaption className="visually-hidden">Example alert, as illustrated in the SHASTRA deck.</figcaption>
+    </figure>
   );
 }

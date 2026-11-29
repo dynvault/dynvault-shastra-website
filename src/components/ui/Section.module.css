@@ -1,77 +1,65 @@
 .section {
   position: relative;
   padding-block: var(--section-space);
-  /* Contain decorative overflow (e.g. radiating rings). Unlike hidden,
-     clip does not create a scroll container, so sticky children still work. */
+  /* Contain decorative overflow. Unlike hidden, clip does not create a
+     scroll container, so sticky children still work. */
   overflow-x: clip;
 }
 
 .light {
-  background: var(--env-light);
+  background: var(--color-white);
 }
 
-.mist {
-  background: var(--env-mist);
-}
-
-.dawn {
-  background: var(--env-dawn);
+.muted {
+  background: var(--color-surface-muted);
 }
 
 .emerald {
-  background: var(--env-emerald);
-  background-color: var(--color-emerald);
-}
-
-.horizon {
-  background: var(--env-horizon);
-  background-color: var(--color-emerald);
-}
-
-.dark {
+  background: var(--color-emerald);
   color: var(--color-on-emerald);
 }
 
-/* Each chapter slides over the previous one like a sheet of paper. */
-.sheet {
-  z-index: 2;
-  margin-top: calc(var(--sheet-radius) * -1);
-  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
-  box-shadow: 0 -24px 48px -32px color-mix(in srgb, var(--color-emerald) 60%, transparent);
+/* --- Chapter label ------------------------------------------------------- */
+
+.chapter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.chapterIndex {
+  letter-spacing: 0.04em;
+  color: var(--color-emerald);
+}
+
+.chapterRule {
+  width: var(--space-8);
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+.dark .chapter,
+:global([data-tone="emerald"]) .chapter {
+  color: var(--color-on-emerald-secondary);
+}
+
+.dark .chapterIndex,
+:global([data-tone="emerald"]) .chapterIndex {
+  color: var(--color-tangerine);
 }
 
 /* --- Heading ------------------------------------------------------------- */
 
 .heading {
   display: grid;
-  gap: var(--space-4);
-  max-width: 46rem;
-}
-
-.center {
-  justify-items: center;
-  margin-inline: auto;
-  text-align: center;
-}
-
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-label);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-text-secondary);
-}
-
-/* Tangerine pulse dot: a quiet nod to the heartbeat. */
-.eyebrow::before {
-  content: "";
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--color-tangerine);
+  gap: var(--space-5);
+  max-width: 44rem;
 }
 
 .title {
@@ -86,16 +74,11 @@
 .lead {
   max-width: var(--text-max);
   font-size: var(--text-lead);
+  line-height: 1.55;
   color: var(--color-text-secondary);
 }
 
-.dark .eyebrow,
-.dark .lead {
-  color: var(--color-on-emerald-secondary);
-}
-
-/* Muted white, mirroring the muted emerald accent line on light sections.
-   Tangerine headline type is reserved for the Problem statement. */
+.dark .lead,
 .dark .titleAccent {
   color: var(--color-on-emerald-secondary);
 }

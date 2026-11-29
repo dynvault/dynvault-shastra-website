@@ -10,12 +10,35 @@ export function registerLenis(instance: Lenis | null) {
   lenis = instance;
 }
 
-/** Scroll to an absolute page offset, smoothly unless motion is reduced. */
-export function scrollToY(y: number) {
+/** Scroll to an absolute page offset, smoothly unless motion is reduced or `instant`. */
+export function scrollToY(y: number, instant = false) {
   if (lenis) {
-    lenis.scrollTo(y);
+    lenis.scrollTo(y, { immediate: instant, force: true });
     return;
   }
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
+  window.scrollTo({ top: y, behavior: reduce || instant ? "auto" : "smooth" });
+}
+
+/**
+ * Freeze page scrolling (mobile menu open). Stops Lenis, and the
+ * html[data-menu-open] rule in globals.css stops native scrolling.
+ */
+export function setScrollLocked(locked: boolean) {
+  if (locked) lenis?.stop();
+  else lenis?.start();
+}
+
+/** Scroll so `hash`'s element sits just under the fixed header. */
+export function scrollToHash(hash: string, instant = false) {
+  let target: HTMLElement | null = null;
+  try {
+    target = document.querySelector<HTMLElement>(hash);
+  } catch {
+    return; // not a valid selector, e.g. an encoded fragment
+  }
+  if (!target) return;
+  const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-height")) * 16 || 72;
+  scrollToY(target.getBoundingClientRect().top + window.scrollY - header, instant);
+  history.replaceState(null, "", hash);
 }

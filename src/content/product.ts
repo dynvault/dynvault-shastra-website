@@ -60,6 +60,8 @@ export const problem = {
   eyebrow: "The problem",
   title: ["Fifteen years to grow.", "One night to lose."],
   lead: "High-value trees are prime targets, and today’s protection can’t keep up.",
+  /** Labels for the headline's scale graphic (it restates the headline only). */
+  scale: { grow: "Fifteen years to grow", lose: "One night" },
   points: [
     {
       title: "Trees are stolen every year",
@@ -89,11 +91,17 @@ export const solution = {
     { icon: "pulse", title: "A heartbeat every minute", text: "Instant alert if tampered." },
     { icon: "signal-off", title: "No phone signal needed", text: "Runs on its own network." },
   ] satisfies Feature[],
-  facts: [
-    { value: "35 mm", label: "Cap" },
-    { value: "62 mm", label: "Body" },
-    { value: "1 min", label: "Heartbeat" },
-  ],
+  /** Annotation on the cap render (tracker spec: cap Ø 35 mm). */
+  cap: {
+    dimension: "Ø 35 mm",
+    name: "Bark-tone cap",
+    caption: "The only part of the tracker that shows on the tree.",
+  },
+  /** Tracker spec: body 62 mm long, Ø 18 mm. */
+  body: {
+    dimension: "62 mm",
+    caption: "Threaded body, Ø 18 mm, carried inside the trunk.",
+  },
 };
 
 export const howItWorks = {
@@ -256,3 +264,13 @@ export const contact = {
   title: "Protecting what takes decades to grow.",
   lead: "Talk to the DynVault team about protecting your trees with SHASTRA.",
 };
+
+/** Footer: the three parts of the system, as a map of the page. */
+export const system = [
+  { name: "Tracker", place: "In the trunk", href: "#tracker" },
+  { name: "Main gateway", place: "About 35 ft up", href: "#gateway" },
+  { name: "Mobile app", place: "On your phone", href: "#app" },
+] as const;
+
+/** Keeps the deck's qualifier visible wherever the battery figure appears. */
+export const qualifierNote = "Battery life of 3+ years is a target.";

@@ -17,12 +17,24 @@ export const site = {
   },
 } as const;
 
-export type NavItem = { label: string; href: `#${string}` };
+/** Editorial chapter numbers, in page order. */
+export const chapters = {
+  problem: "01",
+  solution: "02",
+  howItWorks: "03",
+  tracker: "04",
+  gateway: "05",
+  app: "06",
+  value: "07",
+  audience: "08",
+} as const;
+
+export type NavItem = { label: string; href: `#${string}`; index: string };
 
 export const navItems: NavItem[] = [
-  { label: "Solution", href: "#solution" },
-  { label: "How it works", href: "#how-it-works" },
-  { label: "Tracker", href: "#tracker" },
-  { label: "Gateway", href: "#gateway" },
-  { label: "App", href: "#app" },
+  { label: "Solution", href: "#solution", index: chapters.solution },
+  { label: "How it works", href: "#how-it-works", index: chapters.howItWorks },
+  { label: "Tracker", href: "#tracker", index: chapters.tracker },
+  { label: "Gateway", href: "#gateway", index: chapters.gateway },
+  { label: "App", href: "#app", index: chapters.app },
 ];

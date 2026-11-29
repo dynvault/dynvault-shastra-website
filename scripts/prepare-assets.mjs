@@ -5,7 +5,8 @@
  * (~10–25 MB each); this script trims their transparent margins, resizes
  * them and writes WebP copies into public/assets. Logos are copied as-is.
  *
- * Usage: npm run assets
+ * Usage: npm run assets            (everything)
+ *        npm run assets -- <text>  (only renders whose destination contains <text>)
  */
 import { copyFile, mkdir } from "node:fs/promises";
 import path from "node:path";
@@ -26,6 +27,7 @@ const renders = [
   ["T8_Tracker_Cap_Antenna_Macro_4K.png", "tracker/tracker-cap-macro.webp", 1600],
   ["G3_Tower_Elevation_4K.png", "gateway/gateway-tower.webp", 2400],
   ["G8_Gateway_Box_Close_4K.png", "gateway/gateway-box.webp", 1800],
+  ["G5_Solar_Antenna_Head_4K.png", "gateway/gateway-head.webp", 1600],
 ];
 
 /** Official SVG logos, copied byte-for-byte. */
@@ -84,6 +86,12 @@ async function prepareBarkTexture() {
 }
 
 async function main() {
+  const only = process.argv[2];
+  if (only) {
+    for (const render of renders.filter(([, dest]) => dest.includes(only))) await prepareRender(render);
+    return;
+  }
+
   for (const render of renders) await prepareRender(render);
   await prepareBarkTexture();
 

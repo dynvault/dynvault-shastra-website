@@ -3,12 +3,12 @@
 import { Environment, Lightformer } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { Suspense, useEffect, useRef, useState, type RefObject } from "react";
-import { TrackerModel, type LabelElements } from "./TrackerModel";
+import { TrackerModel, type CalloutListener } from "./TrackerModel";
 import type { TrackerStory } from "./tracker.config";
 
 type TrackerCanvasProps = {
   story: RefObject<TrackerStory>;
-  labels?: RefObject<LabelElements>;
+  callouts?: RefObject<CalloutListener | null>;
   animate: boolean;
   onReady?: () => void;
   className?: string;
@@ -19,7 +19,7 @@ type TrackerCanvasProps = {
  * download), rendering pauses while the canvas is off-screen, and the device
  * pixel ratio is capped to keep mobile GPUs comfortable.
  */
-export default function TrackerCanvas({ story, labels, animate, onReady, className }: TrackerCanvasProps) {
+export default function TrackerCanvas({ story, callouts, animate, onReady, className }: TrackerCanvasProps) {
   const container = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
 
@@ -49,7 +49,7 @@ export default function TrackerCanvas({ story, labels, animate, onReady, classNa
         <directionalLight position={[6, -4, -6]} intensity={1.4} color="#ffffff" />
 
         <Suspense fallback={null}>
-          <TrackerModel story={story} labels={labels} animate={animate} onReady={onReady} />
+          <TrackerModel story={story} callouts={callouts} animate={animate} onReady={onReady} />
           <Environment resolution={256} frames={1}>
             <Lightformer form="rect" intensity={2.2} position={[0, 6, 4]} scale={[12, 4, 1]} />
             <Lightformer form="rect" intensity={1.2} position={[-6, 0, 3]} scale={[3, 10, 1]} />

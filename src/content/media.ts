@@ -66,6 +66,12 @@ export const media = {
     height: 1079,
     alt: "Close-up of the white SHASTRA gateway enclosure mounted on the tower crossarm.",
   },
+  gatewayHead: {
+    src: "/assets/gateway/gateway-head.webp",
+    width: 926,
+    height: 1600,
+    alt: "Head of the SHASTRA main gateway: a solar panel and antennas above the white gateway enclosure.",
+  },
   appHome: {
     src: "/assets/images/app-home.webp",
     width: 712,

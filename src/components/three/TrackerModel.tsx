@@ -6,6 +6,7 @@ import { useRef, type RefObject } from "react";
 import * as THREE from "three";
 import {
   BARK_TEXTURE_URL,
+  CALLOUT_AT_CENTER,
   EXPLODE_OFFSET,
   MODEL_HALF_LENGTH,
   TRACKER_MODEL_URL,
@@ -14,11 +15,36 @@ import {
   type TrackerStory,
 } from "./tracker.config";
 
-export type LabelElements = Partial<Record<TrackerPart, HTMLElement | null>>;
+/**
+ * Screen-space data for the part callouts, written every frame. `x`/`y` is
+ * the point on the part's silhouette edge facing the callout row (top edge
+ * for landscape, right edge for portrait); `bounds` is the extent of the
+ * whole assembly, so callouts can be placed clear of it.
+ */
+export type PartAnchor = {
+  x: number;
+  y: number;
+  /** Where the dot sits: the silhouette edge (or the centre, see CALLOUT_AT_CENTER). */
+  above: number;
+  below: number;
+  right: number;
+  /** The part's on-screen extent (as a cylinder along the axis), for keeping tags clear of it. */
+  rect: { left: number; right: number; top: number; bottom: number };
+  /** The part's own round outline above and below its centre (tighter than `rect`). */
+  rim: { top: number; bottom: number };
+};
+export type CalloutFrame = {
+  layout: "row" | "column";
+  width: number;
+  height: number;
+  anchors: Partial<Record<TrackerPart, PartAnchor>>;
+  bounds: { top: number; bottom: number; right: number };
+};
+export type CalloutListener = (frame: CalloutFrame) => void;
 
 type TrackerModelProps = {
   story: RefObject<TrackerStory>;
-  labels?: RefObject<LabelElements>;
+  callouts?: RefObject<CalloutListener | null>;
   /** Idle spin around the tracker's own axis. Off for reduced motion. */
   animate: boolean;
   onReady?: () => void;
@@ -102,24 +128,44 @@ const damp = THREE.MathUtils.damp;
 type Rig = {
   groups: Map<TrackerPart, THREE.Object3D>;
   centers: Map<TrackerPart, THREE.Vector3>;
+  /** Half-width of each part across the tracker axis, in model units. */
+  radii: Map<TrackerPart, number>;
+  /** Each part's bounding box in the same (assembled) frame as `centers`. */
+  boxes: Map<TrackerPart, THREE.Box3>;
   scratch: THREE.Vector3;
+  edge: THREE.Vector3;
+  frame: CalloutFrame;
 };
 
 function createRig(scene: THREE.Group, bark: THREE.Texture): Rig {
   prepareScene(scene, bark);
   const groups = new Map<TrackerPart, THREE.Object3D>();
   const centers = new Map<TrackerPart, THREE.Vector3>();
+  const radii = new Map<TrackerPart, number>();
+  const boxes = new Map<TrackerPart, THREE.Box3>();
   for (const part of TRACKER_PARTS) {
     const group = scene.getObjectByName(part);
     if (!group) continue;
     group.position.y = 0;
     groups.set(part, group);
-    centers.set(part, new THREE.Box3().setFromObject(group).getCenter(new THREE.Vector3()));
+    const box = new THREE.Box3().setFromObject(group);
+    const size = box.getSize(new THREE.Vector3());
+    centers.set(part, box.getCenter(new THREE.Vector3()));
+    boxes.set(part, box);
+    radii.set(part, Math.max(size.x, size.z) / 2);
   }
-  return { groups, centers, scratch: new THREE.Vector3() };
+  return {
+    groups,
+    centers,
+    radii,
+    boxes,
+    scratch: new THREE.Vector3(),
+    edge: new THREE.Vector3(),
+    frame: { layout: "row", width: 0, height: 0, anchors: {}, bounds: { top: 0, bottom: 0, right: 0 } },
+  };
 }
 
-export function TrackerModel({ story, labels, animate, onReady }: TrackerModelProps) {
+export function TrackerModel({ story, callouts, animate, onReady }: TrackerModelProps) {
   const { scene } = useGLTF(TRACKER_MODEL_URL, false, true);
   const bark = useTexture(BARK_TEXTURE_URL);
 
@@ -181,21 +227,80 @@ export function TrackerModel({ story, labels, animate, onReady }: TrackerModelPr
     shift.current.position.y = -(MAX_TRAVEL * e.explode) / 2;
     for (const [part, group] of groups) group.position.y = EXPLODE_OFFSET[part] * e.explode;
 
-    // Pin DOM labels to their parts.
-    const elements = labels?.current;
-    if (elements) {
+    // Project each part's silhouette edges for the DOM callouts.
+    const listener = callouts?.current;
+    if (listener) {
       placement.current.updateMatrixWorld(true);
-      for (const [part, element] of Object.entries(elements) as [TrackerPart, HTMLElement | null][]) {
-        const group = groups.get(part);
+      const { frame, radii, boxes, edge } = rig.current;
+      const worldScale = placement.current.scale.x;
+      const toScreenX = (v: THREE.Vector3) => ((v.x + 1) / 2) * size.width;
+      const toScreenY = (v: THREE.Vector3) => ((1 - v.y) / 2) * size.height;
+      frame.layout = portrait ? "column" : "row";
+      frame.width = size.width;
+      frame.height = size.height;
+      frame.bounds.top = Infinity;
+      frame.bounds.bottom = -Infinity;
+      frame.bounds.right = -Infinity;
+
+      for (const [part, group] of groups) {
         const center = centers.get(part);
-        if (!element || !group || !center) continue;
+        if (!center) continue;
+        const r = (radii.get(part) ?? 0) * worldScale;
         scratch.copy(center);
         group.parent?.localToWorld(scratch.add(group.position));
-        scratch.project(camera);
-        const px = ((scratch.x + 1) / 2) * size.width;
-        const py = ((1 - scratch.y) / 2) * size.height;
-        element.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+
+        // Top, bottom and right silhouette points (world up / right offsets).
+        const anchor = (frame.anchors[part] ??= {
+          x: 0,
+          y: 0,
+          above: 0,
+          below: 0,
+          right: 0,
+          rect: { left: 0, right: 0, top: 0, bottom: 0 },
+          rim: { top: 0, bottom: 0 },
+        });
+        edge.copy(scratch).project(camera);
+        anchor.x = toScreenX(edge);
+        anchor.y = toScreenY(edge);
+        edge.set(scratch.x, scratch.y + r, scratch.z).project(camera);
+        anchor.above = toScreenY(edge);
+        edge.set(scratch.x, scratch.y - r, scratch.z).project(camera);
+        anchor.below = toScreenY(edge);
+        edge.set(scratch.x + r, scratch.y, scratch.z).project(camera);
+        anchor.right = toScreenX(edge);
+        anchor.rim.top = anchor.above;
+        anchor.rim.bottom = anchor.below;
+
+        // On-screen extent of the part as a cylinder along the tracker axis:
+        // the segment between its two end centres, widened by its radius.
+        // Unlike projected box corners, this does not change as it spins.
+        const box = boxes.get(part);
+        if (box) {
+          const radiusPx = (anchor.rim.bottom - anchor.rim.top) / 2;
+          const rect = anchor.rect;
+          rect.left = rect.top = Infinity;
+          rect.right = rect.bottom = -Infinity;
+          for (const y of [box.min.y, box.max.y]) {
+            edge.set(center.x, y, center.z);
+            group.parent?.localToWorld(edge.add(group.position)).project(camera);
+            const sx = toScreenX(edge);
+            const sy = toScreenY(edge);
+            rect.left = Math.min(rect.left, sx - radiusPx * 0.5);
+            rect.right = Math.max(rect.right, sx + radiusPx * 0.5);
+            rect.top = Math.min(rect.top, sy - radiusPx);
+            rect.bottom = Math.max(rect.bottom, sy + radiusPx);
+          }
+        }
+
+        frame.bounds.top = Math.min(frame.bounds.top, anchor.above);
+        frame.bounds.bottom = Math.max(frame.bounds.bottom, anchor.below);
+        frame.bounds.right = Math.max(frame.bounds.right, anchor.right);
+        if (CALLOUT_AT_CENTER.has(part)) {
+          anchor.above = anchor.below = anchor.y;
+          anchor.right = anchor.x;
+        }
       }
+      listener(frame);
     }
 
     if (isFirstFrame) onReady?.();

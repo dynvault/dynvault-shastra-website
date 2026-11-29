@@ -1,6 +1,8 @@
 /* ==========================================================================
-   Tracker showcase — one composition: intro, visual, selectors, caption,
-   battery highlight and specifications.
+   Tracker showcase — a centred product stage.
+   Headline band across the top, the render large on open white, and the
+   four views as a strip of real thumbnails underneath with the scroll
+   progress running along it. Battery highlight and specs follow.
 
    Story mode (≥1200 × 700, motion allowed): the composition is sticky and
    sized from the viewport so it always fits; the scroll track around it is
@@ -9,7 +11,7 @@
 
 .experience {
   /* Height of the sticky composition: the screen below the header. */
-  --story-h: min(calc(100svh - var(--header-height) - var(--space-8)), 58rem);
+  --story-h: min(calc(100svh - var(--header-height) - var(--space-8)), 60rem);
   --story-top: calc(var(--header-height) + var(--space-4));
 }
 
@@ -19,71 +21,54 @@
   grid-template-areas:
     "intro"
     "stage"
-    "selectors"
     "caption"
-    "battery"
-    "specs";
-  gap: var(--space-6);
+    "index";
+  row-gap: var(--space-6);
 }
+
+/* --- Headline band ----------------------------------------------------------- */
 
 .intro {
   grid-area: intro;
 }
 
-.intro h2 {
-  font-size: clamp(1.875rem, 1.3rem + 1.6vw, 2.75rem);
+/* The section heading lays itself out as a band: label and headline on the
+   left, the description against them on the right (from tablet up). */
+.intro header {
+  max-width: none;
 }
 
-/* --- Stage ----------------------------------------------------------------- */
+.intro h2 {
+  font-size: var(--text-statement);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+}
+
+@media (min-width: 900px) {
+  .intro header {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    column-gap: var(--space-16);
+    align-items: end;
+  }
+
+  .intro header > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .intro header > p:last-child {
+    grid-column: 2;
+    padding-bottom: 0.5em;
+    font-size: var(--text-body);
+  }
+}
+
+/* --- Stage: the render on open white ---------------------------------------- */
 
 .stage {
   grid-area: stage;
   position: relative;
-  aspect-ratio: 4 / 3;
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  background: var(--color-white);
-  box-shadow: 0 0 0 1px var(--color-border);
-}
-
-.lights {
-  position: absolute;
-  inset: 0;
-}
-
-.light {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 800ms var(--ease-out);
-}
-
-.light[data-active] {
-  opacity: 1;
-}
-
-.light[data-light="side"] {
-  background:
-    radial-gradient(circle at 50% 48%, var(--color-white) 0%, var(--emerald-mist) 48%, transparent 78%),
-    linear-gradient(180deg, var(--color-white), color-mix(in oklab, var(--color-emerald) 10%, var(--color-white)));
-}
-
-.light[data-light="inside"] {
-  background:
-    radial-gradient(circle at 50% 48%, var(--color-white) 0%, transparent 52%),
-    linear-gradient(160deg, var(--emerald-mist), color-mix(in oklab, var(--color-emerald) 18%, var(--color-white)));
-}
-
-.light[data-light="cap"] {
-  background:
-    radial-gradient(circle at 50% 46%, var(--color-white) 0%, var(--tangerine-warm) 42%, transparent 80%),
-    linear-gradient(180deg, var(--color-white), color-mix(in oklab, var(--color-tangerine) 22%, var(--color-white)));
-}
-
-.light[data-light="exploded"] {
-  background:
-    radial-gradient(ellipse 70% 55% at 50% 52%, var(--color-white) 0%, transparent 72%),
-    linear-gradient(180deg, var(--color-white) 30%, color-mix(in oklab, var(--color-emerald) 14%, var(--color-white)));
+  min-height: 18rem;
+  aspect-ratio: 16 / 10;
 }
 
 /* --- Frames: state-driven transitions between official renders ------------ */
@@ -141,7 +126,7 @@
 
 .image {
   position: absolute;
-  inset: 7% 6%;
+  inset: 2% 0;
 }
 
 .image img {
@@ -149,7 +134,7 @@
 }
 
 .frame[data-frame="exploded"] .image {
-  inset: 4% 3%;
+  inset: 0;
 }
 
 /* Text alternatives for assistive technology (shown in the no-JS gallery). */
@@ -162,123 +147,30 @@
   white-space: nowrap;
 }
 
-/* Progress along the bottom edge of the stage. */
-.track {
-  position: absolute;
-  inset: auto 0 0;
-  height: 3px;
-  background: color-mix(in srgb, var(--color-emerald) 8%, transparent);
-}
-
-.fill {
-  position: absolute;
-  inset: 0;
-  background: var(--color-tangerine);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 600ms var(--ease-out);
-}
-
-.experience[data-story] .fill {
-  transition: none;
-}
-
-/* --- Selectors -------------------------------------------------------------- */
-
-.selectors {
-  grid-area: selectors;
-  display: flex;
-  gap: 2px;
-  justify-self: start;
-  max-width: 100%;
-  padding: var(--space-1);
-  border-radius: var(--radius-pill);
-  background: var(--emerald-mist);
-  box-shadow: inset 0 0 0 1px var(--color-border);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.selectors::-webkit-scrollbar {
-  display: none;
-}
-
-.selector {
-  position: relative;
-  flex: 1 0 auto;
-  min-height: 2.75rem;
-  padding: var(--space-2) var(--space-4);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-text-secondary);
-  font: inherit;
-  font-size: var(--text-small);
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color var(--duration-base) var(--ease-out);
-}
-
-.selector:hover {
-  color: var(--color-emerald);
-}
-
-.selector[aria-pressed="true"] {
-  color: var(--color-white);
-}
-
-.selectorPill {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--color-emerald);
-  box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--color-emerald) 80%, transparent);
-}
-
-.selectorLabel {
-  position: relative;
-}
-
-/* --- Active view caption ---------------------------------------------------- */
+/* --- Caption: the active view, centred under the product -------------------- */
 
 .caption {
   grid-area: caption;
-  display: flex;
-  gap: var(--space-4);
-  align-items: flex-start;
-  align-self: start;
-}
-
-/* Large display numeral (decorative; the label beside it carries meaning). */
-.captionIndex {
-  flex-shrink: 0;
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 1.5rem + 1.5vw, 3rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--color-tangerine);
-}
-
-.captionBody {
   display: grid;
+  justify-items: center;
   gap: var(--space-1);
+  max-width: 34rem;
+  min-height: 4.5em;
+  margin-inline: auto;
+  text-align: center;
 }
 
 .captionLabel {
-  font-size: var(--text-label);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-text-secondary);
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-emerald);
 }
 
 .captionText {
-  max-width: 28rem;
+  display: block;
   font-size: var(--text-body);
   line-height: 1.55;
-  color: var(--color-emerald);
+  color: var(--color-text-secondary);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -290,212 +182,206 @@
 @keyframes caption-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
 }
 
-/* --- Battery highlight ------------------------------------------------------ */
+/* --- View strip: real thumbnails as the selectors ---------------------------- */
 
-.battery {
-  grid-area: battery;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: var(--space-1);
+.index {
+  grid-area: index;
   position: relative;
-  padding: var(--space-6);
-  border: 1px solid color-mix(in oklab, var(--color-tangerine) 30%, var(--color-white));
-  border-radius: var(--radius-xl);
-  /* Warm white with tangerine as light, not fill (Emerald text 11:1). */
-  background:
-    radial-gradient(90% 80% at 0% 100%, var(--tangerine-warm) 0%, transparent 75%),
-    var(--color-white);
+}
+
+/* Progress along the top of the strip. */
+.track {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-emerald);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 600ms var(--ease-out);
+}
+
+.experience[data-story] .fill {
+  transition: none;
+}
+
+.selectors {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.selector {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--duration-base) var(--ease-out);
+}
+
+.selector:hover,
+.selector[aria-pressed="true"] {
   color: var(--color-emerald);
 }
 
-/* A short charge bar: the one tangerine mark on the card. */
-.battery::before {
-  content: "";
-  width: 2.5rem;
-  height: 4px;
-  margin-bottom: var(--space-3);
-  border-radius: 2px;
+.selector:focus-visible {
+  outline-offset: 2px;
+}
+
+/* Active marker: a tangerine bar over the active thumbnail, on the track. */
+.selectorMark {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
   background: var(--color-tangerine);
 }
 
-.batteryValue {
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 1.6rem + 2vw, 3.5rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  white-space: nowrap;
+.thumb {
+  position: relative;
+  display: block;
+  height: 4rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  opacity: 0.55;
+  transition: opacity var(--duration-base) var(--ease-out);
 }
 
-.batteryLabel {
+.thumb img {
+  object-fit: contain;
+  padding: 0.375rem;
+}
+
+.selector:hover .thumb,
+.selector[aria-pressed="true"] .thumb {
+  opacity: 1;
+}
+
+.selectorText {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
   font-size: var(--text-small);
   font-weight: 600;
-  color: var(--color-text-secondary);
+  line-height: 1.3;
 }
 
-/* --- Specifications --------------------------------------------------------- */
+.selectorIndex {
+  font-weight: 500;
+}
+
+/* --- Battery highlight + specifications (after the story) ------------------- */
 
 .specs {
-  grid-area: specs;
-  padding: var(--space-6);
-  border-radius: var(--radius-xl);
-  background: var(--env-emerald);
-  background-color: var(--color-emerald);
-  color: var(--color-white);
-}
-
-.specsTitle {
-  margin-bottom: var(--space-3);
-  font-size: 1.0625rem;
-  letter-spacing: -0.01em;
-}
-
-.specList {
   display: grid;
-  column-gap: var(--space-8);
+  gap: var(--space-12);
+  margin-top: clamp(var(--space-16), 7vw, var(--space-24));
 }
 
-.spec {
+.highlight {
   display: grid;
-  grid-template-columns: 6.5rem 1fr;
-  gap: var(--space-3);
-  padding-block: var(--space-2);
-  border-top: 1px solid var(--color-on-emerald-border);
+  align-content: start;
+  gap: var(--space-2);
 }
 
-.specLabel {
-  font-size: var(--text-small);
-  color: var(--color-on-emerald-secondary);
+.highlightValue {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 2rem + 3.6vw, 5.25rem);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: var(--tracking-display);
 }
 
-.specValue {
-  font-size: var(--text-small);
+.highlightLabel {
+  font-size: var(--text-body);
   font-weight: 600;
 }
 
-.specNote {
-  font-weight: 400;
-  color: var(--color-on-emerald-secondary);
+.highlightNote {
+  max-width: 18rem;
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
 }
 
 /* ==========================================================================
    Responsive layouts
    ========================================================================== */
 
-/* Phones: size the visual so heading, visual, selectors and caption share
-   one screen. */
 @media (max-width: 599px) {
   .stage {
     aspect-ratio: auto;
-    height: clamp(13rem, calc(100svh - var(--header-height) - 33rem), 28rem);
+    height: clamp(16rem, calc(100svh - var(--header-height) - 20rem), 26rem);
   }
 
-  .selector {
-    padding-inline: 0.375rem;
-    font-size: var(--text-label);
+  .thumb {
+    height: 3.25rem;
   }
 
-  .captionIndex {
-    font-size: 2rem;
+  .selectorText {
+    font-size: 0.75rem;
   }
 }
 
-/* Narrow phones: four labels cannot share one row, so use a 2 × 2 grid
-   (every selector fully visible) and give the row's height back to the
-   visual. */
+/* Narrow phones: a 2 × 2 strip keeps every label on one line. */
 @media (max-width: 399px) {
   .selectors {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    justify-self: stretch;
-    border-radius: var(--radius-xl);
-  }
-
-  .selector {
-    min-height: 2.5rem;
-    border-radius: calc(var(--radius-xl) - var(--space-1));
-  }
-
-  .stage {
-    height: clamp(12rem, calc(100svh - var(--header-height) - 36rem), 26rem);
+    row-gap: var(--space-4);
   }
 }
 
-/* Tablet: full-width battery highlight, then a two-column spec list. */
-@media (min-width: 600px) {
-  .battery {
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: flex-start;
-    gap: var(--space-4);
+@media (min-width: 960px) {
+  .specs {
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    column-gap: clamp(var(--space-10), 4vw, var(--space-16));
+    padding-top: var(--space-10);
+    border-top: 1px solid var(--color-border);
   }
 
-  .specList {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .spec {
-    grid-template-columns: 5.5rem 1fr;
+  .thumb {
+    height: 4.5rem;
   }
 }
 
-/* Desktop: story beside the visual, battery and specifications below. The
-   selectors sit on the visual so they never compete for vertical space. */
+/* Desktop: caption on the left of the strip, thumbnails on the right. */
 @media (min-width: 1200px) {
   .composition {
-    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     grid-template-areas:
-      "intro stage"
-      "caption stage"
-      "battery specs";
-    column-gap: clamp(var(--space-10), 4vw, var(--space-16));
+      "intro intro"
+      "stage stage"
+      "caption index";
+    column-gap: var(--space-16);
     row-gap: var(--space-6);
   }
 
-  .stage {
-    aspect-ratio: auto;
-    min-height: 26rem;
-  }
-
-  .selectors {
-    grid-area: stage;
-    z-index: 1;
-    align-self: start;
-    justify-self: center;
-    margin-top: var(--space-5);
-    background: color-mix(in srgb, var(--color-white) 82%, transparent);
-    backdrop-filter: blur(8px);
-  }
-
   .caption {
-    align-self: end;
-  }
-
-  .battery {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-end;
-    gap: var(--space-1);
-  }
-
-  /* Keep the product clear of the selector bar overlaid at the top. */
-  .image {
-    inset: calc(var(--space-5) + 3.5rem + var(--space-4)) 6% 6%;
-  }
-
-  .frame[data-frame="exploded"] .image {
-    inset: calc(var(--space-5) + 3.5rem + var(--space-4)) 3% 4%;
+    justify-items: start;
+    align-self: start;
+    margin: 0;
+    padding-top: var(--space-3);
+    text-align: left;
   }
 }
 
 /* Story mode: a tall scroll track with the composition stuck inside it.
-   Fonts scale with screen height so everything fits --story-h. */
+   Type and thumbnails scale with screen height so everything fits. */
 @media (min-width: 1200px) and (min-height: 700px) {
   .experience[data-story] {
     height: calc(var(--story-h) + 150svh);
@@ -509,14 +395,15 @@
 
   .experience[data-story] .stage {
     min-height: 0;
+    aspect-ratio: auto;
   }
 
   .experience[data-story] .intro h2 {
-    font-size: clamp(1.75rem, 4.2svh, 2.75rem);
+    font-size: clamp(2rem, 5.4svh, 4rem);
   }
 
-  .experience[data-story] .intro p:last-child {
-    font-size: clamp(0.9375rem, 2.2svh, 1.125rem);
+  .experience[data-story] .thumb {
+    height: clamp(3.25rem, 7svh, 4.75rem);
   }
 }
 
@@ -530,13 +417,9 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: var(--space-4);
   overflow: visible;
-  background: none;
-  box-shadow: none;
 }
 
-:global(html:not(.js)) .lights,
-:global(html:not(.js)) .track,
-:global(html:not(.js)) .selectors,
+:global(html:not(.js)) .index,
 :global(html:not(.js)) .caption {
   display: none;
 }
@@ -547,8 +430,8 @@
   opacity: 1;
   transform: none;
   padding: var(--space-4);
-  border-radius: var(--radius-xl);
-  background: radial-gradient(circle at 50% 40%, var(--color-white) 0%, var(--emerald-mist) 80%);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
 }
 
 :global(html:not(.js)) .stage .frame .image {

@@ -34,6 +34,13 @@ export const EXPLODE_OFFSET: Record<TrackerPart, number> = {
   cap: 7.45,
 };
 
+/**
+ * Parts whose callout anchors at the centre rather than the silhouette edge.
+ * The antenna is a thin disc seen edge-on plus a wire, so its bounding
+ * circle's edge falls in empty space; its centre lies on the visible wire.
+ */
+export const CALLOUT_AT_CENTER: ReadonlySet<TrackerPart> = new Set(["antenna"]);
+
 /** Model-space extent along the axis, assembled. */
 export const MODEL_HALF_LENGTH = 2.23;
 

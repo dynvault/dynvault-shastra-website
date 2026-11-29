@@ -6,9 +6,9 @@ import type { NavItem } from "@/content/site";
 import styles from "./SiteHeader.module.css";
 
 /**
- * Primary navigation with a pill that glides to the chapter currently in
- * view. Tracking uses one IntersectionObserver over a thin band across the
- * middle of the viewport, so it costs nothing while scrolling.
+ * Primary navigation. A short tangerine bar on the header's lower edge
+ * glides to the chapter currently in view. Tracking uses one
+ * IntersectionObserver over a thin band across the middle of the viewport.
  */
 export function NavLinks({ items }: { items: readonly NavItem[] }) {
   const [active, setActive] = useState<string | null>(null);
@@ -43,14 +43,15 @@ export function NavLinks({ items }: { items: readonly NavItem[] }) {
         return (
           <li key={item.href}>
             <a className={styles.link} href={item.href} aria-current={isActive ? "location" : undefined}>
+              {item.label}
               {isActive ? (
                 <motion.span
-                  layoutId="nav-active"
-                  className={styles.linkPill}
-                  transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 34 }}
+                  layoutId="nav-indicator"
+                  className={styles.indicator}
+                  aria-hidden="true"
+                  transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 40 }}
                 />
               ) : null}
-              <span className={styles.linkLabel}>{item.label}</span>
             </a>
           </li>
         );

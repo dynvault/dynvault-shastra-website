@@ -1,37 +1,61 @@
+/* On the emerald ground (Section tone="emerald"). */
+
 .grid {
   display: grid;
   gap: var(--space-12);
 }
 
-/* --- Tower with height meter ---------------------------------------------- */
+/* --- Elevation: tower + measured height ------------------------------------- */
 
-.tower {
-  order: 1;
+.elevation {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
   align-items: stretch;
-  gap: var(--space-4);
-  height: clamp(28rem, 75svh, 40rem);
-  padding: var(--space-8) var(--space-6);
-  border-radius: var(--radius-xl);
-  /* Sky to canopy: white at the top of the tower, emerald mist at its base. */
-  background: linear-gradient(180deg, var(--color-white) 0%, var(--color-white) 45%, color-mix(in oklab, var(--color-emerald) 12%, var(--color-white)) 100%);
-  box-shadow: 0 0 0 1px var(--color-border);
+  gap: var(--space-5);
+  height: clamp(20rem, 58svh, 30rem);
+  /* Ground line the tower stands on. */
+  border-bottom: 1px solid var(--color-on-emerald-border);
 }
 
-.towerImage {
+.tower {
   position: relative;
+  grid-column: 2;
+  width: clamp(3.5rem, 10vw, 6rem);
 }
 
-.towerImage img {
+.tower img {
   object-fit: contain;
+  object-position: 50% 100%;
 }
 
+/* A dimension line: ticks at both ends, tangerine fill growing on scroll. */
 .meter {
   position: relative;
-  width: 2px;
-  background: var(--color-border);
+  grid-column: 3;
+  margin-left: var(--space-2);
+  justify-self: start;
+  width: 1px;
+  margin-block: var(--space-2) 0;
+  background: var(--color-on-emerald-border);
+}
+
+.meter::before,
+.meter::after {
+  content: "";
+  position: absolute;
+  left: -5px;
+  width: 11px;
+  height: 1px;
+  background: var(--color-on-emerald-secondary);
+}
+
+.meter::before {
+  top: 0;
+}
+
+.meter::after {
+  bottom: 0;
 }
 
 .meterFill {
@@ -42,38 +66,37 @@
 }
 
 .height {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
+  grid-column: 4;
+  align-self: start;
+  display: grid;
   gap: var(--space-1);
-  min-width: 6.5rem;
 }
 
 .heightValue {
   font-family: var(--font-display);
   font-size: clamp(1.75rem, 1.4rem + 1vw, 2.5rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.03em;
 }
 
 .heightLabel {
   font-size: var(--text-small);
-  color: var(--color-text-secondary);
+  color: var(--color-on-emerald-secondary);
 }
 
-/* --- Content -------------------------------------------------------------- */
+/* --- Content ------------------------------------------------------------------ */
 
 .content {
   display: grid;
-  gap: var(--space-12);
+  gap: clamp(var(--space-12), 5vw, var(--space-16));
   align-content: start;
 }
 
 .highlights {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: var(--space-6);
+  gap: var(--space-8) var(--space-6);
 }
 
 .highlight {
@@ -81,56 +104,85 @@
   gap: var(--space-2);
   align-content: start;
   padding-top: var(--space-4);
-  border-top: 2px solid var(--color-emerald);
+  border-top: 1px solid var(--color-on-emerald-border);
 }
 
 .highlightIndex {
   font-size: var(--text-label);
-  font-weight: 700;
-  color: var(--color-text-secondary);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-tangerine);
 }
 
 .highlightTitle {
-  font-size: 1.125rem;
-  letter-spacing: -0.01em;
+  font-size: var(--text-h3);
+  letter-spacing: -0.015em;
 }
 
 .highlightText {
   font-size: var(--text-small);
-  color: var(--color-text-secondary);
+  line-height: 1.55;
+  color: var(--color-on-emerald-secondary);
 }
 
-.box {
+/* Detail plates: a lifted emerald surface, so the white enclosure and the
+   metalwork read crisply without a box-shadow. */
+.details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.detail {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.detailImage {
   position: relative;
-  aspect-ratio: 16 / 10;
-  border-radius: var(--radius-xl);
-  background: radial-gradient(circle at 50% 45%, var(--color-white) 30%, var(--emerald-mist) 100%);
-  box-shadow: 0 0 0 1px var(--color-border);
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 40%, color-mix(in srgb, var(--color-white) 12%, var(--color-emerald)) 0%, transparent 100%),
+    var(--color-on-emerald-surface);
   overflow: hidden;
 }
 
-.boxImage {
-  position: absolute;
-  inset: -8% 0;
-}
-
-.boxImage img {
-  padding: var(--space-10);
+.detailImage img {
   object-fit: contain;
+  padding: 8%;
 }
 
-@media (min-width: 900px) {
+.detailCaption {
+  font-size: var(--text-small);
+  color: var(--color-on-emerald-secondary);
+}
+
+@media (min-width: 960px) {
   .grid {
-    grid-template-columns: minmax(15rem, 0.4fr) minmax(0, 1fr);
-    gap: var(--space-16);
+    grid-template-columns: minmax(14rem, 0.42fr) minmax(0, 1fr);
+    gap: clamp(var(--space-12), 6vw, var(--space-24));
     align-items: start;
   }
 
-  .tower {
-    order: 0;
+  .elevation {
     position: sticky;
-    top: calc(var(--header-height) + var(--space-6));
-    height: calc(100svh - var(--header-height) - var(--space-12));
+    top: calc(var(--header-height) + var(--space-8));
+    height: calc(100svh - var(--header-height) - var(--space-16));
     max-height: 52rem;
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+
+  .tower {
+    grid-column: 1;
+    width: clamp(5rem, 7vw, 8rem);
+  }
+
+  .meter {
+    grid-column: 2;
+  }
+
+  .height {
+    grid-column: 3;
   }
 }

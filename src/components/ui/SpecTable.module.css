@@ -1,38 +1,36 @@
-.panel {
-  padding: clamp(var(--space-6), 3vw, var(--space-10));
-  border-radius: var(--radius-xl);
-}
-
-.emerald {
-  background: var(--env-emerald);
-  background-color: var(--color-emerald);
-  color: var(--color-on-emerald);
-  --spec-muted: var(--color-on-emerald-secondary);
-  --spec-rule: var(--color-on-emerald-border);
-}
-
-.light {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+.sheet {
   --spec-muted: var(--color-text-secondary);
   --spec-rule: var(--color-border);
+  --spec-rule-strong: var(--color-emerald);
+}
+
+.dark {
+  --spec-muted: var(--color-on-emerald-secondary);
+  --spec-rule: var(--color-on-emerald-border);
+  --spec-rule-strong: color-mix(in srgb, var(--color-white) 60%, var(--color-emerald));
 }
 
 .title {
-  margin-bottom: var(--space-5);
-  font-size: var(--text-h3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--spec-rule-strong);
+  font-family: var(--font-body);
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
 
 .list {
   display: grid;
+  column-gap: var(--space-10);
 }
 
 .row {
   display: grid;
-  grid-template-columns: 6.5rem 1fr;
+  grid-template-columns: minmax(6rem, 0.42fr) 1fr;
   gap: var(--space-4);
-  padding-block: var(--space-3);
-  border-top: 1px solid var(--spec-rule);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--spec-rule);
 }
 
 .label {
@@ -41,18 +39,29 @@
 }
 
 .value {
-  font-weight: 600;
-}
-
-.note {
-  margin-left: var(--space-2);
-  font-weight: 400;
   font-size: var(--text-small);
-  color: var(--spec-muted);
+  font-weight: 600;
+  line-height: 1.45;
 }
 
-@media (min-width: 600px) {
-  .row {
-    grid-template-columns: 9rem 1fr;
+/* A qualifier such as "Target": small caps beside the value, never dropped. */
+.note {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--spec-rule);
+  border-radius: var(--radius-xs);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--spec-muted);
+  vertical-align: 0.08em;
+}
+
+@media (min-width: 640px) {
+  .list[data-columns="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

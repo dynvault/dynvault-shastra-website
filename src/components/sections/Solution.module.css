@@ -1,7 +1,122 @@
-.grid {
+/* ==========================================================================
+   Meet SHASTRA — above and below the bark.
+   The side render's cap underside sits at 19.3% of its height
+   (measured from public/assets/tracker/tracker-side.webp); placing that
+   point on the surface line puts only the cap above it.
+   ========================================================================== */
+
+.section {
+  --tracker-h: 22rem;
+  --cap-frac: 0.193;
+  --cap-h: calc(var(--tracker-h) * var(--cap-frac));
+  position: relative;
+  background: var(--color-white);
+}
+
+/* --- Above the bark ---------------------------------------------------------- */
+
+.above {
   display: grid;
-  gap: var(--space-16);
-  align-items: center;
+  gap: var(--space-8);
+  padding-top: var(--section-space);
+  /* Room for the cap, which rises above the line. */
+  padding-bottom: calc(var(--cap-h) + var(--space-8));
+}
+
+.headline {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.title {
+  font-size: clamp(2.5rem, 1.35rem + 3.1vw, 4.5rem);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+}
+
+.name,
+.hidden {
+  display: block;
+  text-wrap: balance;
+}
+
+.hidden {
+  color: var(--color-text-secondary);
+}
+
+/* --- The line ---------------------------------------------------------------- */
+
+.surface {
+  position: relative;
+  height: 1px;
+  background: var(--color-rule-strong);
+}
+
+.surfaceLabel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--space-2);
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+/* --- Below the bark: the trunk --------------------------------------------- */
+
+/* A faint emerald tint: inside the tree. It continues into How it works,
+   which shares the same ground. */
+.trunk {
+  background: var(--color-surface-muted);
+}
+
+.below {
+  display: grid;
+  gap: var(--space-8);
+  padding-bottom: var(--section-space);
+}
+
+.tracker {
+  position: relative;
+  justify-self: center;
+  width: calc(var(--tracker-h) * 0.57);
+  height: calc(var(--tracker-h) - var(--cap-h));
+}
+
+/* The whole render, lifted so its cap sits above the line. */
+.trackerImage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--cap-h) * -1);
+  height: var(--tracker-h);
+}
+
+.trackerImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Dimension notes beside the part they describe. */
+.noteAbove,
+.noteBelow {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 17rem;
+  font-size: var(--text-small);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.noteValue {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--color-emerald);
 }
 
 .copy {
@@ -9,125 +124,122 @@
   gap: var(--space-10);
 }
 
-/* --- Cap visual ----------------------------------------------------------- */
-
-.visual {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: var(--space-8);
-}
-
-.cap {
-  position: relative;
-  width: min(80%, 26rem);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  box-shadow:
-    0 40px 80px -40px color-mix(in srgb, var(--color-emerald) 70%, transparent),
-    0 0 0 1px var(--color-border);
-}
-
-.cap img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-/* Soft rings radiating from the cap. */
-.rings {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: min(80%, 26rem);
-  aspect-ratio: 1;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-
-.rings span {
-  position: absolute;
-  inset: 0;
-  border: 1.5px solid var(--color-tangerine);
-  border-radius: 50%;
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .rings span {
-    animation: ring 4.5s var(--ease-out) infinite;
-  }
-
-  .rings span:nth-child(2) {
-    animation-delay: 1.5s;
-  }
-
-  .rings span:nth-child(3) {
-    animation-delay: 3s;
-  }
-}
-
-@keyframes ring {
-  0% {
-    transform: scale(1);
-    opacity: 0.55;
-  }
-  100% {
-    transform: scale(1.55);
-    opacity: 0;
-  }
-}
-
-.caption {
-  max-width: 22rem;
-  font-size: var(--text-small);
-  text-align: center;
-  color: var(--color-text-secondary);
-}
-
-.caption strong {
+.lead {
+  max-width: 32rem;
+  font-size: var(--text-lead);
+  line-height: 1.55;
   color: var(--color-emerald);
 }
 
-/* --- Facts ---------------------------------------------------------------- */
-
-.facts {
+.features {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: clamp(var(--space-16), 8vw, var(--space-24));
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-rule-strong);
 }
 
-.fact {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: var(--space-2);
-  padding: var(--space-6) var(--space-4) 0 0;
+.feature {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-4);
+  padding-block: var(--space-5);
+  border-bottom: 1px solid var(--color-border);
 }
 
-.fact + .fact {
-  padding-left: clamp(var(--space-4), 3vw, var(--space-10));
-  border-left: 1px solid var(--color-border);
+.icon {
+  grid-row: span 2;
+  margin-top: 0.2rem;
+  color: var(--color-emerald);
 }
 
-.factValue {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 1.2rem + 4vw, 5rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
+.featureTitle {
+  font-size: var(--text-h3);
+  letter-spacing: -0.015em;
 }
 
-.factLabel {
-  font-size: var(--text-small);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.featureText {
   color: var(--color-text-secondary);
 }
 
-@media (min-width: 900px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+/* Phones and tablets: one column, the tracker centred on the line. */
+@media (max-width: 959px) {
+  .surfaceLabel {
+    display: none;
+  }
+
+  .noteAbove {
+    order: 2;
+  }
+
+  .tracker {
+    order: -1;
+  }
+
+  .noteBelow {
+    justify-self: center;
+    text-align: center;
+  }
+}
+
+/* Desktop: three columns shared by both worlds, so the cap, the body and
+   their notes line up across the surface. */
+@media (min-width: 960px) {
+  .section {
+    --tracker-h: clamp(26rem, 34vw, 36rem);
+  }
+
+  .above,
+  .below {
+    grid-template-columns: minmax(0, 1.5fr) calc(var(--tracker-h) * 0.57) minmax(0, 0.7fr);
+    column-gap: clamp(var(--space-10), 5vw, var(--space-20));
+  }
+
+  .above {
+    align-items: end;
+    padding-bottom: var(--space-12);
+    /* The cap needs its height above the line even when the copy is short. */
+    min-height: calc(var(--cap-h) + var(--space-12));
+  }
+
+  .headline {
+    grid-column: 1;
+  }
+
+  .noteAbove {
+    grid-column: 3;
+  }
+
+  .below {
+    align-items: start;
+    padding-top: var(--space-12);
+  }
+
+  .copy {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .tracker {
+    grid-column: 2;
+    grid-row: 1;
+    /* Starts exactly on the line, above the row's top padding. */
+    margin-top: calc(var(--space-12) * -1);
+  }
+
+  .noteBelow {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 959px), (min-width: 1200px) {
+  .feature {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+    align-items: baseline;
+  }
+
+  .icon {
+    grid-row: auto;
+    align-self: center;
+    margin-top: 0;
   }
 }
