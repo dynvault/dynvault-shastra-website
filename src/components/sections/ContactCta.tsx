@@ -5,14 +5,7 @@ import { site } from "@/content/site";
 import styles from "./ContactCta.module.css";
 
 const SECTION_ID = "contact";
-/** Flat line, one beat, flat line: the heartbeat at the scale of the page. */
-const TRACE = "M0 60H760l14-26 18 58 20-84 16 52H1200";
-
-/**
- * The closing statement. A heartbeat trace draws across the page as it
- * arrives and keeps a slow beat; the action sits on the line beneath it and
- * the footer continues on the same emerald.
- */
+/** The closing statement and its action; the footer follows directly. */
 export function ContactCta() {
   const [lineOne, lineTwo] = splitTitle(contact.title);
 
@@ -26,13 +19,6 @@ export function ContactCta() {
         <h2 id={headingId(SECTION_ID)} className={styles.title}>
           <span className={styles.line}>{lineOne}</span> <span className={styles.line}>{lineTwo}</span>
         </h2>
-      </div>
-
-      <div className={styles.trace} aria-hidden="true">
-        <svg className={styles.traceSvg} viewBox="0 0 1200 120" preserveAspectRatio="none" data-draw-x="">
-          <path className={styles.traceBase} d={TRACE} vectorEffect="non-scaling-stroke" />
-          <path className={styles.tracePulse} d={TRACE} pathLength={1} vectorEffect="non-scaling-stroke" />
-        </svg>
       </div>
 
       <div className={`container ${styles.action}`} data-reveal="">
