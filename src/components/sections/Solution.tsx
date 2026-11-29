@@ -9,7 +9,7 @@ const SECTION_ID = "solution";
 
 export function Solution() {
   return (
-    <Section id={SECTION_ID}>
+    <Section id={SECTION_ID} tone="dawn">
       <div className={styles.grid}>
         <div className={styles.copy}>
           <SectionHeading

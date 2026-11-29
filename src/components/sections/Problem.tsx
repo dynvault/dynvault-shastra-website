@@ -11,7 +11,7 @@ export function Problem() {
   const [first, second] = problem.title;
 
   return (
-    <Section id={SECTION_ID} sheet>
+    <Section id={SECTION_ID} tone="mist" sheet>
       <p className={styles.eyebrow} data-reveal="">
         {problem.eyebrow}
       </p>

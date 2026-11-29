@@ -1,10 +1,11 @@
 .panel {
   padding: clamp(var(--space-6), 3vw, var(--space-10));
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
 }
 
 .emerald {
-  background: var(--color-emerald);
+  background: var(--env-emerald);
+  background-color: var(--color-emerald);
   color: var(--color-on-emerald);
   --spec-muted: var(--color-on-emerald-secondary);
   --spec-rule: var(--color-on-emerald-border);

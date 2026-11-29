@@ -152,7 +152,7 @@ export function HeroStory() {
               {titleFirst}{" "}
               <span className={styles.titleLine}>
                 {titleSecond}
-                <HeartbeatLine className={styles.pulse} />
+                <HeartbeatLine className={styles.pulse} animated />
               </span>
             </h1>
             <p className={styles.lead} data-intro-item="">

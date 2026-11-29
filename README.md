@@ -39,15 +39,34 @@ the previous one, alternating emerald and white.
 3. **Solution**: the bark-tone cap scales into place.
 4. **How it works** (pinned on desktop): tracker → gateway → phone, steps
    activate with a progress line; transport labels (LoRa, NB-IoT + satellite).
-5. **Tracker**: accessible view switcher (side, inside, cap, exploded) + specs.
+5. **Tracker**: one composition holding the heading, the official renders,
+   view selectors, the active view's number and caption, the battery-life
+   highlight and the specifications. On screens ≥1200 × 700 (motion allowed)
+   the whole composition is sticky and scrolling steps through Side View →
+   Inside → Cap & Antenna → Exploded View. Selecting a view never scrolls the
+   page. Smaller screens and reduced motion: same composition in normal flow.
+   No JS: a static four-view gallery with the specifications.
 6. **Gateway**: sticky tower with a height meter; parallax enclosure render.
 7. **App**, **Customer value**, **Who it's for**, **Get in touch**.
+
+### Colour and gradient system
+
+Only Emerald, White and Tangerine. `globals.css` derives a tonal scale
+(`--emerald-deep`, `--emerald-lift`, `--emerald-glow`, `--emerald-mist`,
+`--tangerine-warm`, `--tangerine-haze`) by OKLab mixing, and composes them into
+section environments (`--env-emerald`, `--env-horizon`, `--env-dawn`,
+`--env-mist`, `--env-light`). `<Section tone>` picks an environment; dark tones
+also drive the header. Contrast is verified at each gradient's lightest point
+(documented in `globals.css`). Gradients are static CSS backgrounds: no
+blend modes, filters or animated gradients on large areas.
 
 ### Motion architecture
 
 - `src/lib/gsap.ts` registers GSAP plugins once.
 - `components/motion/SmoothScroll.tsx` runs Lenis on GSAP's ticker so Lenis and
-  ScrollTrigger share one frame. Lenis handles anchor links with a header offset.
+  ScrollTrigger share one frame (lerp 0.14, native touch scrolling,
+  `ignoreMobileResize`). Lenis handles anchor links with a header offset;
+  `lib/scroll.ts` exposes the instance for programmatic scrolling.
 - `components/motion/ScrollEffects.tsx` is a single controller for
   declarative effects; server-rendered sections opt in with attributes such as
   `data-reveal`, `data-reveal-stagger`, `data-parallax`, `data-words`,

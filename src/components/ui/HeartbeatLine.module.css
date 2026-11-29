@@ -1,0 +1,78 @@
+.root path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.base {
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+
+.dot {
+  fill: var(--color-tangerine);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* --- Signature: a travelling light ---------------------------------------- */
+
+/* The animated variant dims the trace so the light reads against it. */
+.animated .base {
+  opacity: 0.5;
+}
+
+/* One short dash (0.18 of the path) on a long gap, so a single light is
+   visible; it rests off the path for the rest of the cycle. */
+.light,
+.halo {
+  stroke-dasharray: 0.18 2;
+  stroke-dashoffset: 0.18;
+}
+
+.light {
+  stroke: color-mix(in oklab, var(--color-emerald) 18%, var(--color-white));
+  stroke-width: 3;
+}
+
+.halo {
+  stroke: var(--emerald-glow);
+  stroke-width: 9;
+  opacity: 0.35;
+  filter: blur(3px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .light,
+  .halo {
+    animation: travel 4.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  }
+
+  .animated .dot {
+    animation: beat 4.2s ease-out infinite;
+  }
+}
+
+@keyframes travel {
+  0% {
+    stroke-dashoffset: 0.18;
+  }
+  55%,
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+
+/* The end point beats once as the light arrives, then rests. */
+@keyframes beat {
+  0%,
+  50% {
+    transform: scale(1);
+  }
+  56% {
+    transform: scale(1.45);
+  }
+  64%,
+  100% {
+    transform: scale(1);
+  }
+}

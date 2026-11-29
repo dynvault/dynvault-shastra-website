@@ -7,7 +7,8 @@
 
 .hero {
   position: relative;
-  background: var(--color-emerald);
+  background: var(--env-emerald);
+  background-color: var(--color-emerald);
   color: var(--color-white);
 }
 
@@ -27,23 +28,41 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* Where the light pools: behind the tracker (moved under it on portrait). */
+  --light-at: 70% 46%;
   background:
+    /* Soft light pooling behind the tracker. Kept at 86% emerald so tangerine
+       eyebrow text stays above 4.5:1 wherever it overlaps. */
     radial-gradient(
-      ellipse 60% 55% at 68% 48%,
-      color-mix(in srgb, var(--color-white) 12%, var(--color-emerald)) 0%,
+      ellipse 46% 52% at var(--light-at),
+      color-mix(in oklab, var(--color-emerald) 86%, var(--color-white)) 0%,
       transparent 70%
     ),
-    linear-gradient(
-      to right,
-      color-mix(in srgb, var(--color-white) 5%, transparent) 1px,
-      transparent 1px
-    ) 0 0 / 6rem 6rem,
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--color-white) 5%, transparent) 1px,
-      transparent 1px
-    ) 0 0 / 6rem 6rem;
+    /* Faint sunrise warmth low on the right. */
+    radial-gradient(
+      ellipse 55% 40% at 88% 104%,
+      color-mix(in srgb, var(--color-tangerine) 16%, transparent) 0%,
+      transparent 70%
+    );
+}
+
+/* Fine technical grid, faded towards the edges. */
+.backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, color-mix(in srgb, var(--color-white) 5%, transparent) 1px, transparent 1px) 0 0 /
+      6rem 6rem,
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-white) 5%, transparent) 1px, transparent 1px) 0 0 /
+      6rem 6rem;
   mask-image: radial-gradient(ellipse 80% 70% at 60% 50%, #000 30%, transparent 80%);
+}
+
+@media (max-aspect-ratio: 17/20) {
+  .backdrop {
+    --light-at: 50% 74%;
+  }
 }
 
 /* --- Product visual ------------------------------------------------------- */
@@ -125,8 +144,8 @@
 }
 
 .pulse {
-  width: 1.4em;
-  height: 0.42em;
+  width: 2em;
+  height: 0.58em;
   color: var(--color-white);
   flex-shrink: 0;
 }

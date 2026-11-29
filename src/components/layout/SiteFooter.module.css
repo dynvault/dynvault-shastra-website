@@ -1,49 +1,187 @@
+/* ==========================================================================
+   Footer — the closing brand chapter.
+   Layered light, all from the brand palette: deep Emerald base, a soft
+   Emerald light behind the logo, and a low Tangerine glow on the far side.
+   Text contrast at the lightest point (the Emerald light, --emerald-lift):
+   White 10:1, Tangerine 4.6:1, on-emerald-secondary above 5:1.
+   ========================================================================== */
+
 .footer {
-  padding-block: var(--space-16) var(--space-8);
-  background: var(--color-emerald);
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(var(--space-16), 9vw, var(--space-24)) var(--space-8);
+  background:
+    radial-gradient(55% 90% at 10% 0%, var(--emerald-lift) 0%, transparent 62%),
+    radial-gradient(45% 75% at 95% 115%, color-mix(in srgb, var(--color-tangerine) 20%, transparent) 0%, transparent 70%),
+    linear-gradient(180deg, var(--color-emerald) 0%, var(--emerald-deep) 100%);
+  background-color: var(--emerald-deep);
   color: var(--color-on-emerald);
-  border-top: 1px solid var(--color-on-emerald-border);
+}
+
+/* Fine light line across the top edge, brightest at the centre. */
+.footer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-white) 22%, transparent) 30%,
+    color-mix(in srgb, var(--color-tangerine) 55%, transparent) 50%,
+    color-mix(in srgb, var(--color-white) 22%, transparent) 70%,
+    transparent
+  );
 }
 
 .inner {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--space-10);
+  position: relative;
+  display: grid;
+  gap: var(--space-12);
 }
+
+/* --- Brand ------------------------------------------------------------------ */
 
 .brand {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
+  align-content: start;
+}
+
+/* Larger official logo; width follows its native proportions. */
+.logo {
+  width: auto;
+  height: clamp(2.25rem, 1.8rem + 1.6vw, 2.75rem);
 }
 
 .tagline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-lead);
   color: var(--color-on-emerald-secondary);
 }
 
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-6);
+.pulse {
+  width: 3.5rem;
+  height: 1rem;
+  flex-shrink: 0;
+  color: color-mix(in srgb, var(--color-white) 70%, transparent);
 }
 
-.links a {
+/* --- Navigation ------------------------------------------------------------- */
+
+.nav {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
+.navTitle {
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-tangerine);
+}
+
+.links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: var(--space-1) var(--space-10);
+}
+
+.link {
+  position: relative;
   display: inline-block;
   padding-block: var(--space-2);
   text-decoration: none;
   color: var(--color-on-emerald-secondary);
-  transition: color var(--duration-fast) var(--ease-out);
+  transition: color var(--duration-base) var(--ease-out);
 }
 
-.links a:hover {
+/* Underline that draws in from the left on hover and focus. */
+.link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--space-1);
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.link:hover,
+.link:focus-visible {
   color: var(--color-white);
 }
 
+.link:hover::after,
+.link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.contact {
+  color: var(--color-tangerine);
+  font-weight: 600;
+}
+
+.contact:hover,
+.contact:focus-visible {
+  color: var(--color-tangerine);
+}
+
+/* --- Legal ------------------------------------------------------------------ */
+
 .legal {
-  margin-top: var(--space-12);
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  margin-top: clamp(var(--space-12), 6vw, var(--space-20));
   padding-top: var(--space-6);
-  border-top: 1px solid var(--color-on-emerald-border);
   font-size: var(--text-small);
   color: var(--color-on-emerald-secondary);
+}
+
+/* Separator fading out towards both edges. */
+.legal::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--page-gutter);
+  right: var(--page-gutter);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-white) 20%, transparent) 20%,
+    color-mix(in srgb, var(--color-white) 20%, transparent) 80%,
+    transparent
+  );
+}
+
+@media (min-width: 768px) {
+  .inner {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .nav {
+    justify-self: end;
+  }
+
+  .links {
+    grid-template-columns: repeat(3, max-content);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link::after {
+    transition: none;
+  }
 }

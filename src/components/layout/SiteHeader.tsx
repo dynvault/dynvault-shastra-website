@@ -2,6 +2,7 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Logo } from "@/components/ui/Logo";
 import { navItems, site } from "@/content/site";
 import { MobileNav } from "./MobileNav";
+import { NavLinks } from "./NavLinks";
 import styles from "./SiteHeader.module.css";
 
 /**
@@ -18,15 +19,7 @@ export function SiteHeader() {
         </a>
 
         <nav aria-label="Primary" className={styles.desktopNav}>
-          <ul role="list" className={styles.links}>
-            {navItems.map((item) => (
-              <li key={item.href}>
-                <a className={styles.link} href={item.href}>
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <NavLinks items={navItems} />
         </nav>
 
         <div className={styles.actions}>

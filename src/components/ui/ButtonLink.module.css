@@ -13,14 +13,27 @@
   text-decoration: none;
   white-space: nowrap;
   transition:
-    background-color var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out),
-    transform var(--duration-fast) var(--ease-out);
+    background-color var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+.button:hover {
+  transform: translateY(-1px);
 }
 
 .button:active {
   transform: translateY(1px);
+  transition-duration: var(--duration-fast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button:hover,
+  .button:active {
+    transform: none;
+  }
 }
 
 /* Emerald text on Tangerine: 5.7:1 */
@@ -29,8 +42,10 @@
   color: var(--color-emerald);
 }
 
+/* A warm haze settles under the button on hover. */
 .primary:hover {
-  background: color-mix(in srgb, var(--color-tangerine) 88%, var(--color-white));
+  background: color-mix(in oklab, var(--color-tangerine) 90%, var(--color-white));
+  box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--color-tangerine) 80%, transparent);
 }
 
 .secondary {

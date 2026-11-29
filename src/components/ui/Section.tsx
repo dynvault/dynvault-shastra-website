@@ -1,6 +1,9 @@
 import styles from "./Section.module.css";
 
-export type SectionTone = "light" | "muted" | "emerald";
+/** Section environments (see --env-* in globals.css). */
+export type SectionTone = "light" | "mist" | "dawn" | "emerald" | "horizon";
+
+const DARK_TONES: ReadonlySet<SectionTone> = new Set(["emerald", "horizon"]);
 
 type SectionProps = {
   id: string;
@@ -15,13 +18,16 @@ type SectionProps = {
 
 /** Page section landmark. Its heading must use `headingId(id)`. */
 export function Section({ id, tone = "light", sheet = false, className, contained = true, children }: SectionProps) {
-  const classes = [styles.section, styles[tone], sheet && styles.sheet, className].filter(Boolean).join(" ");
+  const dark = DARK_TONES.has(tone);
+  const classes = [styles.section, styles[tone], dark && styles.dark, sheet && styles.sheet, className]
+    .filter(Boolean)
+    .join(" ");
   return (
     <section
       id={id}
       aria-labelledby={headingId(id)}
       className={classes}
-      data-tone={tone === "emerald" ? "emerald" : undefined}
+      data-tone={dark ? "emerald" : undefined}
     >
       {contained ? <div className="container">{children}</div> : children}
     </section>

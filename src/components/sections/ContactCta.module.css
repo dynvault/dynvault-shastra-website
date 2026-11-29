@@ -4,7 +4,8 @@
   margin-top: calc(var(--sheet-radius) * -1);
   padding-block: clamp(var(--space-24), 12vw, 10rem);
   border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
-  background: var(--color-emerald);
+  background: var(--env-horizon);
+  background-color: var(--color-emerald);
   color: var(--color-white);
   overflow: hidden;
 }

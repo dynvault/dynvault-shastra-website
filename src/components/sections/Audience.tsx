@@ -6,7 +6,7 @@ const SECTION_ID = "audience";
 
 export function Audience() {
   return (
-    <Section id={SECTION_ID} tone="muted">
+    <Section id={SECTION_ID}>
       <div className={styles.grid}>
         <SectionHeading sectionId={SECTION_ID} eyebrow={audience.eyebrow} title={audience.title} />
 

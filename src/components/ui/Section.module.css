@@ -7,15 +7,28 @@
 }
 
 .light {
-  background: var(--color-surface);
+  background: var(--env-light);
 }
 
-.muted {
-  background: var(--color-surface-muted);
+.mist {
+  background: var(--env-mist);
+}
+
+.dawn {
+  background: var(--env-dawn);
 }
 
 .emerald {
-  background: var(--color-emerald);
+  background: var(--env-emerald);
+  background-color: var(--color-emerald);
+}
+
+.horizon {
+  background: var(--env-horizon);
+  background-color: var(--color-emerald);
+}
+
+.dark {
   color: var(--color-on-emerald);
 }
 
@@ -76,11 +89,11 @@
   color: var(--color-text-secondary);
 }
 
-.emerald .eyebrow,
-.emerald .lead {
+.dark .eyebrow,
+.dark .lead {
   color: var(--color-on-emerald-secondary);
 }
 
-.emerald .titleAccent {
+.dark .titleAccent {
   color: var(--color-tangerine);
 }

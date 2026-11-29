@@ -10,6 +10,9 @@
      Emerald on White ........ 12.3 : 1
      text-secondary on White ..  5.3 : 1   (5.0 on surface-muted)
      on-emerald-secondary .....  7.8 : 1   on Emerald
+     Gradient extremes (verified): White 10:1 and Tangerine 4.6:1 on
+     --emerald-lift; Emerald 11.3:1 and text-secondary 4.9:1 on
+     --tangerine-warm; White 10.7:1 on the tangerine horizon glow.
      Tangerine on Emerald .....  5.7 : 1
      Emerald on Tangerine .....  5.7 : 1   (button text)
      White on Tangerine .......  2.2 : 1   — never use
@@ -32,6 +35,31 @@
   --color-on-emerald-secondary: color-mix(in srgb, var(--color-white) 76%, var(--color-emerald));
   --color-on-emerald-border: color-mix(in srgb, var(--color-white) 18%, var(--color-emerald));
   --color-on-emerald-surface: color-mix(in srgb, var(--color-white) 7%, var(--color-emerald));
+
+  /* Tonal scale — tonal variations of the brand colours only. OKLab mixing
+     keeps Emerald's hue while changing lightness. */
+  --emerald-deep: color-mix(in oklab, var(--color-emerald), black 32%);
+  /* Lightest emerald used under text: Tangerine 4.6:1, White 10:1 on it. */
+  --emerald-lift: color-mix(in oklab, var(--color-emerald) 92%, var(--color-white));
+  --emerald-glow: color-mix(in oklab, var(--color-emerald) 48%, var(--color-white));
+  --emerald-mist: color-mix(in oklab, var(--color-emerald) 6%, var(--color-white));
+  --tangerine-warm: color-mix(in oklab, var(--color-tangerine) 12%, var(--color-white));
+  --tangerine-haze: color-mix(in srgb, var(--color-tangerine) 26%, transparent);
+
+  /* Environments — layered gradients per section character.
+     Text contrast is checked at the lightest point of each gradient. */
+  --env-emerald:
+    radial-gradient(110% 70% at 50% -10%, var(--emerald-lift) 0%, transparent 62%),
+    linear-gradient(180deg, var(--color-emerald) 0%, var(--emerald-deep) 100%);
+  --env-horizon:
+    radial-gradient(75% 42% at 50% 108%, var(--tangerine-haze) 0%, transparent 72%),
+    radial-gradient(110% 70% at 50% -10%, var(--emerald-lift) 0%, transparent 62%),
+    linear-gradient(180deg, var(--color-emerald) 0%, var(--emerald-deep) 100%);
+  --env-dawn:
+    radial-gradient(70% 60% at 85% 20%, var(--tangerine-warm) 0%, transparent 70%),
+    linear-gradient(180deg, var(--color-white) 0%, color-mix(in oklab, var(--tangerine-warm) 55%, var(--color-white)) 100%);
+  --env-mist: linear-gradient(180deg, var(--color-white) 0%, var(--emerald-mist) 100%);
+  --env-light: var(--color-white);
 
   /* Typography */
   --font-body: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -73,6 +101,7 @@
   --radius-sm: 0.5rem;
   --radius-md: 0.875rem;
   --radius-lg: 1.5rem;
+  --radius-xl: 2rem;
   --radius-pill: 999px;
   --sheet-radius: clamp(1.5rem, 4vw, 3rem);
 

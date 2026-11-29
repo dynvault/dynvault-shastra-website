@@ -20,11 +20,9 @@
   position: absolute;
   inset: 10% 0;
   border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-white) 14%, var(--color-emerald)) 0%,
-    transparent 65%
-  );
+  background:
+    radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--color-tangerine) 18%, transparent) 0%, transparent 45%),
+    radial-gradient(circle, color-mix(in oklab, var(--color-emerald) 80%, var(--color-white)) 0%, transparent 65%);
   pointer-events: none;
 }
 

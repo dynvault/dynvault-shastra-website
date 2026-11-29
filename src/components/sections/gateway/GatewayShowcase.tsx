@@ -11,7 +11,7 @@ export function GatewayShowcase() {
   const { gatewayTower, gatewayBox } = media;
 
   return (
-    <Section id={SECTION_ID} tone="muted">
+    <Section id={SECTION_ID} tone="mist">
       <div className={styles.grid}>
         <figure className={styles.tower}>
           <div className={styles.towerImage}>

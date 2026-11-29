@@ -7,7 +7,7 @@ const SECTION_ID = "value";
 
 export function CustomerValue() {
   return (
-    <Section id={SECTION_ID} sheet>
+    <Section id={SECTION_ID} tone="dawn" sheet>
       <div className={styles.grid}>
         <SectionHeading sectionId={SECTION_ID} eyebrow={value.eyebrow} title={value.title} />
         <FeatureList features={value.features} layout="grid" />

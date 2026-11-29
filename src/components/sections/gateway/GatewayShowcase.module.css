@@ -14,9 +14,10 @@
   gap: var(--space-4);
   height: clamp(28rem, 75svh, 40rem);
   padding: var(--space-8) var(--space-6);
-  border-radius: var(--sheet-radius);
-  background: var(--color-white);
-  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  /* Sky to canopy: white at the top of the tower, emerald mist at its base. */
+  background: linear-gradient(180deg, var(--color-white) 0%, var(--color-white) 45%, color-mix(in oklab, var(--color-emerald) 12%, var(--color-white)) 100%);
+  box-shadow: 0 0 0 1px var(--color-border);
 }
 
 .towerImage {
@@ -102,9 +103,9 @@
 .box {
   position: relative;
   aspect-ratio: 16 / 10;
-  border-radius: var(--sheet-radius);
-  background: var(--color-white);
-  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: radial-gradient(circle at 50% 45%, var(--color-white) 30%, var(--emerald-mist) 100%);
+  box-shadow: 0 0 0 1px var(--color-border);
   overflow: hidden;
 }
 

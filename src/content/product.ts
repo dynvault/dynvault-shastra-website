@@ -25,7 +25,8 @@ export type Spec = { label: string; value: string; note?: string };
 
 export const hero = {
   eyebrow: "Tree protection by DynVault",
-  title: ["A Heartbeat for", "Every Tree."],
+  // Owner direction (v2): no full stop after the headline.
+  title: ["A Heartbeat for", "Every Tree"],
   lead: "A tracker that screws into a high-value tree and alerts your phone when the tree is tilted, tampered with or goes silent.",
   emphasis: "No phone signal needed at the tree.",
   tagline: "Protecting what takes decades to grow.",
@@ -129,6 +130,8 @@ export const howItWorks = {
   },
 };
 
+type TrackerViewId = "side" | "inside" | "cap" | "exploded";
+
 export const tracker = {
   eyebrow: "The tracker",
   title: ["Small enough to hide.", "Smart enough to speak up."],
@@ -141,10 +144,35 @@ export const tracker = {
     "Cap mount",
     "Bark-tone cap",
   ],
-  highlights: [
-    { value: "1 min", label: "Heartbeat interval" },
-    { value: "3+ yrs", label: "Battery life (target)" },
-  ],
+  /**
+   * Scroll-driven views of the official renders, in presentation order.
+   * Captions restate deck facts only (specs table and component labels).
+   */
+  views: [
+    {
+      id: "side",
+      label: "Side View",
+      caption: "A threaded body 62 mm long and Ø 18 mm, under a Ø 35 mm bark-tone cap.",
+    },
+    {
+      id: "inside",
+      label: "Inside",
+      caption: "The battery, custom 8-layer PCB and sensors are carried inside the threaded body.",
+    },
+    {
+      id: "cap",
+      label: "Cap & Antenna",
+      caption: "A tuned LoRa + GPS antenna sits beneath the bark-tone cap, at the surface.",
+    },
+    {
+      id: "exploded",
+      label: "Exploded View",
+      caption:
+        "A complete tracker in 62 mm: threaded body, battery, 8-layer PCB, cap mount, LoRa + GPS antenna and bark-tone cap.",
+    },
+  ] satisfies { id: TrackerViewId; label: string; caption: string }[],
+  /** Battery life is a target in the pitch deck; keep the qualifier. */
+  batteryHighlight: { value: "3+ years", label: "Battery life (target)" },
   specs: [
     { label: "Body", value: "62 mm long, Ø 18 mm" },
     { label: "Cap", value: "Ø 35 mm, 13 mm high" },

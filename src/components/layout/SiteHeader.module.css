@@ -69,8 +69,9 @@
 }
 
 .link {
+  position: relative;
   display: inline-block;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
   font-size: var(--text-small);
   font-weight: 500;
@@ -81,9 +82,22 @@
     background-color var(--duration-fast) var(--ease-out);
 }
 
-.link:hover {
+.link:hover,
+.link[aria-current] {
   color: var(--header-fg);
+}
+
+/* Glides to the chapter in view (NavLinks). */
+.linkPill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
   background: var(--header-hover);
+  box-shadow: inset 0 0 0 1px var(--header-rule);
+}
+
+.linkLabel {
+  position: relative;
 }
 
 .actions {
