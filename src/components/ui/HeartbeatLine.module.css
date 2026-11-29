@@ -29,13 +29,14 @@
   stroke-dashoffset: 0.18;
 }
 
+/* Light and halo colours can be overridden for light backgrounds. */
 .light {
-  stroke: color-mix(in oklab, var(--color-emerald) 18%, var(--color-white));
+  stroke: var(--pulse-light, color-mix(in oklab, var(--color-emerald) 18%, var(--color-white)));
   stroke-width: 3;
 }
 
 .halo {
-  stroke: var(--emerald-glow);
+  stroke: var(--pulse-halo, var(--emerald-glow));
   stroke-width: 9;
   opacity: 0.35;
   filter: blur(3px);

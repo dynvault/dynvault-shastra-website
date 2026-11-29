@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ModelBoundary, supportsWebGL } from "@/components/three/ModelBoundary";
 import type { LabelElements } from "@/components/three/TrackerModel";
 import { createStory, type TrackerPart } from "@/components/three/tracker.config";
@@ -29,6 +29,17 @@ let webglSupport: boolean | undefined;
 const noSubscription = () => () => {};
 const webglAvailable = () => (webglSupport ??= supportsWebGL());
 const onServer = () => false;
+const onClient = () => true;
+
+/**
+ * How long the hero waits for the first 3D frame before showing the official
+ * render instead (stalled network, very slow device). If the model arrives
+ * later it still takes over.
+ */
+const MODEL_TIMEOUT_MS = 8000;
+
+/** Which product visual the hero is showing. */
+type VisualState = "pending" | "model" | "fallback";
 
 export function HeroStory() {
   const root = useRef<HTMLElement>(null);
@@ -37,7 +48,23 @@ export function HeroStory() {
   // Server render assumes no motion and no WebGL; the client upgrades after hydration.
   const animate = useSyncExternalStore(subscribeMotion, motionAllowed, onServer);
   const use3D = useSyncExternalStore(noSubscription, webglAvailable, onServer);
+  const hydrated = useSyncExternalStore(noSubscription, onClient, onServer);
   const [modelReady, setModelReady] = useState(false);
+  const [modelFailed, setModelFailed] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
+
+  // The static render is a fallback, not a loading placeholder: while the
+  // model initialises the stage stays empty (backdrop only), so the render
+  // never flashes before the 3D tracker on a normal load.
+  let visualState: VisualState = "pending";
+  if (modelReady) visualState = "model";
+  else if (hydrated && (!use3D || modelFailed || timedOut)) visualState = "fallback";
+
+  useEffect(() => {
+    if (!use3D || modelReady || modelFailed) return;
+    const timer = window.setTimeout(() => setTimedOut(true), MODEL_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [use3D, modelReady, modelFailed]);
 
   useGSAP(
     () => {
@@ -101,15 +128,16 @@ export function HeroStory() {
   const [insideFirst, insideSecond] = trackerStory.title;
 
   return (
-    <section ref={root} id="top" className={styles.hero} data-tone="emerald" aria-labelledby="hero-title">
+    <section ref={root} id="top" className={styles.hero} aria-labelledby="hero-title">
       <div className={styles.stage} data-stage="">
         <div className={styles.stageInner} data-stage-inner="">
           <div className={styles.backdrop} aria-hidden="true" />
 
-          <div className={styles.visual}>
-            {/* Official renders: shown until the 3D model is ready, and as the
-                complete fallback without WebGL (upright, then exploded). */}
-            <div className={styles.fallback} data-hidden={modelReady || undefined}>
+          <div className={styles.visual} data-state={visualState}>
+            {/* Official renders: the complete fallback when the 3D model can't
+                be shown (no JS, no WebGL, load error or timeout), upright then
+                exploded. Hidden while the model is initialising. */}
+            <div className={styles.fallback}>
               <div className={styles.fallbackLayer} data-fallback="intro">
                 <Image
                   className={styles.poster}
@@ -117,7 +145,7 @@ export function HeroStory() {
                   alt={media.trackerHero.alt}
                   fill
                   sizes="(min-width: 900px) 40vw, 80vw"
-                  preload
+                  loading="eager"
                 />
               </div>
               <div className={`${styles.fallbackLayer} ${styles.fallbackExploded}`} data-fallback="inside">
@@ -132,7 +160,12 @@ export function HeroStory() {
               </div>
             </div>
             {use3D ? (
-              <ModelBoundary onError={() => setModelReady(false)}>
+              <ModelBoundary
+                onError={() => {
+                  setModelReady(false);
+                  setModelFailed(true);
+                }}
+              >
                 <TrackerCanvas
                   className={styles.canvas}
                   story={story}
@@ -160,7 +193,7 @@ export function HeroStory() {
             </p>
             <div className={styles.actions} data-intro-item="">
               <ButtonLink href={site.contact.href}>{site.contact.label}</ButtonLink>
-              <ButtonLink href="#how-it-works" variant="secondary-on-dark">
+              <ButtonLink href="#how-it-works" variant="secondary">
                 See how it works
               </ButtonLink>
             </div>

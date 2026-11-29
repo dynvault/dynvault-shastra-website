@@ -94,6 +94,8 @@
   color: var(--color-on-emerald-secondary);
 }
 
+/* Muted white, mirroring the muted emerald accent line on light sections.
+   Tangerine headline type is reserved for the Problem statement. */
 .dark .titleAccent {
-  color: var(--color-tangerine);
+  color: var(--color-on-emerald-secondary);
 }

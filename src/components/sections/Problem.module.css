@@ -1,3 +1,5 @@
+/* Set on the emerald "night" environment (Section tone="emerald"). */
+
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -7,7 +9,7 @@
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-text-secondary);
+  color: var(--color-on-emerald-secondary);
 }
 
 .eyebrow::before {
@@ -29,15 +31,17 @@
   display: block;
 }
 
+/* The only tangerine headline on the page: the cost of a single night
+   (Tangerine on Emerald 5.7:1). */
 .accent {
-  color: var(--color-text-secondary);
+  color: var(--color-tangerine);
 }
 
 .lead {
   max-width: 32rem;
   margin-top: var(--space-8);
   font-size: var(--text-lead);
-  color: var(--color-text-secondary);
+  color: var(--color-on-emerald-secondary);
 }
 
 .points {
@@ -52,7 +56,7 @@
   align-content: start;
   gap: var(--space-3);
   padding-top: var(--space-6);
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-on-emerald-border);
 }
 
 .point[data-focus] {
@@ -65,7 +69,7 @@
   font-size: var(--text-small);
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--color-text-secondary);
+  color: var(--color-on-emerald-secondary);
 }
 
 .title {
@@ -88,5 +92,5 @@
 }
 
 .text {
-  color: var(--color-text-secondary);
+  color: var(--color-on-emerald-secondary);
 }

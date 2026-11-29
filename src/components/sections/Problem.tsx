@@ -11,7 +11,9 @@ export function Problem() {
   const [first, second] = problem.title;
 
   return (
-    <Section id={SECTION_ID} tone="mist" sheet>
+    // Night: the one emerald chapter between the white product studio above and
+    // the daylight of the solution below.
+    <Section id={SECTION_ID} tone="emerald" sheet>
       <p className={styles.eyebrow} data-reveal="">
         {problem.eyebrow}
       </p>

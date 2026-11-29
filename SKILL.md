@@ -56,19 +56,90 @@ Do not invent features, specifications or claims.
 
 ## 4. Visual direction
 
-Follow `DESIGN.md`.
+Follow `DESIGN.md`. It is the full visual system; this section is the working summary.
 
-The confirmed brand colours are:
-
-- Emerald.
-- White.
-- Tangerine.
-
-The website should feel premium, nature-inspired, technical and trustworthy.
+The website should feel premium, nature-inspired, technical and trustworthy, and bespoke: designed by an experienced product design and creative direction team, never generated from a template.
 
 Avoid generic SaaS templates and generic environmental website aesthetics.
 
-## 5. Website experience
+### Colour hierarchy
+
+The confirmed brand colours, in order of visual weight (exact values in `src/app/globals.css`, sampled from the official logos; never change them):
+
+| Rank | Colour | Value | Use it for |
+|---|---|---|---|
+| Primary | White | `#FFFFFF` | The dominant foundation: page surfaces, content backgrounds, clean product presentation areas, text on emerald, open negative space |
+| Secondary | Emerald | `#033D27` | Brand identity: hero and selected brand sections, strong contrast areas, navigation details, primary text and important headings, product environments, subtle tonal lighting |
+| Tertiary | Tangerine | `#FF9559` | A controlled accent: key highlights, the selected call to action, small details, focus states, carefully placed warm light |
+
+Rules:
+
+- White dominates; the site should read as bright, clean and sophisticated.
+- Emerald must remain recognisable and important, used deliberately rather than everywhere.
+- Tangerine is rare. Never use it for large areas, and never for text on white or white text on tangerine (about 2.2:1 contrast).
+- Derived tints, shades and gradients may only be mixed from the three official colours, and live as tokens in `globals.css`.
+- The three colours should work together as one palette, not as three separate blocks. Vary the treatment between sections.
+- Check contrast for every text/background pairing.
+- The committed V2 site predates this hierarchy. Apply it section by section when sections are next revised, without a wholesale redesign.
+
+### Typography
+
+- Two families only: Inter Tight (display and headings) and Inter (body, labels, data). Do not add more.
+- Clear hierarchy, few weights, comfortable line lengths.
+- Display size is for the hero. Do not make headings huge for visual impact.
+
+## 5. Design quality: bespoke, not generic
+
+This is a core requirement, not a polish step.
+
+### Do not use by default
+
+These patterns make a site look AI-generated or template-built. Use one only if it passes the decision test below for a specific section:
+
+- Generic SaaS hero layouts.
+- Repeated rounded cards in every section.
+- Identical two-column layouts throughout the website.
+- Excessive pill badges.
+- Random gradient backgrounds.
+- Unnecessary glassmorphism.
+- Excessive glowing borders.
+- Decorative blobs and floating shapes without purpose.
+- Huge headings simply for visual impact.
+- Repeated icon-and-text feature grids.
+- Generic stock illustrations.
+- Unnecessary floating UI elements.
+- Predictable section templates.
+- Animations added only to make the page look impressive.
+
+### Do instead
+
+- Distinctive art direction, with one clear visual idea per section.
+- Strong visual hierarchy: the visitor knows what to look at first.
+- Intentional negative space.
+- Sophisticated, restrained typography.
+- Carefully composed product imagery: deliberate crop, scale and placement.
+- Asymmetrical layouts where they help the story.
+- Editorial composition: varied scale, captions tied to specific details, shared alignment lines.
+- Excellent proportions and alignment to the grid.
+- Refined use of colour and light, following the hierarchy above.
+- Subtle, meaningful details.
+- Purposeful transitions between sections.
+- Visual variety within a consistent system. Consistency comes from palette, type, spacing, grid and voice, not from repeating one layout.
+
+The real SHASTRA product must remain the centre of attention.
+
+### Decision test
+
+Before adding an effect, component, gradient or animation, ask:
+
+1. Does it improve the product story?
+2. Does it improve clarity?
+3. Does it strengthen the SHASTRA brand?
+4. Does it have a genuine visual purpose?
+
+If not, do not add it. Do not follow popular trends because they are popular. The goal is not to look complicated; it is to look exceptionally well designed.
+
+## 6. Website experience
 
 Build a coherent product website with a clear narrative.
 
@@ -85,7 +156,7 @@ The visitor should understand:
 
 Possible sections should be chosen based on the pitch deck and owner requirements. Do not add sections just to increase page length.
 
-## 6. 3D product experience
+## 7. 3D product experience
 
 Use Three.js through React Three Fiber and Drei where appropriate.
 
@@ -104,6 +175,7 @@ Requirements:
 - Show a loading state.
 - Handle loading errors.
 - Provide a static image fallback.
+- Show the fallback only when it is needed (no JavaScript, no WebGL, a load error or a timeout). It must never flash as a loading placeholder before the model, or sit on top of the canvas. Keep the stage stable while loading and reveal the model on its first rendered frame.
 - Reduce rendering cost on mobile devices.
 - Clean up resources when components unmount.
 
@@ -111,7 +183,7 @@ Do not create fake product geometry to replace the actual tracker.
 
 If the model contains details that cannot be reliably identified, do not label them without confirmation.
 
-## 7. Animation and scrolling
+## 8. Animation and scrolling
 
 Use animation libraries selectively.
 
@@ -144,7 +216,7 @@ Use for:
 
 Do not animate every element independently.
 
-## 8. Development principles
+## 9. Development principles
 
 - Use Next.js with TypeScript.
 - Prefer reusable, focused components.
@@ -160,7 +232,7 @@ Do not animate every element independently.
 
 Use the existing project conventions when they are already established.
 
-## 9. Asset handling
+## 10. Asset handling
 
 Original assets remain in `../shastra/`.
 
@@ -187,7 +259,7 @@ Do not copy every available logo variation. Select the correct approved version 
 
 Prefer SVG or suitable high-resolution PNG logos where appropriate.
 
-## 10. Responsive and performance requirements
+## 11. Responsive and performance requirements
 
 - Desktop and mobile must both receive a complete experience.
 - Avoid layout shifts.
@@ -199,7 +271,7 @@ Prefer SVG or suitable high-resolution PNG logos where appropriate.
 - Keep the initial page load responsive.
 - Respect reduced-motion preferences.
 
-## 11. Accessibility
+## 12. Accessibility
 
 - Use semantic HTML.
 - Use correct heading order.
@@ -211,7 +283,7 @@ Prefer SVG or suitable high-resolution PNG logos where appropriate.
 - Respect reduced-motion preferences.
 - Do not make critical content dependent on 3D or animation.
 
-## 12. Content rules
+## 13. Content rules
 
 Use `productinfo.md` as the product-content reference.
 
@@ -227,12 +299,14 @@ Never:
 
 When information is missing, ask the owner or omit the claim.
 
-## 13. Review checklist
+## 14. Review checklist
 
 Before considering a section complete:
 
 - Does it communicate the intended message?
-- Does it follow the SHASTRA brand system?
+- Does it follow the SHASTRA brand system, with White primary, Emerald secondary and Tangerine tertiary?
+- Does it have its own composition, or does it look like a generic template or AI-generated section?
+- Does every effect, gradient and animation pass the decision test?
 - Does it use the correct product asset?
 - Is the product information accurate?
 - Is the layout responsive?
@@ -242,7 +316,7 @@ Before considering a section complete:
 - Does the section work without WebGL?
 - Are there any console errors?
 
-## 14. Final principle
+## 15. Final principle
 
 Build a website that makes the real SHASTRA product understandable and desirable.
 

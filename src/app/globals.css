@@ -6,6 +6,12 @@
      Tangerine #FF9559  — SHASTRA_Mark_Orange.svg fill
    Every other colour below is a tint of these three, never a new hue.
 
+   Hierarchy (DESIGN.md §3):
+     Primary   White      the dominant foundation: most surfaces
+     Secondary Emerald    identity: text, selected brand chapters
+                          (How it works, Mobile app, the close), detail
+     Tertiary  Tangerine  a rare accent: key action, pulse, light
+
    Contrast notes (WCAG):
      Emerald on White ........ 12.3 : 1
      text-secondary on White ..  5.3 : 1   (5.0 on surface-muted)
@@ -47,7 +53,14 @@
   --tangerine-haze: color-mix(in srgb, var(--color-tangerine) 26%, transparent);
 
   /* Environments — layered gradients per section character.
-     Text contrast is checked at the lightest point of each gradient. */
+     Text contrast is checked at the darkest/lightest point of each gradient. */
+
+  /* Hero product studio: white, with emerald light pooling under the
+     product and a faint warm horizon. At its deepest point (≈ 6% emerald):
+     Emerald 11.1:1, text-secondary 4.8:1. */
+  --env-studio:
+    radial-gradient(120% 60% at 50% 118%, var(--emerald-mist) 0%, transparent 70%),
+    linear-gradient(180deg, var(--color-white) 0%, var(--color-white) 55%, color-mix(in oklab, var(--emerald-mist) 60%, var(--color-white)) 100%);
   --env-emerald:
     radial-gradient(110% 70% at 50% -10%, var(--emerald-lift) 0%, transparent 62%),
     linear-gradient(180deg, var(--color-emerald) 0%, var(--emerald-deep) 100%);
@@ -55,9 +68,10 @@
     radial-gradient(75% 42% at 50% 108%, var(--tangerine-haze) 0%, transparent 72%),
     radial-gradient(110% 70% at 50% -10%, var(--emerald-lift) 0%, transparent 62%),
     linear-gradient(180deg, var(--color-emerald) 0%, var(--emerald-deep) 100%);
+  /* White with a single warm light in one corner: tangerine as light, not fill. */
   --env-dawn:
-    radial-gradient(70% 60% at 85% 20%, var(--tangerine-warm) 0%, transparent 70%),
-    linear-gradient(180deg, var(--color-white) 0%, color-mix(in oklab, var(--tangerine-warm) 55%, var(--color-white)) 100%);
+    radial-gradient(55% 50% at 92% 8%, color-mix(in oklab, var(--tangerine-warm) 80%, var(--color-white)) 0%, transparent 70%),
+    var(--color-white);
   --env-mist: linear-gradient(180deg, var(--color-white) 0%, var(--emerald-mist) 100%);
   --env-light: var(--color-white);
 
