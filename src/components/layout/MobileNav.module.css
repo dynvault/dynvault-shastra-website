@@ -1,0 +1,104 @@
+.root {
+  display: contents;
+}
+
+.toggle {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1.5px solid var(--header-rule, var(--color-border));
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Two-bar menu icon that turns into a cross. */
+.bars,
+.bars::before,
+.bars::after {
+  display: block;
+  width: 1.125rem;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.bars {
+  position: relative;
+  background: transparent;
+}
+
+.bars::before,
+.bars::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.bars::before {
+  transform: translateY(-4px);
+}
+
+.bars::after {
+  transform: translateY(4px);
+}
+
+.bars[data-open="true"]::before {
+  transform: rotate(45deg);
+}
+
+.bars[data-open="true"]::after {
+  transform: rotate(-45deg);
+}
+
+.panel {
+  position: absolute;
+  top: var(--header-height);
+  left: 0;
+  right: 0;
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--page-gutter) var(--space-8);
+  max-height: calc(100dvh - var(--header-height));
+  overflow-y: auto;
+  background: var(--color-white);
+  color: var(--color-emerald);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: 0 24px 40px -24px color-mix(in srgb, var(--color-emerald) 50%, transparent);
+}
+
+.links {
+  display: grid;
+}
+
+.link {
+  display: block;
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-tangerine);
+  color: var(--color-emerald);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (min-width: 900px) {
+  .toggle,
+  .panel {
+    display: none;
+  }
+}

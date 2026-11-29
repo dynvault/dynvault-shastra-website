@@ -1,0 +1,55 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 3rem;
+  padding: var(--space-3) var(--space-6);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+/* Emerald text on Tangerine: 5.7:1 */
+.primary {
+  background: var(--color-tangerine);
+  color: var(--color-emerald);
+}
+
+.primary:hover {
+  background: color-mix(in srgb, var(--color-tangerine) 88%, var(--color-white));
+}
+
+.secondary {
+  border-color: var(--color-emerald);
+  color: var(--color-emerald);
+}
+
+.secondary:hover {
+  background: var(--color-emerald);
+  color: var(--color-white);
+}
+
+.secondary-on-dark {
+  border-color: var(--color-on-emerald-secondary);
+  color: var(--color-white);
+}
+
+.secondary-on-dark:hover {
+  background: var(--color-white);
+  border-color: var(--color-white);
+  color: var(--color-emerald);
+}

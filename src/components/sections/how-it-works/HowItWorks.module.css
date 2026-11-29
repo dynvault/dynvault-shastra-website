@@ -1,0 +1,307 @@
+/* Base: a stacked sequence with a visual under each step (mobile, reduced
+   motion, no JS). Story mode adds a pinned stage on desktop. */
+
+.story {
+  display: grid;
+  gap: var(--space-12);
+  margin-top: var(--space-12);
+}
+
+.timeline {
+  position: relative;
+  display: grid;
+  gap: var(--space-8);
+}
+
+.track {
+  display: none;
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-10);
+}
+
+.step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-5);
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.index {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1.5px solid var(--color-on-emerald-border);
+  border-radius: 50%;
+  font-size: var(--text-small);
+  font-weight: 700;
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out);
+}
+
+.step[data-active] .index {
+  border-color: var(--color-tangerine);
+  background: var(--color-tangerine);
+  color: var(--color-emerald);
+}
+
+.stepBody {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-2);
+}
+
+.place {
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-tangerine);
+}
+
+.name {
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+}
+
+.text {
+  max-width: 26rem;
+  color: var(--color-on-emerald-secondary);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  justify-self: start;
+  margin-top: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border: 1px dashed var(--color-tangerine);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.inlineVisual {
+  grid-column: 2;
+  margin-top: var(--space-4);
+}
+
+.note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  justify-self: start;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--color-on-emerald-surface);
+  border: 1px solid var(--color-on-emerald-border);
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+
+.note svg {
+  flex-shrink: 0;
+  color: var(--color-tangerine);
+}
+
+.stage {
+  display: none;
+}
+
+/* --- Visuals --------------------------------------------------------------- */
+
+.visualImage {
+  position: relative;
+  height: 16rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+}
+
+.visualImage img {
+  padding: var(--space-6);
+  object-fit: contain;
+}
+
+.phone {
+  width: min(100%, 18rem);
+  aspect-ratio: 9 / 16;
+  max-height: 22rem;
+  padding: 0.5rem;
+  border-radius: 2.25rem;
+  background: color-mix(in srgb, var(--color-white) 14%, var(--color-emerald));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-white) 10%, transparent);
+}
+
+.phoneScreen {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  height: 100%;
+  padding: var(--space-10) var(--space-4) var(--space-4);
+  border-radius: 1.85rem;
+  background: var(--color-white);
+  color: var(--color-emerald);
+}
+
+.phoneCaption {
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.triggers {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.triggers li {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.alert {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  box-shadow: 0 16px 32px -20px color-mix(in srgb, var(--color-emerald) 55%, transparent);
+}
+
+.alertIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-tangerine);
+  color: var(--color-emerald);
+}
+
+.alertBody {
+  display: grid;
+  line-height: 1.35;
+}
+
+.alertApp,
+.alertDetail {
+  font-size: var(--text-label);
+  color: var(--color-text-secondary);
+}
+
+.alertTitle {
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Story mode: desktop, JS, motion allowed
+   ========================================================================== */
+
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  :global(html.js) .story {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: var(--space-16);
+    height: calc(100svh - 112px - var(--space-12));
+    min-height: 32rem;
+    max-height: 46rem;
+    margin-top: var(--space-16);
+  }
+
+  :global(html.js) .timeline {
+    padding-left: var(--space-8);
+  }
+
+  :global(html.js) .track {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: var(--space-2);
+    bottom: 4.5rem;
+    width: 2px;
+    background: var(--color-on-emerald-border);
+  }
+
+  :global(html.js) .fill {
+    position: absolute;
+    inset: 0;
+    background: var(--color-tangerine);
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+
+  :global(html.js) .steps {
+    gap: var(--space-6);
+  }
+
+  :global(html.js) .step:not([data-active]) {
+    opacity: 0.38;
+  }
+
+  :global(html.js) .inlineVisual {
+    display: none;
+  }
+
+  :global(html.js) .stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 100%;
+    border-radius: var(--sheet-radius);
+    background: radial-gradient(
+      circle at 50% 45%,
+      color-mix(in srgb, var(--color-white) 12%, var(--color-emerald)),
+      var(--color-on-emerald-surface) 70%
+    );
+    border: 1px solid var(--color-on-emerald-border);
+    overflow: hidden;
+  }
+
+  :global(html.js) .stageItem {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: var(--space-10);
+  }
+
+  :global(html.js) .stageItem .visualImage {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+  }
+
+  :global(html.js) .stageItem .phone {
+    max-height: none;
+    height: 90%;
+    width: auto;
+  }
+
+  :global(html.js) .stageLabel {
+    position: absolute;
+    left: var(--space-6);
+    bottom: var(--space-5);
+    font-size: var(--text-small);
+    font-weight: 600;
+    color: var(--color-on-emerald-secondary);
+  }
+
+  :global(html.js) .stageLabel span {
+    color: var(--color-tangerine);
+  }
+}

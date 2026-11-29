@@ -1,0 +1,121 @@
+.header {
+  /* Tone-dependent colours, switched by html[data-header-tone]. */
+  --header-fg: var(--color-emerald);
+  --header-muted: var(--color-text-secondary);
+  --header-bg: color-mix(in srgb, var(--color-white) 86%, transparent);
+  --header-rule: var(--color-border);
+  --header-hover: var(--color-surface-muted);
+
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: var(--header-height);
+  color: var(--header-fg);
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--header-rule);
+  backdrop-filter: saturate(1.4) blur(14px);
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out);
+}
+
+:global(html[data-header-tone="dark"]) .header {
+  --header-fg: var(--color-white);
+  --header-muted: var(--color-on-emerald-secondary);
+  --header-bg: color-mix(in srgb, var(--color-emerald) 72%, transparent);
+  --header-rule: color-mix(in srgb, var(--color-white) 10%, transparent);
+  --header-hover: color-mix(in srgb, var(--color-white) 10%, transparent);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  height: 100%;
+}
+
+.brand {
+  display: inline-grid;
+  padding-block: var(--space-2);
+}
+
+/* Both logos occupy the same cell; one is shown per tone. */
+.brand > * {
+  grid-area: 1 / 1;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.logoOnDark {
+  opacity: 0;
+}
+
+:global(html[data-header-tone="dark"]) .logoOnDark {
+  opacity: 1;
+}
+
+:global(html[data-header-tone="dark"]) .logoOnLight {
+  opacity: 0;
+}
+
+.desktopNav {
+  display: none;
+}
+
+.links {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.link {
+  display: inline-block;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--header-muted);
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.link:hover {
+  color: var(--header-fg);
+  background: var(--header-hover);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cta {
+  display: none;
+}
+
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--color-tangerine);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+@media (min-width: 900px) {
+  .desktopNav {
+    display: block;
+  }
+
+  .cta {
+    display: inline-flex;
+    min-height: 2.5rem;
+    padding-inline: var(--space-5);
+    font-size: var(--text-small);
+  }
+}

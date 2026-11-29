@@ -1,0 +1,465 @@
+/* ==========================================================================
+   Hero story
+   Base styles: a normal stacked layout (no JS, reduced motion).
+   .story (html.js + motion allowed): a pinned, full-viewport stage where the
+   3D tracker turns and separates while copy cross-fades.
+   ========================================================================== */
+
+.hero {
+  position: relative;
+  background: var(--color-emerald);
+  color: var(--color-white);
+}
+
+.stage {
+  position: relative;
+}
+
+.stageInner {
+  position: relative;
+  display: grid;
+  gap: var(--space-10);
+  padding-block: calc(var(--header-height) + var(--space-12)) var(--space-20);
+  transform-origin: 50% 30%;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 60% 55% at 68% 48%,
+      color-mix(in srgb, var(--color-white) 12%, var(--color-emerald)) 0%,
+      transparent 70%
+    ),
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-white) 5%, transparent) 1px,
+      transparent 1px
+    ) 0 0 / 6rem 6rem,
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-white) 5%, transparent) 1px,
+      transparent 1px
+    ) 0 0 / 6rem 6rem;
+  mask-image: radial-gradient(ellipse 80% 70% at 60% 50%, #000 30%, transparent 80%);
+}
+
+/* --- Product visual ------------------------------------------------------- */
+
+.visual {
+  position: relative;
+  order: 2;
+  height: min(70svh, 36rem);
+}
+
+.fallback {
+  position: absolute;
+  inset: 0;
+  transition: opacity 600ms var(--ease-out);
+}
+
+.fallback[data-hidden] {
+  opacity: 0;
+}
+
+.fallbackLayer {
+  position: absolute;
+  inset: 0;
+}
+
+/* The exploded render only appears in story mode, during the "inside" phase. */
+.fallbackExploded {
+  display: none;
+}
+
+.poster {
+  object-fit: contain;
+  padding: var(--space-6);
+}
+
+.posterExploded {
+  object-fit: contain;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* --- Intro copy ----------------------------------------------------------- */
+
+.intro {
+  position: relative;
+  order: 1;
+  display: grid;
+  gap: var(--space-6);
+  align-content: center;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-tangerine);
+}
+
+.title {
+  max-width: 11ch;
+  font-size: var(--text-display);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.titleLine {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18em;
+  white-space: nowrap;
+  color: var(--color-tangerine);
+}
+
+.pulse {
+  width: 1.4em;
+  height: 0.42em;
+  color: var(--color-white);
+  flex-shrink: 0;
+}
+
+.lead {
+  max-width: 34rem;
+  font-size: var(--text-lead);
+  color: var(--color-on-emerald-secondary);
+}
+
+.lead strong {
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+  margin-top: var(--space-4);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-on-emerald-border);
+  max-width: 36rem;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-1);
+}
+
+.factValue {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.factLabel {
+  font-size: var(--text-label);
+  color: var(--color-on-emerald-secondary);
+}
+
+/* --- Inside copy ---------------------------------------------------------- */
+
+.inside {
+  position: relative;
+  order: 3;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.insideTitle {
+  max-width: 22ch;
+  font-size: var(--text-h2);
+}
+
+.accent {
+  color: var(--color-tangerine);
+}
+
+.insideText {
+  max-width: 40rem;
+  font-size: var(--text-lead);
+  color: var(--color-on-emerald-secondary);
+}
+
+/* --- Part labels (story mode only) ---------------------------------------- */
+
+.labels {
+  display: none;
+}
+
+.label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+/* Anchor dot on the part. */
+.label::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-tangerine);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-tangerine) 30%, transparent);
+}
+
+/* Leader line. */
+.label::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: var(--leader, 4.5rem);
+  background: color-mix(in srgb, var(--color-white) 55%, transparent);
+}
+
+.label[data-side="above"]::after {
+  bottom: 6px;
+}
+
+.label[data-side="below"]::after {
+  top: 6px;
+}
+
+.labelText {
+  position: absolute;
+  left: 0;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-on-emerald-border);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-emerald) 80%, transparent);
+  backdrop-filter: blur(6px);
+  font-size: var(--text-label);
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.label[data-side="above"] .labelText {
+  bottom: calc(var(--leader, 4.5rem) + 6px);
+}
+
+.label[data-side="below"] .labelText {
+  top: calc(var(--leader, 4.5rem) + 6px);
+}
+
+/* --- Cue + tagline -------------------------------------------------------- */
+
+.cue {
+  display: none;
+}
+
+.tagline {
+  order: 4;
+  justify-self: center;
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--color-on-emerald-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-small);
+  font-style: italic;
+  color: var(--color-on-emerald-secondary);
+}
+
+/* ==========================================================================
+   Story mode
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html.js) .stageInner {
+    display: block;
+    height: 100svh;
+    min-height: 36rem;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  :global(html.js) .visual {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
+
+  /* Poster sits where the 3D model first appears. */
+  :global(html.js) .poster {
+    padding: 22svh 8% 6svh 52%;
+  }
+
+  :global(html.js) .fallbackExploded {
+    display: block;
+    visibility: hidden;
+  }
+
+  :global(html.js) .posterExploded {
+    padding: 48svh 6% 8svh;
+  }
+
+  :global(html.js) .intro {
+    position: absolute;
+    inset: 0;
+    padding-top: var(--header-height);
+    pointer-events: none;
+  }
+
+  :global(html.js) .intro > * {
+    pointer-events: auto;
+  }
+
+  :global(html.js) .inside {
+    position: absolute;
+    top: calc(var(--header-height) + 8svh);
+    left: 0;
+    right: 0;
+    justify-items: center;
+    text-align: center;
+    visibility: hidden;
+  }
+
+  :global(html.js) .labels[data-ready] {
+    display: block;
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  :global(html.js) .label {
+    visibility: hidden;
+  }
+
+  :global(html.js) .cue {
+    position: absolute;
+    left: 50%;
+    bottom: var(--space-6);
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-label);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-on-emerald-secondary);
+    transform: translateX(-50%);
+  }
+
+  :global(html.js) .cueLine {
+    width: 1px;
+    height: 2.5rem;
+    background: linear-gradient(var(--color-tangerine), transparent);
+    transform-origin: top;
+    animation: cue 2.2s var(--ease-out) infinite;
+  }
+
+  :global(html.js) .tagline {
+    display: none;
+  }
+
+  @keyframes cue {
+    0% {
+      transform: scaleY(0);
+    }
+    50% {
+      transform: scaleY(1);
+      transform-origin: top;
+    }
+    51% {
+      transform-origin: bottom;
+    }
+    100% {
+      transform: scaleY(0);
+      transform-origin: bottom;
+    }
+  }
+}
+
+/* Portrait screens: copy on top, tracker below; it explodes vertically. */
+@media (prefers-reduced-motion: no-preference) and (max-aspect-ratio: 17/20) {
+  :global(html.js) .intro {
+    align-content: start;
+    padding-top: calc(var(--header-height) + var(--space-6));
+    gap: var(--space-4);
+  }
+
+  :global(html.js) .intro .facts,
+  :global(html.js) .intro .lead {
+    display: none;
+  }
+
+  :global(html.js) .poster {
+    padding: 48svh 15% 6svh;
+  }
+
+  :global(html.js) .posterExploded {
+    padding: 52svh 4% 10svh;
+  }
+
+  :global(html.js) .inside {
+    justify-items: start;
+    text-align: left;
+    padding-right: 40%;
+  }
+
+  :global(html.js) .insideText {
+    display: none;
+  }
+
+  /* Labels sit to the right of each part. */
+  :global(html.js) .label::after {
+    top: 0;
+    bottom: auto;
+    left: 6px;
+    width: var(--leader, 2.5rem);
+    height: 1px;
+  }
+
+  :global(html.js) .label .labelText {
+    top: 0;
+    bottom: auto;
+    left: calc(var(--leader, 2.5rem) + 10px);
+    transform: translateY(-50%);
+  }
+}
+
+@media (min-width: 900px) {
+  .stageInner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .visual {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+
+  .intro,
+  .inside {
+    grid-column: 1;
+  }
+
+  .tagline {
+    grid-column: 1 / -1;
+  }
+}

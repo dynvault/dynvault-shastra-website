@@ -1,0 +1,216 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import { useRef, useState, useSyncExternalStore } from "react";
+import { ModelBoundary, supportsWebGL } from "@/components/three/ModelBoundary";
+import type { LabelElements } from "@/components/three/TrackerModel";
+import { createStory, type TrackerPart } from "@/components/three/tracker.config";
+import { ButtonLink } from "@/components/ui/ButtonLink";
+import { HeartbeatLine } from "@/components/ui/HeartbeatLine";
+import { media } from "@/content/media";
+import { hero, trackerStory } from "@/content/product";
+import { site } from "@/content/site";
+import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
+import styles from "./HeroStory.module.css";
+
+// three.js only ever loads in the browser, after the page is interactive.
+const TrackerCanvas = dynamic(() => import("@/components/three/TrackerCanvas"), { ssr: false });
+
+/** Live `prefers-reduced-motion: no-preference`, false during SSR. */
+function subscribeMotion(onChange: () => void) {
+  const query = window.matchMedia(MOTION_OK);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+const motionAllowed = () => window.matchMedia(MOTION_OK).matches;
+
+let webglSupport: boolean | undefined;
+const noSubscription = () => () => {};
+const webglAvailable = () => (webglSupport ??= supportsWebGL());
+const onServer = () => false;
+
+export function HeroStory() {
+  const root = useRef<HTMLElement>(null);
+  const story = useRef(createStory());
+  const labels = useRef<LabelElements>({});
+  // Server render assumes no motion and no WebGL; the client upgrades after hydration.
+  const animate = useSyncExternalStore(subscribeMotion, motionAllowed, onServer);
+  const use3D = useSyncExternalStore(noSubscription, webglAvailable, onServer);
+  const [modelReady, setModelReady] = useState(false);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        const q = gsap.utils.selector(root);
+
+        // Entrance on load.
+        gsap.from(q("[data-intro-item]"), {
+          y: 36,
+          autoAlpha: 0,
+          duration: 1.1,
+          ease: "power3.out",
+          stagger: 0.08,
+          delay: 0.1,
+        });
+
+        // Pinned scroll story: the tracker turns, then separates into parts.
+        const timeline = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: root.current,
+            start: "top top",
+            end: "+=240%",
+            pin: q("[data-stage]")[0],
+            scrub: 0.6,
+            anticipatePin: 1,
+            // Measure this pin before ordinary triggers so they see its spacing.
+            refreshPriority: 1,
+          },
+        });
+        timeline
+          .to(q("[data-intro]"), { autoAlpha: 0, y: -60, duration: 0.18 }, 0)
+          .to(q("[data-cue]"), { autoAlpha: 0, duration: 0.08 }, 0)
+          .to(story.current, { turn: 1, duration: 0.3 }, 0.04)
+          .to(story.current, { explode: 1, duration: 0.42 }, 0.26)
+          .fromTo(q("[data-inside]"), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.16 }, 0.34)
+          .to(q('[data-fallback="intro"]'), { autoAlpha: 0, duration: 0.14 }, 0.22)
+          .fromTo(q('[data-fallback="inside"]'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.16 }, 0.34)
+          .fromTo(q("[data-label]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08, stagger: 0.03 }, 0.52)
+          .to({}, { duration: 0.2 });
+
+        // As the next section slides over, the stage recedes.
+        gsap.to(q("[data-stage-inner]"), {
+          scale: 0.92,
+          autoAlpha: 0.35,
+          ease: "none",
+          scrollTrigger: { trigger: root.current, start: "bottom bottom", end: "bottom top", scrub: true },
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
+  const setLabel = (part: TrackerPart) => (element: HTMLElement | null) => {
+    labels.current[part] = element;
+  };
+
+  const [titleFirst, titleSecond] = hero.title;
+  const [insideFirst, insideSecond] = trackerStory.title;
+
+  return (
+    <section ref={root} id="top" className={styles.hero} data-tone="emerald" aria-labelledby="hero-title">
+      <div className={styles.stage} data-stage="">
+        <div className={styles.stageInner} data-stage-inner="">
+          <div className={styles.backdrop} aria-hidden="true" />
+
+          <div className={styles.visual}>
+            {/* Official renders: shown until the 3D model is ready, and as the
+                complete fallback without WebGL (upright, then exploded). */}
+            <div className={styles.fallback} data-hidden={modelReady || undefined}>
+              <div className={styles.fallbackLayer} data-fallback="intro">
+                <Image
+                  className={styles.poster}
+                  src={media.trackerHero.src}
+                  alt={media.trackerHero.alt}
+                  fill
+                  sizes="(min-width: 900px) 40vw, 80vw"
+                  preload
+                />
+              </div>
+              <div className={`${styles.fallbackLayer} ${styles.fallbackExploded}`} data-fallback="inside">
+                <Image
+                  className={styles.posterExploded}
+                  src={media.trackerExploded.src}
+                  alt={media.trackerExploded.alt}
+                  fill
+                  sizes="90vw"
+                  loading="eager"
+                />
+              </div>
+            </div>
+            {use3D ? (
+              <ModelBoundary onError={() => setModelReady(false)}>
+                <TrackerCanvas
+                  className={styles.canvas}
+                  story={story}
+                  labels={labels}
+                  animate={animate}
+                  onReady={() => setModelReady(true)}
+                />
+              </ModelBoundary>
+            ) : null}
+          </div>
+
+          <div className={`container ${styles.intro}`} data-intro="">
+            <p className={styles.eyebrow} data-intro-item="">
+              {hero.eyebrow}
+            </p>
+            <h1 id="hero-title" className={styles.title} data-intro-item="">
+              {titleFirst}{" "}
+              <span className={styles.titleLine}>
+                {titleSecond}
+                <HeartbeatLine className={styles.pulse} />
+              </span>
+            </h1>
+            <p className={styles.lead} data-intro-item="">
+              {hero.lead} <strong>{hero.emphasis}</strong>
+            </p>
+            <div className={styles.actions} data-intro-item="">
+              <ButtonLink href={site.contact.href}>{site.contact.label}</ButtonLink>
+              <ButtonLink href="#how-it-works" variant="secondary-on-dark">
+                See how it works
+              </ButtonLink>
+            </div>
+            <dl className={styles.facts} data-intro-item="">
+              {hero.facts.map((fact) => (
+                <div key={fact.label} className={styles.fact}>
+                  <dt className={styles.factLabel}>{fact.label}</dt>
+                  <dd className={styles.factValue}>{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div className={`container ${styles.inside}`} data-inside="">
+            <p className={styles.eyebrow}>{trackerStory.eyebrow}</p>
+            <h2 className={styles.insideTitle}>
+              {insideFirst} <span className={styles.accent}>{insideSecond}</span>
+            </h2>
+            <p className={styles.insideText}>{trackerStory.text}</p>
+          </div>
+
+          {/* Always rendered so the scroll timeline can target them; shown only
+              once the 3D model is positioning them. */}
+          <ul
+            role="list"
+            className={styles.labels}
+            data-ready={(modelReady && animate) || undefined}
+            aria-hidden="true"
+          >
+            {trackerStory.parts.map((item, index) => (
+              <li
+                key={item.part}
+                ref={setLabel(item.part)}
+                className={styles.label}
+                data-label=""
+                data-side={index % 2 === 0 ? "above" : "below"}
+              >
+                <span className={styles.labelText}>{item.label}</span>
+              </li>
+            ))}
+          </ul>
+
+          <p className={styles.cue} data-cue="" aria-hidden="true">
+            <span>Scroll to look inside</span>
+            <span className={styles.cueLine} />
+          </p>
+
+          <p className={styles.tagline}>{hero.tagline}</p>
+        </div>
+      </div>
+    </section>
+  );
+}

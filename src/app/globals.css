@@ -1,0 +1,213 @@
+/* ==========================================================================
+   SHASTRA design tokens
+   Brand palette (sampled from the official logo SVGs and colour sheet):
+     Emerald   #033D27  — SHASTRA_Horizontal_Dark_Green.svg fill
+     White     #FFFFFF
+     Tangerine #FF9559  — SHASTRA_Mark_Orange.svg fill
+   Every other colour below is a tint of these three, never a new hue.
+
+   Contrast notes (WCAG):
+     Emerald on White ........ 12.3 : 1
+     text-secondary on White ..  5.3 : 1   (5.0 on surface-muted)
+     on-emerald-secondary .....  7.8 : 1   on Emerald
+     Tangerine on Emerald .....  5.7 : 1
+     Emerald on Tangerine .....  5.7 : 1   (button text)
+     White on Tangerine .......  2.2 : 1   — never use
+     Tangerine on White .......  2.2 : 1   — decorative only, never text
+   ========================================================================== */
+
+:root {
+  /* Brand */
+  --color-emerald: #033d27;
+  --color-white: #ffffff;
+  --color-tangerine: #ff9559;
+
+  /* Derived tints */
+  --color-text-primary: var(--color-emerald);
+  --color-text-secondary: color-mix(in srgb, var(--color-emerald) 72%, var(--color-white));
+  --color-surface: var(--color-white);
+  --color-surface-muted: color-mix(in srgb, var(--color-emerald) 4%, var(--color-white));
+  --color-border: color-mix(in srgb, var(--color-emerald) 14%, var(--color-white));
+  --color-on-emerald: var(--color-white);
+  --color-on-emerald-secondary: color-mix(in srgb, var(--color-white) 76%, var(--color-emerald));
+  --color-on-emerald-border: color-mix(in srgb, var(--color-white) 18%, var(--color-emerald));
+  --color-on-emerald-surface: color-mix(in srgb, var(--color-white) 7%, var(--color-emerald));
+
+  /* Typography */
+  --font-body: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-inter-tight), var(--font-body);
+
+  --text-display: clamp(2.75rem, 1.6rem + 5vw, 5.5rem);
+  --text-h2: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
+  --text-h3: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+  --text-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-label: 0.8125rem;
+
+  --leading-tight: 1.04;
+  --leading-heading: 1.1;
+  --leading-body: 1.6;
+
+  /* Spacing — 4px base */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+
+  --section-space: clamp(var(--space-20), 6vw + var(--space-8), var(--space-32));
+  --page-gutter: clamp(var(--space-5), 4vw, var(--space-12));
+  --page-max: 80rem;
+  --text-max: 38rem;
+
+  /* Shape */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.5rem;
+  --radius-pill: 999px;
+  --sheet-radius: clamp(1.5rem, 4vw, 3rem);
+
+  --header-height: 4.5rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-base: 280ms;
+}
+
+/* --- Base ---------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: var(--header-height);
+}
+
+/* Native smooth anchors only when Lenis is not running. */
+html:not(.lenis) {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+ul[role="list"],
+ol[role="list"] {
+  list-style: none;
+  padding: 0;
+}
+
+::selection {
+  background: var(--color-tangerine);
+  color: var(--color-emerald);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-tangerine);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* --- Utilities ------------------------------------------------------------ */
+
+.container {
+  width: 100%;
+  max-width: calc(var(--page-max) + var(--page-gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 100;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--color-tangerine);
+  color: var(--color-emerald);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

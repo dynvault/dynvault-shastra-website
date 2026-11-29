@@ -1,0 +1,83 @@
+.section {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(var(--sheet-radius) * -1);
+  padding-block: clamp(var(--space-24), 12vw, 10rem);
+  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+  background: var(--color-emerald);
+  color: var(--color-white);
+  overflow: hidden;
+}
+
+/* Full-width heartbeat trace behind the content. */
+.trace {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: clamp(8rem, 22vw, 16rem);
+  transform: translateY(-50%);
+  fill: none;
+  pointer-events: none;
+}
+
+.traceBase {
+  stroke: color-mix(in srgb, var(--color-white) 9%, transparent);
+  stroke-width: 2;
+}
+
+.tracePulse {
+  stroke: var(--color-tangerine);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0.14 0.86;
+  stroke-dashoffset: 0.14;
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tracePulse {
+    animation: trace 4s linear infinite;
+  }
+}
+
+@keyframes trace {
+  to {
+    stroke-dashoffset: -0.86;
+  }
+}
+
+.inner {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  text-align: center;
+}
+
+.logo {
+  margin-bottom: var(--space-6);
+}
+
+.eyebrow {
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-tangerine);
+}
+
+.title {
+  max-width: 16ch;
+  font-size: clamp(2.5rem, 1.4rem + 4.5vw, 5.5rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.lead {
+  max-width: var(--text-max);
+  margin-bottom: var(--space-4);
+  font-size: var(--text-lead);
+  color: var(--color-on-emerald-secondary);
+}
