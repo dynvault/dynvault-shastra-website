@@ -30,15 +30,17 @@
   will-change: transform;
 }
 
-/* The v2 hero's label language on emerald: a tangerine anchor with a soft
-   halo, a translucent white leader and a frosted emerald pill. */
+/* The v2 hero's label language on the white stage: a tangerine anchor with
+   a white ring, an emerald hairline leader and a white pill. */
 .dot {
   width: 8px;
   height: 8px;
   margin: -4px 0 0 -4px;
   border-radius: 50%;
   background: var(--color-tangerine);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-tangerine) 30%, transparent);
+  box-shadow:
+    0 0 0 2px var(--color-white),
+    0 0 0 3px color-mix(in srgb, var(--color-emerald) 30%, transparent);
 }
 
 /* A 1 px line scaled to the leader's length along its angle. */
@@ -46,16 +48,16 @@
   width: 1px;
   height: 1px;
   transform-origin: 0 50%;
-  background: color-mix(in srgb, var(--color-white) 55%, transparent);
+  background: color-mix(in srgb, var(--color-emerald) 45%, var(--color-white));
 }
 
 .tag {
   padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--color-on-emerald-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--color-emerald) 80%, transparent);
-  backdrop-filter: blur(6px);
-  color: var(--color-white);
+  background: var(--color-white);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-emerald) 8%, transparent);
+  color: var(--color-emerald);
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.3;

@@ -1,0 +1,109 @@
+import { expect, test, type Page } from "@playwright/test";
+import { jumpTo, screenPath, scrollBy, settle, watchProblems } from "./helpers";
+
+/** Page chapters, in order. */
+const SECTIONS = ["top", "problem", "solution", "how-it-works", "tracker", "gateway", "app", "value", "audience", "contact"];
+const NAV_TARGETS = ["#solution", "#how-it-works", "#tracker", "#gateway", "#app"];
+
+const headerHeight = (page: Page) =>
+  page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-height")) * 16);
+
+const topOf = (page: Page, selector: string) =>
+  page.evaluate((target) => Math.round(document.querySelector(target)!.getBoundingClientRect().top), selector);
+
+test.describe("whole site", () => {
+  test("structure, overflow, errors and every section", async ({ page }, testInfo) => {
+    const problems = watchProblems(page);
+    await page.goto("/");
+    await settle(page);
+
+    // Every chapter exists exactly once, in page order; one footer.
+    const order = await page.evaluate(
+      (ids) => ids.map((id) => [document.querySelectorAll(`#${CSS.escape(id)}`).length, document.getElementById(id)?.getBoundingClientRect().top ?? NaN]),
+      SECTIONS,
+    );
+    for (const [count] of order) expect(count).toBe(1);
+    for (let i = 1; i < order.length; i++) expect(order[i][1]).toBeGreaterThan(order[i - 1][1]);
+    await expect(page.locator("footer")).toHaveCount(1);
+    expect(await page.evaluate(() => new Set([...document.querySelectorAll("[id]")].map((e) => e.id)).size)).toBe(
+      await page.evaluate(() => document.querySelectorAll("[id]").length),
+    );
+
+    // Walk the page top to bottom with real scrolling, checking each chapter.
+    const viewport = page.viewportSize()!;
+    for (const id of SECTIONS) {
+      const target = await page.evaluate((sectionId) => {
+        const element = document.getElementById(sectionId)!;
+        const anchor = element.closest(".pin-spacer") ?? element;
+        return anchor.getBoundingClientRect().top + window.scrollY;
+      }, id);
+      await jumpTo(page, Math.max(0, target - 1));
+      await page.screenshot({ path: screenPath(testInfo, `section-${id}`) });
+
+      // No horizontal overflow anywhere along the way.
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, `horizontal overflow at #${id}`).toBeLessThanOrEqual(0);
+    }
+
+    // Footer reached; no broken images.
+    await jumpTo(page, await page.evaluate(() => document.documentElement.scrollHeight));
+    await expect(page.locator("footer")).toBeInViewport();
+    await page.screenshot({ path: screenPath(testInfo, "section-footer") });
+    const broken = await page.evaluate(() =>
+      [...document.images].filter((image) => image.complete && image.naturalWidth === 0).map((image) => image.src),
+    );
+    expect(broken).toEqual([]);
+
+    // Scrolling back up through both pinned chapters (the installation,
+    // then the hero) returns cleanly to the top of the page.
+    const afterInstall = await page.evaluate(() => {
+      const stage = document.querySelector("[data-install-stage]")!;
+      const anchor = stage.closest(".pin-spacer") ?? stage;
+      return anchor.getBoundingClientRect().bottom + window.scrollY;
+    });
+    await jumpTo(page, afterInstall);
+    for (let i = 0; i < 120 && (await page.evaluate(() => window.scrollY)) > 0; i++) {
+      await scrollBy(page, testInfo, -viewport.height * 0.9);
+      await page.waitForTimeout(120);
+    }
+    await settle(page);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    expect(await page.locator("[data-install-stage]").getAttribute("data-progress")).toBe("0.000");
+
+    expect(problems).toEqual([]);
+  });
+
+  test("navigation anchors land each chapter under the header", async ({ page }, testInfo) => {
+    const problems = watchProblems(page);
+    await page.goto("/");
+    await settle(page);
+    const header = await headerHeight(page);
+    const desktopNav = page.getByRole("navigation", { name: "Primary" });
+    const useDesktopNav = await desktopNav.isVisible();
+
+    for (const hash of NAV_TARGETS) {
+      if (useDesktopNav) {
+        await desktopNav.locator(`a[href="${hash}"]`).click();
+      } else {
+        await page.getByRole("button", { name: /menu/i }).click();
+        await page.getByRole("navigation", { name: "Mobile" }).locator(`a[href="${hash}"]`).click();
+      }
+      await settle(page);
+      const top = await topOf(page, hash);
+      expect(top, `${hash} lands under the header`).toBeGreaterThanOrEqual(header - 2);
+      expect(top, `${hash} lands under the header`).toBeLessThanOrEqual(header + 2);
+      await page.screenshot({ path: screenPath(testInfo, `anchor-${hash.slice(1)}`) });
+    }
+
+    expect(problems).toEqual([]);
+  });
+
+  test("reduced motion: no pinned chapters", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const problems = watchProblems(page);
+    await page.goto("/");
+    await settle(page);
+    expect(await page.locator(".pin-spacer").count()).toBe(0);
+    expect(problems).toEqual([]);
+  });
+});

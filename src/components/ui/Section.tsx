@@ -30,6 +30,7 @@ export function Section({ id, tone = "light", sheet = false, className, containe
       aria-labelledby={headingId(id)}
       className={classes}
       data-tone={dark ? "emerald" : undefined}
+      data-ground={tone}
       data-chapter={dark ? "" : undefined}
     >
       {contained ? <div className="container">{children}</div> : children}

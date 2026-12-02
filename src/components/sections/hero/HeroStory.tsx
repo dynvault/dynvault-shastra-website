@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { clearSceneCaches } from "@/components/three/loaderCaches";
 import { ModelBoundary, supportsWebGL } from "@/components/three/ModelBoundary";
 import type { CalloutListener } from "@/components/three/TrackerModel";
 import { createStory } from "@/components/three/tracker.config";
@@ -145,7 +146,7 @@ export function HeroStory() {
   const [insideFirst, insideSecond] = trackerStory.title;
 
   return (
-    <section ref={root} id="top" className={styles.hero} data-tone="emerald" aria-labelledby="hero-title">
+    <section ref={root} id="top" className={styles.hero} aria-labelledby="hero-title">
       <div className={styles.stage} data-stage="">
         <div className={styles.stageInner} data-stage-inner="">
           <div className={styles.backdrop} aria-hidden="true" />
@@ -178,6 +179,7 @@ export function HeroStory() {
             </div>
             {use3D ? (
               <ModelBoundary
+                onRetry={clearSceneCaches}
                 onError={() => {
                   setModelReady(false);
                   setModelFailed(true);
@@ -215,7 +217,7 @@ export function HeroStory() {
             </p>
             <div className={styles.actions} data-intro-item="">
               <ButtonLink href={site.contact.href}>{site.contact.label}</ButtonLink>
-              <ButtonLink href="#how-it-works" variant="outline-on-dark" arrow="none">
+              <ButtonLink href="#how-it-works" variant="outline" arrow="none">
                 See how it works
               </ButtonLink>
             </div>

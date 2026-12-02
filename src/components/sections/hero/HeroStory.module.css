@@ -4,20 +4,25 @@
    Story mode (html.js + motion allowed): a pinned, full-viewport stage where
    the 3D tracker turns and separates while copy cross-fades.
 
-   The hero is one of the page's emerald chapters (with the gateway and the
-   close). Its ground is built only from v4 tokens: emerald, its deep tone
-   and a light lift at the top, all tints of the brand palette.
+   Colour: a white-led studio. White carries the stage; emerald sets the
+   type; a pale mint wash and two soft layered waves (light green, then
+   mint) form the ground the tracker stands on. The tints share Emerald's
+   official Mint (#ADDBB5, globals.css --mint-*), so no new hue enters.
+   Tangerine stays a signal: the heartbeat, the key action, part markers.
+
+   Contrast (text-secondary #4a7363 / Emerald):
+     on White ........ 5.3 / 12.3 : 1
+     on light green .. 4.8 / 11.1 : 1   #eaf6ec  (Mint 25%)
+     on mint ......... 4.5 / 10.5 : 1   #def1e1  (Mint 40%, --mint-300)
    ========================================================================== */
 
 .hero {
-  /* Lightest emerald used under text: Tangerine 4.6:1, White 10:1 on it. */
-  --emerald-lift: color-mix(in oklab, var(--color-emerald) 92%, var(--color-white));
+  /* The wave fills are written into the SVG below; they equal Mint 25% and
+     Mint 40% (--mint-300); the crest line is Mint 60%. */
+  --hero-wash: var(--mint-50);
   position: relative;
-  background:
-    radial-gradient(110% 70% at 50% -10%, var(--emerald-lift) 0%, transparent 62%),
-    linear-gradient(180deg, var(--color-emerald) 0%, var(--emerald-deep) 100%);
-  background-color: var(--color-emerald);
-  color: var(--color-white);
+  background: var(--color-white);
+  color: var(--color-emerald);
 }
 
 .stage {
@@ -32,45 +37,44 @@
   transform-origin: 50% 30%;
 }
 
+/* White above, easing into a pale mint wash in the lower half: a single
+   linear fall, so the upper stage (headline, copy) stays pure white. */
 .backdrop {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  /* Where the light pools: behind the tracker (moved under it on portrait). */
-  --light-at: 70% 46%;
-  background:
-    /* Soft light pooling behind the tracker. Kept at 86% emerald so tangerine
-       eyebrow text stays above 4.5:1 wherever it overlaps. */
-    radial-gradient(
-      ellipse 46% 52% at var(--light-at),
-      color-mix(in oklab, var(--color-emerald) 86%, var(--color-white)) 0%,
-      transparent 70%
-    ),
-    /* Faint sunrise warmth low on the right. */
-    radial-gradient(
-      ellipse 55% 40% at 88% 104%,
-      color-mix(in srgb, var(--color-tangerine) 16%, transparent) 0%,
-      transparent 70%
-    );
+  background: linear-gradient(
+    180deg,
+    var(--color-white) 0%,
+    var(--color-white) 48%,
+    var(--hero-wash) 100%
+  );
 }
 
-/* Fine technical grid, faded towards the edges. */
+/* Fine technical grid in faint emerald, faded towards the edges. */
 .backdrop::before {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to right, color-mix(in srgb, var(--color-white) 5%, transparent) 1px, transparent 1px) 0 0 /
+    linear-gradient(to right, color-mix(in srgb, var(--color-emerald) 4%, transparent) 1px, transparent 1px) 0 0 /
       6rem 6rem,
-    linear-gradient(to bottom, color-mix(in srgb, var(--color-white) 5%, transparent) 1px, transparent 1px) 0 0 /
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-emerald) 4%, transparent) 1px, transparent 1px) 0 0 /
       6rem 6rem;
   mask-image: radial-gradient(ellipse 80% 70% at 60% 50%, #000 30%, transparent 80%);
 }
 
-@media (max-aspect-ratio: 17/20) {
-  .backdrop {
-    --light-at: 50% 74%;
-  }
+/* The ground: two long, low waves along the bottom of the stage. Light
+   green behind, mint in front with a hairline crest in a slightly deeper
+   tint; flat fills, no blur or glow. Stretched to the stage width, so the
+   curves stay gentle at every viewport. */
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: clamp(9rem, 30%, 22rem);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 360' preserveAspectRatio='none'%3E%3Cpath fill='%23eaf6ec' d='M0 132C260 78 540 52 830 96s520 52 610 8v256H0Z'/%3E%3Cpath fill='%23def1e1' d='M0 236c290-46 560-58 860-20s450 22 580-14v158H0Z'/%3E%3Cpath fill='none' stroke='%23cee9d3' stroke-width='1' vector-effect='non-scaling-stroke' d='M0 236c290-46 560-58 860-20s450 22 580-14'/%3E%3C/svg%3E")
+    0 100% / 100% 100% no-repeat;
 }
 
 /* --- Product visual ------------------------------------------------------- */
@@ -149,7 +153,7 @@
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-tangerine);
+  color: var(--color-text-secondary);
 }
 
 /* v2 type values, pinned here so the v4 scale elsewhere does not alter it. */
@@ -166,25 +170,28 @@
   align-items: center;
   gap: 0.18em;
   white-space: nowrap;
-  color: var(--color-tangerine);
+  color: var(--color-text-secondary);
 }
 
+/* The heartbeat keeps the headline's one tangerine signal. */
 .pulse {
+  --pulse-light: var(--color-tangerine);
+  --pulse-halo: var(--color-tangerine);
   width: 2em;
   height: 0.58em;
-  color: var(--color-white);
+  color: color-mix(in oklab, var(--color-emerald) 40%, var(--color-white));
   flex-shrink: 0;
 }
 
 .lead {
   max-width: 34rem;
   font-size: var(--text-lead);
-  color: var(--color-on-emerald-secondary);
+  color: var(--color-text-secondary);
 }
 
 .lead strong {
   font-weight: 600;
-  color: var(--color-white);
+  color: var(--color-emerald);
 }
 
 .actions {
@@ -199,7 +206,7 @@
   gap: var(--space-4) var(--space-8);
   margin-top: var(--space-4);
   padding-top: var(--space-5);
-  border-top: 1px solid var(--color-on-emerald-border);
+  border-top: 1px solid var(--color-border);
   max-width: 36rem;
 }
 
@@ -219,7 +226,7 @@
 
 .factLabel {
   font-size: var(--text-label);
-  color: var(--color-on-emerald-secondary);
+  color: var(--color-text-secondary);
 }
 
 /* --- Inside copy ---------------------------------------------------------- */
@@ -239,13 +246,13 @@
 }
 
 .accent {
-  color: var(--color-tangerine);
+  color: var(--color-text-secondary);
 }
 
 .insideText {
   max-width: 40rem;
   font-size: var(--text-lead);
-  color: var(--color-on-emerald-secondary);
+  color: var(--color-text-secondary);
 }
 
 /* Part callouts: PartCallouts (v4 placement engine) in its emerald tone. */
@@ -260,11 +267,11 @@
   order: 4;
   justify-self: center;
   padding: var(--space-2) var(--space-5);
-  border: 1px solid var(--color-on-emerald-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
   font-size: var(--text-small);
   font-style: italic;
-  color: var(--color-on-emerald-secondary);
+  color: var(--color-text-secondary);
 }
 
 /* ==========================================================================
@@ -331,7 +338,7 @@
     font-size: var(--text-label);
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-on-emerald-secondary);
+    color: var(--color-text-secondary);
     transform: translateX(-50%);
   }
 

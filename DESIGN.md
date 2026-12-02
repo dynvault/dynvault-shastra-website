@@ -55,6 +55,7 @@ The confirmed brand palette consists of three colours. Values are sampled from t
 | Primary | `--color-white` | White | `#FFFFFF` | Dominant foundation: page surfaces, content backgrounds, product presentation areas, text on dark grounds |
 | Secondary | `--color-emerald` | Emerald | `#033D27` | Brand identity: hero and selected brand sections, strong contrast areas, navigation details, important headings, product environments, tonal lighting |
 | Tertiary | `--color-tangerine` | Tangerine | `#FF9559` | Controlled accent: key highlights, selected calls to action, small details, focus states, carefully placed light |
+| Support | `--color-mint` | Mint | `#ADDBB5` | Official logo tint (`SHASTRA_Horizontal_Mint.svg`, `SHASTRA_Mark_Mint.svg`). Used only as light tints of white (`--mint-50` … `--mint-300`): the light-green grounds that give white its rhythm |
 
 ### Primary — White
 
@@ -83,6 +84,14 @@ Tangerine is used sparingly, so that it always means something.
 - Focus indicators.
 - Carefully placed warm light (rim light on the 3D model, a low glow), never large flat fills.
 - If tangerine appears more than a few times in one viewport, it has stopped being an accent.
+
+### Supporting — Mint
+
+Mint gives the white-led page its rhythm without adding weight.
+
+- Use it only as light tints of white: `--mint-50` (10%), `--mint-100` (20%, the muted surface), `--mint-200` (32%, where mist sheets settle) and `--mint-300` (40%, the darkest tint allowed under text; secondary text is 4.5:1 on it).
+- Flat grounds and single linear falls; never radial glows or blobs.
+- A mist section hands over to the next with a short mint fade rather than a hard edge.
 
 ### Colour rules
 
@@ -113,7 +122,7 @@ Tangerine is used sparingly, so that it always means something.
 
 ### Applying the hierarchy
 
-The committed V2 site was built with emerald as the dominant colour. Apply this hierarchy when sections are next revised, section by section, without a wholesale redesign and without breaking existing sections, interactions or contrast.
+The page is white-led. Emerald is reserved for two deliberate chapters (the gateway and the close with the footer) and for type; mint tints carry the supporting grounds (the hero's ground, How it works, the app, the mist sheets); tangerine marks the key action, the heartbeat and progress.
 
 ## 4. Typography
 

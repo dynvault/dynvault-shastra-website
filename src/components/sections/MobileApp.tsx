@@ -34,7 +34,7 @@ export function MobileApp() {
   );
 
   return (
-    <Section id={SECTION_ID} tone="muted">
+    <Section id={SECTION_ID} tone="light">
       <SectionHeading sectionId={SECTION_ID} index={chapters.app} eyebrow={app.eyebrow} title={app.title} />
 
       <div className={styles.showcase}>

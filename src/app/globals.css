@@ -4,18 +4,27 @@
      Emerald   #033D27  — SHASTRA_Horizontal_Dark_Green.svg fill
      White     #FFFFFF
      Tangerine #FF9559  — SHASTRA_Mark_Orange.svg fill
-   Every other colour below is a tint of these three, never a new hue.
+   Supporting:
+     Mint      #ADDBB5  — SHASTRA_Horizontal_Mint.svg / SHASTRA_Mark_Mint.svg
+                          fill; used only as light tints of white (below)
+   Every other colour below is a tint of these, never a new hue.
 
    Hierarchy (DESIGN.md §3):
      Primary   White      the dominant foundation: most surfaces
-     Secondary Emerald    identity: all type, three deliberate emerald
-                          chapters (the hero, Gateway, the close)
+     Secondary Emerald    identity: all type, two deliberate emerald
+                          chapters (Gateway, the close)
      Tertiary  Tangerine  a rare signal: the heartbeat, the key action,
                           focus, the active state
+     Support   Mint       light-green grounds that give white its rhythm
+                          (How it works, the app, the mist sheets, the
+                          hero's ground)
 
    Contrast notes (WCAG):
      Emerald on White ........ 12.3 : 1
-     text-secondary on White ..  5.3 : 1   (5.0 on surface-muted)
+     text-secondary on White ..  5.3 : 1
+       on --mint-50 / 100 ....  5.0 / 4.9 : 1
+       on --mint-200 / 300 ...  4.7 / 4.5 : 1   (300 is the darkest tint
+                                                  allowed under text)
      on-emerald-secondary .....  7.8 : 1   on Emerald (6.9 on emerald-deep
                                             is higher: deep is darker)
      Tangerine on Emerald .....  5.7 : 1
@@ -29,12 +38,19 @@
   --color-emerald: #033d27;
   --color-white: #ffffff;
   --color-tangerine: #ff9559;
+  --color-mint: #addbb5;
+
+  /* Mint tints of white: the supporting light greens. */
+  --mint-50: color-mix(in srgb, var(--color-mint) 10%, var(--color-white));
+  --mint-100: color-mix(in srgb, var(--color-mint) 20%, var(--color-white));
+  --mint-200: color-mix(in srgb, var(--color-mint) 32%, var(--color-white));
+  --mint-300: color-mix(in srgb, var(--color-mint) 40%, var(--color-white));
 
   /* Derived tints */
   --color-text-primary: var(--color-emerald);
   --color-text-secondary: color-mix(in srgb, var(--color-emerald) 72%, var(--color-white));
   --color-surface: var(--color-white);
-  --color-surface-muted: color-mix(in srgb, var(--color-emerald) 4%, var(--color-white));
+  --color-surface-muted: var(--mint-100);
   --color-border: color-mix(in srgb, var(--color-emerald) 14%, var(--color-white));
   --color-rule-strong: color-mix(in srgb, var(--color-emerald) 32%, var(--color-white));
   --color-on-emerald: var(--color-white);
@@ -44,7 +60,8 @@
 
   /* Tonal scale — OKLab mixing keeps Emerald's hue while changing lightness. */
   --emerald-deep: color-mix(in oklab, var(--color-emerald), black 32%);
-  --emerald-mist: color-mix(in oklab, var(--color-emerald) 6%, var(--color-white));
+  /* Where a mist sheet settles: white falling into mint. */
+  --emerald-mist: var(--mint-100);
 
   /* Typography */
   --font-body: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -233,6 +250,12 @@ dd {
 
 .skip-link:focus-visible {
   transform: none;
+}
+
+/* A mist sheet hands over to the section after it with a short mint fade
+   instead of a hard edge. */
+section[data-ground="mist"] + section {
+  background-image: linear-gradient(var(--emerald-mist), transparent clamp(6rem, 14vw, 12rem));
 }
 
 /* Mobile navigation open: the page underneath stays put. */

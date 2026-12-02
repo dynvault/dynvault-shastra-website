@@ -1,35 +1,15 @@
 /* ==========================================================================
-   Meet SHASTRA — above and below the bark.
-   The side render's cap underside sits at 19.3% of its height
-   (measured from public/assets/tracker/tracker-side.webp); placing that
-   point on the surface line puts only the cap above it.
+   02 — The solution. Copy styles; the composition lives in InstallStage.
    ========================================================================== */
 
 .section {
-  --tracker-h: 22rem;
-  --cap-frac: 0.193;
-  --cap-h: calc(var(--tracker-h) * var(--cap-frac));
   position: relative;
   background: var(--color-white);
 }
 
-/* --- Above the bark ---------------------------------------------------------- */
-
-.above {
-  display: grid;
-  gap: var(--space-8);
-  padding-top: var(--section-space);
-  /* Room for the cap, which rises above the line. */
-  padding-bottom: calc(var(--cap-h) + var(--space-8));
-}
-
-.headline {
-  display: grid;
-  gap: var(--space-6);
-}
-
 .title {
-  font-size: clamp(2.5rem, 1.35rem + 3.1vw, 4.5rem);
+  margin-top: var(--space-1);
+  font-size: clamp(2.25rem, 1.3rem + 2.6vw, 4rem);
   font-weight: 600;
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-display);
@@ -45,201 +25,70 @@
   color: var(--color-text-secondary);
 }
 
-/* --- The line ---------------------------------------------------------------- */
-
-.surface {
-  position: relative;
-  height: 1px;
-  background: var(--color-rule-strong);
-}
-
-.surfaceLabel {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: var(--space-2);
-  font-size: var(--text-small);
-  color: var(--color-text-secondary);
-  pointer-events: none;
-}
-
-/* --- Below the bark: the trunk --------------------------------------------- */
-
-/* A faint emerald tint: inside the tree. It continues into How it works,
-   which shares the same ground. */
-.trunk {
-  background: var(--color-surface-muted);
-}
-
-.below {
-  display: grid;
-  gap: var(--space-8);
-  padding-bottom: var(--section-space);
-}
-
-.tracker {
-  position: relative;
-  justify-self: center;
-  width: calc(var(--tracker-h) * 0.57);
-  height: calc(var(--tracker-h) - var(--cap-h));
-}
-
-/* The whole render, lifted so its cap sits above the line. */
-.trackerImage {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(var(--cap-h) * -1);
-  height: var(--tracker-h);
-}
-
-.trackerImage img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-/* Dimension notes beside the part they describe. */
-.noteAbove,
-.noteBelow {
-  display: grid;
-  gap: var(--space-1);
-  max-width: 17rem;
-  font-size: var(--text-small);
-  line-height: 1.5;
-  color: var(--color-text-secondary);
-}
-
-.noteValue {
-  font-family: var(--font-display);
-  font-size: 1.375rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  color: var(--color-emerald);
-}
-
-.copy {
-  display: grid;
-  gap: var(--space-10);
-}
-
 .lead {
-  max-width: 32rem;
+  max-width: 30rem;
   font-size: var(--text-lead);
   line-height: 1.55;
-  color: var(--color-emerald);
+  color: var(--color-text-secondary);
 }
+
+/* --- Benefits ------------------------------------------------------------- */
 
 .features {
   display: grid;
-  border-top: 1px solid var(--color-rule-strong);
+  border-top: 1px solid var(--color-border);
 }
 
+/* Icon, then the title over its line of text. */
 .feature {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: var(--space-4);
-  padding-block: var(--space-5);
+  row-gap: 0.125rem;
+  padding-block: clamp(var(--space-3), 1.8svh, var(--space-5));
   border-bottom: 1px solid var(--color-border);
 }
 
-.icon {
+.iconWrap {
   grid-row: span 2;
-  margin-top: 0.2rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-top: 0.125rem;
+  border-radius: var(--radius-sm);
+  background: var(--mint-100);
   color: var(--color-emerald);
 }
 
 .featureTitle {
   font-size: var(--text-h3);
+  line-height: 1.3;
   letter-spacing: -0.015em;
 }
 
 .featureText {
+  font-size: var(--text-small);
+  line-height: 1.5;
   color: var(--color-text-secondary);
 }
 
-/* Phones and tablets: one column, the tracker centred on the line. */
-@media (max-width: 959px) {
-  .surfaceLabel {
-    display: none;
+/* Tablet, benefits after the stage: three across. */
+@media (min-width: 640px) and (max-width: 959px) {
+  .features {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--space-6);
+    border-top: 0;
   }
 
-  .noteAbove {
-    order: 2;
-  }
-
-  .tracker {
-    order: -1;
-  }
-
-  .noteBelow {
-    justify-self: center;
-    text-align: center;
-  }
-}
-
-/* Desktop: three columns shared by both worlds, so the cap, the body and
-   their notes line up across the surface. */
-@media (min-width: 960px) {
-  .section {
-    --tracker-h: clamp(26rem, 34vw, 36rem);
-  }
-
-  .above,
-  .below {
-    grid-template-columns: minmax(0, 1.5fr) calc(var(--tracker-h) * 0.57) minmax(0, 0.7fr);
-    column-gap: clamp(var(--space-10), 5vw, var(--space-20));
-  }
-
-  .above {
-    align-items: end;
-    padding-bottom: var(--space-12);
-    /* The cap needs its height above the line even when the copy is short. */
-    min-height: calc(var(--cap-h) + var(--space-12));
-  }
-
-  .headline {
-    grid-column: 1;
-  }
-
-  .noteAbove {
-    grid-column: 3;
-  }
-
-  .below {
-    align-items: start;
-    padding-top: var(--space-12);
-  }
-
-  .copy {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .tracker {
-    grid-column: 2;
-    grid-row: 1;
-    /* Starts exactly on the line, above the row's top padding. */
-    margin-top: calc(var(--space-12) * -1);
-  }
-
-  .noteBelow {
-    grid-column: 3;
-    grid-row: 1;
-    align-self: start;
-  }
-}
-
-@media (min-width: 640px) and (max-width: 959px), (min-width: 1200px) {
   .feature {
-    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
-    align-items: baseline;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-2);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 0;
   }
 
-  .icon {
+  .iconWrap {
     grid-row: auto;
-    align-self: center;
-    margin-top: 0;
   }
 }

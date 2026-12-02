@@ -1,0 +1,167 @@
+/* ==========================================================================
+   Installation stage — "Meet SHASTRA. Hidden in the trunk."
+
+   Wide screens (≥ 960 px, landscape): one two-column composition. The copy
+   (chapter, headline, description, benefits) holds the left; the standing
+   tree and the installation hold the right.
+   Narrow / portrait screens: the intro on clean white at the top of the
+   stage, the tree scene below it; the benefits follow the stage in the page.
+   Story mode (html.js + motion allowed) pins the stage for the scrubbed
+   installation; otherwise it is a framed stage showing the installed state.
+   ========================================================================== */
+
+.stage {
+  /* Where the bark's edge sits across the stage (for the fallback render). */
+  --bark-left: 64%;
+  position: relative;
+  height: clamp(36rem, 86svh, 56rem);
+  overflow: hidden;
+}
+
+/* --- Visual ---------------------------------------------------------------- */
+
+.visual {
+  position: absolute;
+  inset: 0;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 600ms var(--ease-out);
+}
+
+.visual[data-state="model"] .canvas {
+  opacity: 1;
+}
+
+/* Fallback: a strip of real bark on the right; the official side render
+   turned to enter it from the left, its body faint where it is inside. */
+.fallback {
+  position: absolute;
+  inset: 0;
+  transition:
+    opacity 500ms var(--ease-out),
+    visibility 0s linear 500ms;
+}
+
+:global(html.js) .visual:not([data-state="fallback"]) .fallback {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.bark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--bark-left);
+  width: clamp(8rem, 20vw, 16rem);
+  background: url("/assets/textures/bark-diff.webp") center / 22rem auto;
+  box-shadow:
+    inset 18px 0 22px -16px rgb(0 0 0 / 0.5),
+    inset -18px 0 22px -16px rgb(0 0 0 / 0.5);
+}
+
+.fallbackTracker {
+  /* Pre-rotation height of the render; its cap underside is 19.3% down. */
+  --h: clamp(11rem, 24vw, 18rem);
+  position: absolute;
+  top: 55%;
+  left: calc(var(--bark-left) + var(--h) * 0.5 - var(--h) * 0.193 - var(--h) * 0.285);
+  width: calc(var(--h) * 0.57);
+  height: var(--h);
+  transform: translateY(-50%) rotate(-90deg);
+  mask-image: linear-gradient(to bottom, #000 19.3%, rgb(0 0 0 / 0.3) 19.3%);
+}
+
+.fallbackTracker img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* --- Copy ------------------------------------------------------------------ */
+
+.overlay {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  padding-top: calc(var(--header-height) + clamp(var(--space-6), 5svh, var(--space-12)));
+  pointer-events: none;
+}
+
+.copy {
+  display: grid;
+  gap: clamp(var(--space-6), 4svh, var(--space-10));
+  pointer-events: auto;
+}
+
+.intro {
+  display: grid;
+  gap: var(--space-5);
+}
+
+/* Benefits: beside the intro on wide screens, after the stage otherwise. */
+.detailsBeside {
+  display: none;
+}
+
+.detailsAfter {
+  padding-top: var(--space-8);
+  padding-bottom: var(--section-space);
+}
+
+@media (min-width: 960px) and (min-aspect-ratio: 1/1) {
+  .stage {
+    --bark-left: 70%;
+  }
+
+  /* The left column, centred against the tree. */
+  .overlay {
+    display: grid;
+    align-content: center;
+    padding-bottom: clamp(var(--space-8), 6svh, var(--space-16));
+  }
+
+  .copy {
+    max-width: min(36rem, 42vw);
+  }
+
+  .detailsBeside {
+    display: block;
+  }
+
+  .detailsAfter {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Story mode
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html.js) .stage {
+    height: 100svh;
+    min-height: 34rem;
+  }
+}
+
+/* Portrait: the intro holds the top on clean white; the scene fills the
+   space below it (from --copy-bottom, measured in JS), its upper edge fading
+   into the page so the canopy dissolves rather than being cut. */
+@media (max-aspect-ratio: 1/1), (max-width: 959px) {
+  .stage {
+    --bark-left: 56%;
+  }
+
+  .visual {
+    top: calc(var(--copy-bottom, 40%) + var(--space-4));
+    mask-image: linear-gradient(to bottom, transparent, #000 14%);
+  }
+
+  .fallbackTracker {
+    top: 50%;
+  }
+}

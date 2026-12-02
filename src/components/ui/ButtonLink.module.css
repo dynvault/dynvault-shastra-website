@@ -49,16 +49,17 @@
   background: color-mix(in oklab, var(--color-emerald) 86%, var(--color-white));
 }
 
-/* Secondary action on emerald: a hairline outline that fills white on hover. */
-.outline-on-dark {
-  box-shadow: inset 0 0 0 1px var(--color-on-emerald-secondary);
-  color: var(--color-white);
+/* Secondary action on white: an emerald hairline outline that fills
+   emerald on hover. */
+.outline {
+  box-shadow: inset 0 0 0 1px var(--color-rule-strong);
+  color: var(--color-emerald);
 }
 
-.outline-on-dark:hover {
-  background: var(--color-white);
-  box-shadow: inset 0 0 0 1px var(--color-white);
-  color: var(--color-emerald);
+.outline:hover {
+  background: var(--color-emerald);
+  box-shadow: inset 0 0 0 1px var(--color-emerald);
+  color: var(--color-white);
 }
 
 /* Understated: no fill, the arrow carries the affordance. */

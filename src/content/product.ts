@@ -86,20 +86,9 @@ export const solution = {
   lead: "A compact tracker installed into the tree trunk. Only a small bark-tone cap is visible at the surface.",
   features: [
     { icon: "lock", title: "Hard to spot", text: "Only a small bark-tone cap shows." },
-    { icon: "pulse", title: "A heartbeat every minute", text: "Instant alert if tampered." },
+    { icon: "pulse", title: "A heartbeat every minute", text: "Alerts if the tracker is tilted or tampered with." },
     { icon: "signal-off", title: "No phone signal needed", text: "Runs on its own network." },
   ] satisfies Feature[],
-  /** Annotation on the cap render (tracker spec: cap Ø 35 mm). */
-  cap: {
-    dimension: "Ø 35 mm",
-    name: "Bark-tone cap",
-    caption: "The only part of the tracker that shows on the tree.",
-  },
-  /** Tracker spec: body 62 mm long, Ø 18 mm. */
-  body: {
-    dimension: "62 mm",
-    caption: "Threaded body, Ø 18 mm, carried inside the trunk.",
-  },
 };
 
 export const howItWorks = {
