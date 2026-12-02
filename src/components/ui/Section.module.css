@@ -15,7 +15,7 @@
 }
 
 .mist {
-  background: linear-gradient(180deg, var(--color-white) 0%, var(--emerald-mist) 100%);
+  background: var(--ground-fall);
 }
 
 .emerald {

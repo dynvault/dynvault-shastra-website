@@ -29,21 +29,6 @@
   margin-top: clamp(var(--space-10), 7vw, var(--space-20));
 }
 
-/* A device frame in emerald: it separates the light app UI from the light
-   ground without needing a heavy shadow. */
-.phone {
-  overflow: hidden;
-  border: clamp(5px, 0.55vw, 8px) solid var(--color-emerald);
-  border-radius: clamp(1.5rem, 2.8vw, 2.5rem);
-  background: var(--color-emerald);
-  box-shadow: 0 40px 60px -40px color-mix(in srgb, var(--color-emerald) 55%, transparent);
-}
-
-.phone img {
-  width: 100%;
-  height: auto;
-}
-
 .caption {
   max-width: 26rem;
   font-size: var(--text-small);

@@ -100,7 +100,7 @@ export const howItWorks = {
       name: "Tracker",
       text: "Sends a heartbeat every minute over LoRa radio.",
       /** How this step reaches the next one. */
-      link: "LoRa radio",
+      link: "LoRa radio · every minute",
     },
     {
       place: "About 35 ft up",
@@ -116,13 +116,6 @@ export const howItWorks = {
     },
   ],
   note: "No phone signal needed at the tree. SHASTRA runs on its own network.",
-  /** Example notification as illustrated in the pitch deck. */
-  exampleAlert: {
-    app: "SHASTRA · now",
-    title: "Heartbeat overdue",
-    detail: "Tree A-112 · 2 min ago",
-    triggers: ["Tilt", "Tamper", "Silence"],
-  },
 };
 
 type TrackerViewId = "side" | "inside" | "cap" | "exploded";

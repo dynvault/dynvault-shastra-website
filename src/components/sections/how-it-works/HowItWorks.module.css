@@ -1,80 +1,110 @@
 /* ==========================================================================
-   How it works — the system diagram.
-   Phone and tablet: a vertical flow, visual beside copy, links running down.
-   Desktop: one horizontal line from trunk to phone on a shared ground line.
+   How it works — tracker → gateway → phone, as one live journey.
+   Desktop: three nodes on a shared baseline, joined by arcs.
+   Tablet: each node beside its copy; phone: stacked. Below 960 px the links
+   run down one rail in the left gutter, like a timeline, never across text.
    ========================================================================== */
+
+/* --- Head ----------------------------------------------------------------- */
 
 .head {
   display: grid;
   gap: var(--space-8);
+  align-items: end;
 }
 
 .note {
-  display: flex;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: var(--space-3);
   max-width: 22rem;
   padding-top: var(--space-4);
   border-top: 1px solid var(--color-rule-strong);
   font-size: var(--text-small);
-  font-weight: 500;
   line-height: 1.5;
+  color: var(--color-emerald);
 }
 
 .noteIcon {
-  flex-shrink: 0;
-  margin-top: 0.05rem;
+  margin-top: 0.1rem;
 }
 
-/* --- Flow -------------------------------------------------------------------- */
+@media (min-width: 960px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
 
-.flow {
-  --visual-w: 6.5rem;
-  --visual-h: 9rem;
-  --link-h: 5.5rem;
+/* --- Journey -------------------------------------------------------------- */
+
+.journey {
+  position: relative;
+  margin-top: clamp(var(--space-12), 7vw, var(--space-24));
+}
+
+.nodes {
+  position: relative;
+  z-index: 1;
   display: grid;
-  margin-top: clamp(var(--space-12), 6vw, var(--space-20));
+  gap: clamp(var(--space-12), 8vw, var(--space-20));
+  margin: 0;
+  padding-left: calc(var(--rail-gutter, 2.25rem));
 }
 
 .node {
   display: grid;
-  grid-template-columns: var(--visual-w) minmax(0, 1fr);
   gap: var(--space-6);
-  align-items: center;
 }
 
 .visual {
-  position: relative;
   display: flex;
   align-items: flex-end;
-  justify-content: center;
-  height: var(--visual-h);
 }
 
-.render {
+.trackerArt,
+.gatewayArt,
+.phoneArt {
   position: relative;
-  width: 100%;
+  flex: none;
+}
+
+.trackerArt img,
+.gatewayArt img {
+  display: block;
+  width: auto;
   height: 100%;
 }
 
-.render img {
-  object-fit: contain;
-  object-position: 50% 100%;
+.trackerArt {
+  height: clamp(8.5rem, 22vw, 11rem);
 }
 
-/* The tracker is small; the tower stands tall. */
-.visual[data-visual="0"] .render {
-  height: 72%;
+/* The gateway is the system's centre: the largest of the three. */
+.gatewayArt {
+  height: clamp(17rem, 62vw, 24rem);
+  /* Acknowledgement: the gateway brightens a touch (--lit, 0 → 1); the
+     ring at the enclosure carries the signal. */
+  --lit: 0;
+  filter: brightness(calc(1 + var(--lit) * 0.06));
 }
+
+.phoneArt {
+  width: clamp(12rem, 48vw, 15rem);
+  --lit: 0;
+}
+
+/* --- Copy ----------------------------------------------------------------- */
 
 .copy {
   display: grid;
+  align-content: start;
   gap: var(--space-2);
-  align-content: center;
+  max-width: 22rem;
 }
 
 .place {
-  display: flex;
+  display: inline-flex;
+  align-items: baseline;
   gap: var(--space-3);
   font-size: var(--text-label);
   font-weight: 600;
@@ -84,355 +114,245 @@
 }
 
 .place > :first-child {
-  letter-spacing: 0.04em;
   color: var(--color-emerald);
 }
 
 .name {
-  font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+  font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+  letter-spacing: -0.02em;
 }
 
 .text {
-  max-width: 24rem;
   color: var(--color-text-secondary);
 }
 
-/* --- Links between steps ------------------------------------------------------ */
+/* The heartbeat itself, under the tracker's line. */
+.beat {
+  width: 7.5rem;
+  height: 1.5rem;
+  margin-top: var(--space-2);
+  color: var(--color-rule-strong);
+  --pulse-light: var(--color-tangerine);
+  --pulse-halo: var(--color-tangerine);
+}
 
-.link {
-  position: relative;
-  display: grid;
-  grid-template-columns: var(--visual-w) minmax(0, 1fr);
-  gap: var(--space-6);
-  align-items: center;
-  height: var(--link-h);
+/* --- Links ---------------------------------------------------------------- */
+
+.paths {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.path {
+  fill: none;
+  stroke: var(--color-rule-strong);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.dotHalo {
+  fill: var(--color-tangerine);
+  opacity: 0.22;
+}
+
+.dotCore {
+  fill: var(--color-tangerine);
+}
+
+.dot {
+  visibility: hidden;
 }
 
 .linkLabel {
-  grid-column: 2;
-  justify-self: start;
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--color-rule-strong);
-  border-radius: var(--radius-xs);
-  background: var(--color-white);
-  font-size: var(--text-label);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-/* The wire is drawn horizontally and rotated to run down the visual column
-   on small screens, so one set of transforms serves both layouts. */
-.wire {
   position: absolute;
   top: 0;
-  left: calc(var(--visual-w) / 2);
-  width: var(--link-h);
-  height: 9px;
-  margin-top: -4px;
-  transform-origin: 0 50%;
-  transform: rotate(90deg);
-  overflow: hidden;
+  left: 0;
+  z-index: 3;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-white) 88%, transparent);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: var(--color-emerald);
+  pointer-events: none;
 }
 
-.wireLine {
-  position: absolute;
-  inset: 4px 6px auto 0;
-  height: 1px;
-  background: var(--color-emerald);
-  transform-origin: left;
-}
-
-/* Arrowhead at the receiving end. */
-.wire::after {
-  content: "";
-  position: absolute;
-  right: 1px;
-  top: 1px;
-  width: 6px;
-  height: 6px;
-  border-top: 1px solid var(--color-emerald);
-  border-right: 1px solid var(--color-emerald);
-  transform: rotate(45deg);
-}
-
-/* A heartbeat travelling the wire: the full-width strip slides so its dot,
-   at the strip's right end, moves from sender to receiver. */
-.signal {
-  position: absolute;
-  inset: 0 6px 0 0;
-  transform: translateX(-100%);
-  opacity: 0;
-}
-
-.signal::after {
-  content: "";
-  position: absolute;
-  right: -3px;
-  top: 1px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--color-tangerine);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-tangerine) 28%, transparent);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .signal {
-    animation: signal 3.2s var(--ease-in-out) infinite;
-  }
-
-  /* The second link fires after the first arrives: tracker → gateway → phone. */
-  .step[data-step="1"] .signal {
-    animation-delay: 1.4s;
-  }
-}
-
-@keyframes signal {
-  0% {
-    transform: translateX(-100%);
-    opacity: 0;
-  }
-  6% {
-    opacity: 1;
-  }
-  40% {
-    transform: translateX(0);
-    opacity: 1;
-  }
-  48%,
-  100% {
-    transform: translateX(0);
-    opacity: 0;
-  }
-}
-
-/* --- Phone: the deck's example alert ------------------------------------------ */
-
-.phone {
-  width: min(100%, 5.5rem);
-  aspect-ratio: 9 / 18;
-  padding: 0.3rem;
-  border-radius: 1rem;
-  background: var(--color-emerald);
-}
-
-.phoneScreen {
-  display: grid;
-  align-content: start;
-  gap: var(--space-2);
-  height: 100%;
-  padding: 1.25rem 0.3rem 0.3rem;
-  border-radius: 0.75rem;
-  background: var(--color-white);
-  overflow: hidden;
-}
-
-/* Icon and app name on one row; the alert title and detail beneath, full
-   width, so nothing wraps inside a narrow phone. */
-.alert {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+/* Narrow layouts: each link is named in the flow, under the node that
+   sends it, with the rail's tangerine marker; the floating labels are for
+   the desktop arcs only. */
+.linkInline {
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-1) var(--space-2);
-  padding: var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 10px 20px -16px color-mix(in srgb, var(--color-emerald) 60%, transparent);
-}
-
-.alertIcon {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: var(--radius-xs);
-  background: var(--color-tangerine);
+  gap: var(--space-2);
+  justify-self: start;
+  margin-top: var(--space-3);
+  font-size: var(--text-label);
+  font-weight: 600;
   color: var(--color-emerald);
 }
 
-.alertBody {
-  display: contents;
-  line-height: 1.3;
+.linkInline::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-tangerine);
 }
 
-.alertTitle,
-.alertDetail {
-  grid-column: 1 / -1;
-}
-
-.alertApp,
-.alertTitle,
-.alertDetail {
-  line-height: 1.3;
-}
-
-.alertApp,
-.alertDetail {
-  font-size: 0.6875rem;
-  color: var(--color-text-secondary);
-}
-
-.alertTitle {
-  font-size: var(--text-small);
-  font-weight: 700;
-}
-
-.phoneCaption {
-  margin-top: var(--space-2);
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-align: center;
-  color: var(--color-text-secondary);
-}
-
-.triggers {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-1);
-}
-
-.triggers li {
-  padding: 0.125rem var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xs);
-  font-size: 0.6875rem;
-  font-weight: 600;
-}
-
-/* On small screens the phone is a thumbnail: show only its frame and alert. */
 @media (max-width: 959px) {
-  .phoneScreen {
-    padding-top: 0.875rem;
-  }
-
-  .alert {
-    padding: 0.25rem;
-    gap: 0.25rem;
-  }
-
-  .alertIcon {
-    width: 1rem;
-    height: 1rem;
-  }
-
-  .alertIcon svg {
-    width: 10px;
-    height: 10px;
-  }
-
-  .alertApp,
-  .alertDetail,
-  .phoneCaption,
-  .triggers {
+  .linkLabel {
     display: none;
   }
+}
 
-  .alertTitle {
-    font-size: 0.5rem;
-    line-height: 1.2;
+@media (min-width: 960px) {
+  .linkInline {
+    display: none;
   }
 }
 
-/* ==========================================================================
-   Desktop: the horizontal system line
-   ========================================================================== */
+/* Rings: the tracker's heartbeat (two beats) and the gateway's
+   acknowledgement. Driven by --ring / --ring-2 (0 → 1). */
+.pulse,
+.ack {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  --ring: 0;
+  --ring-2: 0;
+}
+
+.pulse::before,
+.pulse::after,
+.ack::before {
+  content: "";
+  position: absolute;
+  left: -1.5rem;
+  top: -1.5rem;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-tangerine);
+}
+
+.pulse::before,
+.ack::before {
+  transform: scale(calc(0.3 + var(--ring) * 1.2));
+  opacity: calc((1 - var(--ring)) * min(1, var(--ring) * 12));
+}
+
+.pulse::after {
+  transform: scale(calc(0.3 + var(--ring-2) * 1.2));
+  opacity: calc((1 - var(--ring-2)) * min(1, var(--ring-2) * 12) * 0.7);
+}
+
+.ack::before {
+  border-color: var(--color-emerald);
+}
+
+/* The app's own status, lit as the heartbeat arrives (--lit on .phoneArt).
+   Positions are measured on the app screen design. */
+.statusGlow,
+.liveGlow {
+  position: absolute;
+  pointer-events: none;
+  opacity: calc(var(--lit, 0) * 1);
+}
+
+.statusGlow {
+  left: 3.2%;
+  top: 16.9%;
+  width: 93.6%;
+  height: 12.9%;
+  border-radius: 6cqw;
+  box-shadow:
+    0 0 0 0.8cqw color-mix(in srgb, var(--color-tangerine) 75%, transparent),
+    0 0 6cqw 1cqw color-mix(in srgb, var(--color-tangerine) 30%, transparent);
+}
+
+.liveGlow {
+  left: 4.3%;
+  top: 14.1%;
+  width: 3.6cqw;
+  height: 3.6cqw;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.6cqw color-mix(in srgb, var(--color-tangerine) 45%, transparent);
+}
+
+/* Reduced motion: the links are simply drawn; nothing travels. */
+@media (prefers-reduced-motion: reduce) {
+  .dot,
+  .pulse,
+  .ack {
+    display: none;
+  }
+}
+
+/* --- Tablet: each node beside its copy ------------------------------------- */
+
+@media (min-width: 640px) and (max-width: 959px) {
+  .node {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-10);
+  }
+
+  .visual {
+    justify-content: center;
+  }
+
+  .gatewayArt {
+    height: 22rem;
+  }
+
+  .phoneArt {
+    width: 13.5rem;
+  }
+}
+
+/* --- Desktop: three nodes on one baseline ---------------------------------- */
 
 @media (min-width: 960px) {
-  .head {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    column-gap: var(--space-16);
+  .nodes {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.25fr) minmax(0, 1fr);
+    column-gap: clamp(var(--space-8), 4vw, var(--space-16));
+    padding-left: 0;
   }
 
-  .flow {
-    --visual-h: clamp(18rem, 26vw, 24rem);
-    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1.75fr) minmax(0, 1fr);
-  }
-
-  .step {
-    display: grid;
-  }
-
-  .step:has(.link) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr);
-  }
-
-  .node {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: var(--visual-h) auto;
-    gap: var(--space-8);
-    align-items: stretch;
-  }
-
-  /* Shared ground line under the three visuals. */
   .visual {
-    height: auto;
-    padding-bottom: var(--space-5);
-    border-bottom: 1px solid var(--color-rule-strong);
+    justify-content: center;
+    height: clamp(26rem, 36vw, 34rem);
   }
 
-  .visual[data-visual="0"] .render {
-    height: 58%;
+  .trackerArt {
+    height: clamp(13rem, 17vw, 17rem);
+    margin-bottom: clamp(var(--space-6), 4vw, var(--space-12));
+  }
+
+  .gatewayArt {
+    height: 100%;
+  }
+
+  .phoneArt {
+    width: clamp(13rem, 16vw, 16.5rem);
   }
 
   .copy {
-    align-content: start;
-    padding-right: var(--space-6);
-  }
-
-  .link {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    align-content: center;
-    gap: var(--space-4);
-    height: var(--visual-h);
-    padding-bottom: var(--space-5);
-  }
-
-  .linkLabel {
-    grid-column: 1;
     justify-self: center;
-    text-align: center;
-  }
-
-  .wire {
-    position: relative;
-    top: auto;
-    left: auto;
-    width: 100%;
-    margin-top: 0;
-    transform: none;
-  }
-
-  .phone {
-    width: auto;
-    height: 100%;
-    max-width: 100%;
-    padding: 0.5rem;
-    border-radius: 2rem;
-  }
-
-  .phoneScreen {
-    gap: var(--space-3);
-    padding: 2.25rem 0.625rem 0.625rem;
-    border-radius: 1.5rem;
-  }
-
-  .alert {
-    gap: var(--space-1) var(--space-2);
-    padding: var(--space-3);
-  }
-
-  .alertIcon {
-    width: 1.75rem;
-    height: 1.75rem;
-  }
-
-  .visual[data-visual="2"] {
-    align-items: flex-end;
+    width: min(100%, 20rem);
   }
 }

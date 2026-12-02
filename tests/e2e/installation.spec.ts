@@ -29,7 +29,9 @@ test.describe("tracker installation", () => {
     expect(await progressOf(page)).toBeLessThan(0.01);
     await page.screenshot({ path: screenPath(testInfo, "install-01-start") });
 
-    // Scroll down slowly through the whole sequence, as a visitor would.
+    // Scroll down slowly through the whole sequence, as a visitor would: a
+    // wheel notch-sized step on desktop, a short finger drag on touch.
+    const step = testInfo.project.use.hasTouch ? 240 : 160;
     const forward: number[] = [];
     const shots = [
       { at: 0.27, name: "install-02-aligned" },
@@ -37,7 +39,7 @@ test.describe("tracker installation", () => {
       { at: 0.8, name: "install-04-almost" },
     ];
     for (let i = 0; i < 80 && (forward.at(-1) ?? 0) < 0.999; i++) {
-      await scrollBy(page, testInfo, 160);
+      await scrollBy(page, testInfo, step);
       await settle(page, 200);
       const progress = await progressOf(page);
       forward.push(progress);
@@ -58,7 +60,7 @@ test.describe("tracker installation", () => {
     const reverse: number[] = [];
     let reverseShot = false;
     for (let i = 0; i < 80 && (reverse.at(-1) ?? 1) > 0.001; i++) {
-      await scrollBy(page, testInfo, -160);
+      await scrollBy(page, testInfo, -step);
       await settle(page, 200);
       const progress = await progressOf(page);
       reverse.push(progress);

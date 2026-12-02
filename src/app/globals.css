@@ -63,6 +63,36 @@
   /* Where a mist sheet settles: white falling into mint. */
   --emerald-mist: var(--mint-100);
 
+  /* Eased colour falls. Many stops on an ease-in-out curve, so white melts
+     into mint with no visible band or edge (a two-stop linear gradient
+     shows its start and end as lines). Used by the hero, the mist chapters
+     and the hand-over into the chapter after a mist one. */
+  --ground-fall: linear-gradient(
+    180deg,
+    var(--color-white) 0%,
+    var(--color-white) 36%,
+    color-mix(in oklab, var(--emerald-mist) 3.8%, var(--color-white)) 44%,
+    color-mix(in oklab, var(--emerald-mist) 14.6%, var(--color-white)) 52%,
+    color-mix(in oklab, var(--emerald-mist) 30.9%, var(--color-white)) 60%,
+    color-mix(in oklab, var(--emerald-mist) 50%, var(--color-white)) 68%,
+    color-mix(in oklab, var(--emerald-mist) 69.1%, var(--color-white)) 76%,
+    color-mix(in oklab, var(--emerald-mist) 85.4%, var(--color-white)) 84%,
+    color-mix(in oklab, var(--emerald-mist) 96.2%, var(--color-white)) 92%,
+    var(--emerald-mist) 100%
+  );
+  --ground-handover: linear-gradient(
+    180deg,
+    var(--emerald-mist) 0%,
+    color-mix(in oklab, var(--emerald-mist) 96.2%, var(--color-white)) 12.5%,
+    color-mix(in oklab, var(--emerald-mist) 85.4%, var(--color-white)) 25%,
+    color-mix(in oklab, var(--emerald-mist) 69.1%, var(--color-white)) 37.5%,
+    color-mix(in oklab, var(--emerald-mist) 50%, var(--color-white)) 50%,
+    color-mix(in oklab, var(--emerald-mist) 30.9%, var(--color-white)) 62.5%,
+    color-mix(in oklab, var(--emerald-mist) 14.6%, var(--color-white)) 75%,
+    color-mix(in oklab, var(--emerald-mist) 3.8%, var(--color-white)) 87.5%,
+    var(--color-white) 100%
+  );
+
   /* Typography */
   --font-body: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-inter-tight), var(--font-body);
@@ -252,10 +282,12 @@ dd {
   transform: none;
 }
 
-/* A mist sheet hands over to the section after it with a short mint fade
-   instead of a hard edge. */
+/* A mist chapter hands over to the chapter after it with an eased mint
+   fade, so the ground continues instead of stopping at a hard edge. */
 section[data-ground="mist"] + section {
-  background-image: linear-gradient(var(--emerald-mist), transparent clamp(6rem, 14vw, 12rem));
+  background-image: var(--ground-handover);
+  background-size: 100% clamp(14rem, 34vh, 26rem);
+  background-repeat: no-repeat;
 }
 
 /* Mobile navigation open: the page underneath stays put. */

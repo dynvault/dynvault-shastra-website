@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { DeviceFrame } from "@/components/ui/DeviceFrame";
 import { Section, SectionHeading } from "@/components/ui/Section";
 import { media } from "@/content/media";
 import { app } from "@/content/product";
@@ -44,15 +44,7 @@ export function MobileApp() {
           <div className={styles.phones}>
             {screens.map(({ media: screen, depth }) => (
               <div key={screen.src} className={styles.phoneSlot} data-parallax={depth}>
-                <div className={styles.phone}>
-                  <Image
-                    src={screen.src}
-                    width={screen.width}
-                    height={screen.height}
-                    alt={screen.alt}
-                    sizes="(min-width: 960px) 16rem, 42vw"
-                  />
-                </div>
+                <DeviceFrame screen={screen} sizes="(min-width: 960px) 16rem, 42vw" />
               </div>
             ))}
           </div>

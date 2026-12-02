@@ -1,0 +1,77 @@
+/* A premium phone body, proportioned on a modern 19.5:9 device. Every
+   measure is in container units (cqw) of the device's own width. */
+.device {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 0.486;
+}
+
+.body {
+  position: absolute;
+  inset: 0;
+  padding: 3.4cqw;
+  border-radius: 16cqw;
+  /* Brushed titanium in deep emerald: a few tonal steps, no colour cast. */
+  background: linear-gradient(
+    140deg,
+    color-mix(in oklab, var(--emerald-deep) 70%, #3a4a43) 0%,
+    var(--emerald-deep) 34%,
+    color-mix(in oklab, var(--emerald-deep) 82%, #44554d) 58%,
+    var(--emerald-deep) 100%
+  );
+  box-shadow:
+    inset 0 0 0 0.6cqw color-mix(in srgb, var(--color-white) 9%, transparent),
+    inset 0 0 0 1.6cqw color-mix(in oklab, var(--emerald-deep), black 45%),
+    0 2cqw 4cqw -1cqw color-mix(in srgb, var(--color-emerald) 22%, transparent),
+    0 12cqw 24cqw -10cqw color-mix(in srgb, var(--color-emerald) 38%, transparent);
+}
+
+/* Side buttons: power on the right, volume on the left. */
+.body::before,
+.body::after {
+  content: "";
+  position: absolute;
+  width: 1.2cqw;
+  border-radius: 1cqw;
+  background: color-mix(in oklab, var(--emerald-deep) 80%, #44554d);
+}
+
+.body::before {
+  right: -0.9cqw;
+  top: 27%;
+  height: 15%;
+}
+
+.body::after {
+  left: -0.9cqw;
+  top: 22%;
+  height: 22%;
+  box-shadow: 0 0 0 0 transparent;
+}
+
+.screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12.8cqw;
+  background: var(--color-white);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.island {
+  position: absolute;
+  top: 2.6cqw;
+  left: 50%;
+  width: 30cqw;
+  height: 8.4cqw;
+  border-radius: 99px;
+  background: #050807;
+  transform: translateX(-50%);
+}
