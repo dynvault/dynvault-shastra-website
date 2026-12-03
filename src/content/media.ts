@@ -54,6 +54,12 @@ export const media = {
     height: 1422,
     alt: "Close-up cutaway of the bark-tone cap and the antenna beneath it.",
   },
+  trackerInTrunk: {
+    src: "/assets/tracker/tracker-in-trunk.webp",
+    width: 800,
+    height: 800,
+    alt: "Close-up of the SHASTRA tracker being screwed into a tree trunk: its threaded body enters the bark beneath the bark-tone cap.",
+  },
   gatewayTower: {
     src: "/assets/gateway/gateway-tower.webp",
     width: 411,
@@ -77,6 +83,12 @@ export const media = {
     width: 1376,
     height: 2246,
     alt: "The SHASTRA main gateway head seen from below: solar panel, antennas and the white SHASTRA enclosure on the mast.",
+  },
+  plantationTree: {
+    src: "/assets/images/farm-tree.webp",
+    width: 579,
+    height: 1300,
+    alt: "A tree on the farm with the SHASTRA tracker installed: only its small bark-tone cap shows on the trunk.",
   },
   appHome: {
     src: "/assets/images/app-home.webp",

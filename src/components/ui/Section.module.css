@@ -29,7 +29,6 @@
   z-index: 2;
   margin-top: calc(var(--sheet-radius) * -1);
   border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
-  box-shadow: 0 -24px 48px -32px color-mix(in srgb, var(--color-emerald) 60%, transparent);
 }
 
 /* --- Chapter label ------------------------------------------------------- */

@@ -5,18 +5,21 @@
    the 3D tracker turns and separates while copy cross-fades.
 
    Colour: a white-led studio. White carries the stage; emerald sets the
-   type; the ground eases from white into a light tint of the official Mint
-   (#ADDBB5, globals.css --mint-*) below the product, so no new hue enters.
+   type; the ground eases from white into a soft, emerald-tinted white below
+   the product (globals.css --soft-*), so no new hue enters.
    Tangerine stays a signal: the heartbeat, the key action, part markers.
 
    Contrast (text-secondary #4a7363 / Emerald):
      on White ........ 5.3 / 12.3 : 1
-     on the deepest ground (--mint-100) ... 4.9 / 11.4 : 1
+     on the deepest ground (--soft-100) ... 4.8 / 11.2 : 1
    ========================================================================== */
 
+/* The outer ground is the soft white the stage settles into (and the
+   Problem chapter continues), so the stage's recede at the end of the pin
+   reveals no edge. */
 .hero {
   position: relative;
-  background: var(--color-white);
+  background: var(--soft-100);
   color: var(--color-emerald);
 }
 
@@ -32,7 +35,7 @@
   transform-origin: 50% 30%;
 }
 
-/* White behind the copy, melting into mint below the product: one eased
+/* White behind the copy, melting into soft white below the product: one eased
    fall (globals.css --ground-fall), so there is no band or edge anywhere.
    It moves with the pinned stage, so the ground stays put while the
    tracker turns and opens. */

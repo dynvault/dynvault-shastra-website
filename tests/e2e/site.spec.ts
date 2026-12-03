@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { jumpTo, screenPath, scrollBy, settle, watchProblems } from "./helpers";
 
 /** Page chapters, in order. */
-const SECTIONS = ["top", "problem", "solution", "how-it-works", "tracker", "gateway", "app", "value", "audience", "contact"];
+const SECTIONS = ["top", "problem", "solution", "how-it-works", "tracker", "gateway", "app", "value", "audience"];
 const NAV_TARGETS = ["#solution", "#how-it-works", "#tracker", "#gateway", "#app"];
 
 const headerHeight = (page: Page) =>
@@ -13,6 +13,9 @@ const topOf = (page: Page, selector: string) =>
 
 test.describe("whole site", () => {
   test("structure, overflow, errors and every section", async ({ page }, testInfo) => {
+    // The long walk (with real finger drags back up through the pinned
+    // chapters) is slow under software WebGL on touch emulation.
+    test.setTimeout(900_000);
     const problems = watchProblems(page);
     await page.goto("/");
     await settle(page);
@@ -25,6 +28,8 @@ test.describe("whole site", () => {
     for (const [count] of order) expect(count).toBe(1);
     for (let i = 1; i < order.length; i++) expect(order[i][1]).toBeGreaterThan(order[i - 1][1]);
     await expect(page.locator("footer")).toHaveCount(1);
+    // The footer is the contact destination: every "Get in Touch" lands on it.
+    await expect(page.locator("footer#contact")).toHaveCount(1);
     expect(await page.evaluate(() => new Set([...document.querySelectorAll("[id]")].map((e) => e.id)).size)).toBe(
       await page.evaluate(() => document.querySelectorAll("[id]").length),
     );
@@ -96,6 +101,18 @@ test.describe("whole site", () => {
     }
 
     expect(problems).toEqual([]);
+  });
+
+  test("every footer link points to a section on the page", async ({ page }) => {
+    await page.goto("/");
+    const links = await page.locator("footer a").evaluateAll((anchors) =>
+      anchors.map((anchor) => {
+        const href = anchor.getAttribute("href") ?? "";
+        return { href, resolves: href.startsWith("#") && document.querySelector(href) !== null };
+      }),
+    );
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) expect(link.resolves, `footer link ${link.href}`).toBe(true);
   });
 
   test("reduced motion: no pinned chapters", async ({ page }) => {

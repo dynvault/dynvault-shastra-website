@@ -1,111 +1,145 @@
 /* ==========================================================================
-   How it works — tracker → gateway → phone, as one live journey.
-   Desktop: three nodes on a shared baseline, joined by arcs.
-   Tablet: each node beside its copy; phone: stacked. Below 960 px the links
-   run down one rail in the left gutter, like a timeline, never across text.
+   How it works — tree → tracker in its trunk → gateway → phone, joined by
+   fine lines measured to the visuals (NetworkStory.tsx).
+
+   Desktop (≥ 1240 px wide, ≥ 620 px tall), `--layout: stage`: the board is
+   exactly the screen below the header. Inside it, a stage of fixed
+   proportions (1.7 : 1) holds an art-directed composition, every position
+   a share of the stage, so it holds together at any screen shape: the tree
+   tall on the left, the magnifier at its trunk, the gateway centre-right
+   and the phone on the right, rising left to right. The heading sits in
+   the upper middle, clear of the canopy.
+   Tablet (`zigzag`): the visuals alternate sides, links cross between rows.
+   Phone (`column`): visuals in the left column, captions beside them, the
+   links running down the column.
+
+   All styles are scoped to this section.
    ========================================================================== */
 
-/* --- Head ----------------------------------------------------------------- */
+.section {
+  position: relative;
+  background: var(--color-white);
+}
 
-.head {
+.board {
+  --layout: column;
+  position: relative;
+  padding-top: var(--section-space);
+  padding-bottom: var(--section-space);
+}
+
+.stage {
+  position: relative;
+}
+
+/* --- Heading --------------------------------------------------------------- */
+
+.heading {
+  position: relative;
+  z-index: 3;
   display: grid;
-  gap: var(--space-8);
-  align-items: end;
+  gap: var(--space-5);
+}
+
+.title {
+  font-size: clamp(2.25rem, 1.4rem + 2.8vw, 4rem);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+}
+
+.titleLine {
+  display: block;
+}
+
+.titleSoft {
+  color: var(--color-text-secondary);
 }
 
 .note {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: var(--space-3);
-  max-width: 22rem;
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-rule-strong);
+  max-width: 26rem;
   font-size: var(--text-small);
   line-height: 1.5;
-  color: var(--color-emerald);
+  color: var(--color-text-secondary);
 }
 
 .noteIcon {
   margin-top: 0.1rem;
+  color: var(--color-emerald);
 }
 
-@media (min-width: 960px) {
-  .head {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-}
-
-/* --- Journey -------------------------------------------------------------- */
-
-.journey {
-  position: relative;
-  margin-top: clamp(var(--space-12), 7vw, var(--space-24));
-}
+/* --- Nodes: phone layout (the base) ---------------------------------------- */
 
 .nodes {
   position: relative;
   z-index: 1;
   display: grid;
-  gap: clamp(var(--space-12), 8vw, var(--space-20));
-  margin: 0;
-  padding-left: calc(var(--rail-gutter, 2.25rem));
+  gap: var(--space-20);
+  margin: var(--space-12) 0 0;
 }
 
 .node {
   display: grid;
-  gap: var(--space-6);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-5);
 }
 
 .visual {
   display: flex;
-  align-items: flex-end;
+  justify-content: center;
 }
 
-.trackerArt,
-.gatewayArt,
-.phoneArt {
-  position: relative;
-  flex: none;
-}
-
-.trackerArt img,
-.gatewayArt img {
+.treeImage,
+.gatewayImage {
   display: block;
   width: auto;
+  max-width: 100%;
+}
+
+.treeImage {
+  height: clamp(14rem, 60vw, 19rem);
+}
+
+/* The magnifier: a macro of the real tracker screwed into the bark. */
+.lens {
+  position: relative;
+  width: min(100%, 10.5rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--color-emerald) 5%, var(--color-white));
+  box-shadow:
+    0 0 0 5px var(--color-white),
+    0 0 0 6px var(--color-rule-strong),
+    0 1.5rem 3rem -1.5rem color-mix(in srgb, var(--emerald-deep) 45%, transparent);
+}
+
+.lensImage {
+  display: block;
+  width: 100%;
   height: 100%;
+  object-fit: cover;
 }
 
-.trackerArt {
-  height: clamp(8.5rem, 22vw, 11rem);
+.gatewayImage {
+  height: clamp(13rem, 56vw, 16rem);
 }
 
-/* The gateway is the system's centre: the largest of the three. */
-.gatewayArt {
-  height: clamp(17rem, 62vw, 24rem);
-  /* Acknowledgement: the gateway brightens a touch (--lit, 0 → 1); the
-     ring at the enclosure carries the signal. */
-  --lit: 0;
-  filter: brightness(calc(1 + var(--lit) * 0.06));
+.phone {
+  width: min(100%, 9.5rem);
 }
 
-.phoneArt {
-  width: clamp(12rem, 48vw, 15rem);
-  --lit: 0;
-}
-
-/* --- Copy ----------------------------------------------------------------- */
-
-.copy {
+.caption {
   display: grid;
-  align-content: start;
-  gap: var(--space-2);
-  max-width: 22rem;
+  gap: var(--space-1);
+  align-content: center;
 }
 
 .place {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--space-3);
   font-size: var(--text-label);
   font-weight: 600;
   letter-spacing: var(--tracking-label);
@@ -113,32 +147,34 @@
   color: var(--color-text-secondary);
 }
 
-.place > :first-child {
-  color: var(--color-emerald);
+.index {
+  color: var(--color-tangerine);
+}
+
+.dash {
+  display: inline-block;
+  width: 0.75rem;
+  height: 1px;
+  margin: 0 0.5rem;
+  vertical-align: middle;
+  background: currentColor;
+  opacity: 0.5;
 }
 
 .name {
-  font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
-  letter-spacing: -0.02em;
+  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+  letter-spacing: -0.015em;
 }
 
 .text {
+  font-size: var(--text-small);
+  line-height: 1.5;
   color: var(--color-text-secondary);
 }
 
-/* The heartbeat itself, under the tracker's line. */
-.beat {
-  width: 7.5rem;
-  height: 1.5rem;
-  margin-top: var(--space-2);
-  color: var(--color-rule-strong);
-  --pulse-light: var(--color-tangerine);
-  --pulse-halo: var(--color-tangerine);
-}
+/* --- Links ------------------------------------------------------------------- */
 
-/* --- Links ---------------------------------------------------------------- */
-
-.paths {
+.links {
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -148,211 +184,275 @@
   pointer-events: none;
 }
 
-.path {
+.link {
   fill: none;
-  stroke: var(--color-rule-strong);
+  stroke: color-mix(in oklab, var(--color-emerald) 45%, var(--color-white));
   stroke-width: 1.25;
   stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
 }
 
-.dotHalo {
-  fill: var(--color-tangerine);
-  opacity: 0.22;
+/* Connection points: small rings where each link meets its visual. */
+.end {
+  fill: var(--color-white);
+  stroke: var(--color-emerald);
+  stroke-width: 1.5;
 }
 
-.dotCore {
-  fill: var(--color-tangerine);
+/* The installation spot on the trunk: a fine tangerine ring around the end. */
+.marker {
+  fill: none;
+  stroke: var(--color-tangerine);
+  stroke-width: 1.5;
 }
 
-.dot {
+/* A signal travelling each link in turn: CSS only, along the same path. */
+.signal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--color-tangerine);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-tangerine) 16%, transparent);
+  offset-rotate: 0deg;
+  offset-distance: 0%;
+  opacity: 0;
+  pointer-events: none;
+  animation: travel 3.6s var(--ease-in-out) infinite;
+}
+
+/* Lines are drawn only once measured, so nothing shows in a wrong place. */
+.board:not([data-ready]) .links,
+.board:not([data-ready]) .signal {
   visibility: hidden;
 }
 
-.linkLabel {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 3;
-  padding: 0.25rem 0.625rem;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--color-white) 88%, transparent);
-  box-shadow: inset 0 0 0 1px var(--color-border);
-  font-size: var(--text-label);
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  color: var(--color-emerald);
-  pointer-events: none;
-}
-
-/* Narrow layouts: each link is named in the flow, under the node that
-   sends it, with the rail's tangerine marker; the floating labels are for
-   the desktop arcs only. */
-.linkInline {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  justify-self: start;
-  margin-top: var(--space-3);
-  font-size: var(--text-label);
-  font-weight: 600;
-  color: var(--color-emerald);
-}
-
-.linkInline::before {
-  content: "";
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--color-tangerine);
-}
-
-@media (max-width: 959px) {
-  .linkLabel {
-    display: none;
+@keyframes travel {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  30% {
+    offset-distance: 100%;
+    opacity: 1;
+  }
+  36%,
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
   }
 }
 
-@media (min-width: 960px) {
-  .linkInline {
-    display: none;
-  }
-}
-
-/* Rings: the tracker's heartbeat (two beats) and the gateway's
-   acknowledgement. Driven by --ring / --ring-2 (0 → 1). */
-.pulse,
-.ack {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 3;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-  --ring: 0;
-  --ring-2: 0;
-}
-
-.pulse::before,
-.pulse::after,
-.ack::before {
-  content: "";
-  position: absolute;
-  left: -1.5rem;
-  top: -1.5rem;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  border: 1.5px solid var(--color-tangerine);
-}
-
-.pulse::before,
-.ack::before {
-  transform: scale(calc(0.3 + var(--ring) * 1.2));
-  opacity: calc((1 - var(--ring)) * min(1, var(--ring) * 12));
-}
-
-.pulse::after {
-  transform: scale(calc(0.3 + var(--ring-2) * 1.2));
-  opacity: calc((1 - var(--ring-2)) * min(1, var(--ring-2) * 12) * 0.7);
-}
-
-.ack::before {
-  border-color: var(--color-emerald);
-}
-
-/* The app's own status, lit as the heartbeat arrives (--lit on .phoneArt).
-   Positions are measured on the app screen design. */
-.statusGlow,
-.liveGlow {
-  position: absolute;
-  pointer-events: none;
-  opacity: calc(var(--lit, 0) * 1);
-}
-
-.statusGlow {
-  left: 3.2%;
-  top: 16.9%;
-  width: 93.6%;
-  height: 12.9%;
-  border-radius: 6cqw;
-  box-shadow:
-    0 0 0 0.8cqw color-mix(in srgb, var(--color-tangerine) 75%, transparent),
-    0 0 6cqw 1cqw color-mix(in srgb, var(--color-tangerine) 30%, transparent);
-}
-
-.liveGlow {
-  left: 4.3%;
-  top: 14.1%;
-  width: 3.6cqw;
-  height: 3.6cqw;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1.6cqw color-mix(in srgb, var(--color-tangerine) 45%, transparent);
-}
-
-/* Reduced motion: the links are simply drawn; nothing travels. */
 @media (prefers-reduced-motion: reduce) {
-  .dot,
-  .pulse,
-  .ack {
+  .signal {
     display: none;
   }
 }
 
-/* --- Tablet: each node beside its copy ------------------------------------- */
+/* --- Tablet: the visuals alternate sides ------------------------------------ */
 
-@media (min-width: 640px) and (max-width: 959px) {
+@media (min-width: 640px) {
+  .board {
+    --layout: zigzag;
+  }
+
+  .nodes {
+    gap: var(--space-24);
+    margin-top: var(--space-16);
+  }
+
   .node {
-    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
-    align-items: center;
-    column-gap: var(--space-10);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--space-12);
   }
 
-  .visual {
-    justify-content: center;
+  /* Even steps (the magnifier, the phone): visual on the right. */
+  .node:nth-child(even) .visual {
+    order: 2;
   }
 
-  .gatewayArt {
-    height: 22rem;
+  .node:nth-child(even) .caption {
+    justify-self: end;
   }
 
-  .phoneArt {
-    width: 13.5rem;
+  .caption {
+    max-width: 19rem;
+  }
+
+  .treeImage {
+    height: 25rem;
+  }
+
+  .lens {
+    width: 15rem;
+  }
+
+  .gatewayImage {
+    height: 19rem;
+  }
+
+  .phone {
+    width: 12rem;
   }
 }
 
-/* --- Desktop: three nodes on one baseline ---------------------------------- */
+/* --- Desktop: the art-directed stage, one screen tall ----------------------- */
 
-@media (min-width: 960px) {
+@media (min-width: 1240px) and (min-height: 620px) {
+  .board {
+    --layout: stage;
+    /* The screen below the fixed header. */
+    --bh: calc(100svh - var(--header-height));
+    display: grid;
+    place-items: center;
+    height: var(--bh);
+    padding-block: calc(var(--bh) * 0.03);
+  }
+
+  .stage {
+    container-type: size;
+    width: min(100%, calc(var(--bh) * 0.94 * 1.7));
+    aspect-ratio: 1.7;
+  }
+
+  /* Upper middle, clear of the tree and the phone. */
+  .heading {
+    position: absolute;
+    top: 3%;
+    left: 30%;
+    width: 47%;
+    gap: 2.2cqh;
+  }
+
+  .title {
+    font-size: clamp(2rem, 3.7cqw, 4.5rem);
+  }
+
+  .note {
+    max-width: none;
+  }
+
   .nodes {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.25fr) minmax(0, 1fr);
-    column-gap: clamp(var(--space-8), 4vw, var(--space-16));
-    padding-left: 0;
+    position: absolute;
+    inset: 0;
+    display: block;
+    margin: 0;
   }
 
-  .visual {
-    justify-content: center;
-    height: clamp(26rem, 36vw, 34rem);
+  .node {
+    position: absolute;
+    display: block;
   }
 
-  .trackerArt {
-    height: clamp(13rem, 17vw, 17rem);
-    margin-bottom: clamp(var(--space-6), 4vw, var(--space-12));
+  .node .visual {
+    height: 100%;
+    justify-content: flex-start;
   }
 
-  .gatewayArt {
+  .node:nth-child(even) .caption {
+    justify-self: auto;
+  }
+
+  .caption {
+    position: absolute;
+    max-width: none;
+    gap: 0.4cqh;
+  }
+
+  .place {
+    white-space: nowrap;
+  }
+
+  .name {
+    font-size: clamp(1.0625rem, 1.45cqw, 1.5rem);
+  }
+
+  .text {
+    font-size: clamp(0.8125rem, 1.02cqw, 1rem);
+  }
+
+  /* 01 — the tree on the left, the tracker's cap on its trunk; its caption
+     below it. Each phase is set well apart from the next. */
+  .node[data-step="0"] {
+    left: 0;
+    top: 3%;
+    height: 74%;
+  }
+
+  .treeImage {
     height: 100%;
   }
 
-  .phoneArt {
-    width: clamp(13rem, 16vw, 16.5rem);
+  .node[data-step="0"] .caption {
+    left: 0;
+    top: calc(100% + 2.6cqh);
+    width: 19cqw;
   }
 
-  .copy {
-    justify-self: center;
-    width: min(100%, 20rem);
+  /* 02 — the magnifier, right of the trunk and lower. */
+  .node[data-step="1"] {
+    left: 26%;
+    top: 43%;
+    width: 19cqw;
+  }
+
+  .node[data-step="1"] .visual {
+    height: auto;
+  }
+
+  .lens {
+    width: 100%;
+    box-shadow:
+      0 0 0 0.45cqw var(--color-white),
+      0 0 0 calc(0.45cqw + 1px) var(--color-rule-strong),
+      0 2.5cqh 5cqh -2cqh color-mix(in srgb, var(--emerald-deep) 50%, transparent);
+  }
+
+  .node[data-step="1"] .caption {
+    left: 0;
+    top: calc(100% + 2.6cqh);
+    width: 23cqw;
+  }
+
+  /* 03 — the gateway, centre-right, a step higher. */
+  .node[data-step="2"] {
+    left: 56%;
+    top: 32%;
+    height: 45%;
+  }
+
+  .gatewayImage {
+    height: 100%;
+  }
+
+  .node[data-step="2"] .caption {
+    left: 1.5cqw;
+    top: calc(100% + 2.6cqh);
+    width: 18cqw;
+  }
+
+  /* 04 — the phone, on the right, highest: the end of the journey. */
+  .node[data-step="3"] {
+    right: 0;
+    top: 4%;
+    height: 58%;
+  }
+
+  .phone {
+    width: auto;
+    height: 100%;
+    aspect-ratio: 0.486;
+  }
+
+  .node[data-step="3"] .caption {
+    left: 0;
+    top: calc(100% + 3cqh);
+    width: 16.5cqw;
   }
 }

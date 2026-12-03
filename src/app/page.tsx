@@ -1,6 +1,5 @@
 import { ScrollEffects } from "@/components/motion/ScrollEffects";
 import { Audience } from "@/components/sections/Audience";
-import { ContactCta } from "@/components/sections/ContactCta";
 import { CustomerValue } from "@/components/sections/CustomerValue";
 import { GatewayShowcase } from "@/components/sections/gateway/GatewayShowcase";
 import { HeroStory } from "@/components/sections/hero/HeroStory";
@@ -22,7 +21,6 @@ export default function HomePage() {
       <MobileApp />
       <CustomerValue />
       <Audience />
-      <ContactCta />
       {/* Last, so it runs after every section above has hydrated. */}
       <ScrollEffects />
     </>

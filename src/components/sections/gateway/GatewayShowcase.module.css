@@ -2,9 +2,9 @@
    05 — The gateway. An emerald chapter in three movements:
    scale (the tower as a measured elevation), detail (the head and its named
    parts) and reach (one tower shared by nearby farms), then the specs.
-   Palette: emerald ground with a deeper emerald fall towards the base;
-   white for type and line work at measured opacities; tangerine only for
-   the measure's mark and the travelling heartbeats.
+   Palette: a solid emerald ground; white for type and line work at
+   measured opacities; tangerine only for the measure's mark and the
+   travelling heartbeats.
    ========================================================================== */
 
 .section {
@@ -15,17 +15,8 @@
   padding-block: var(--section-space);
   overflow-x: clip;
   color: var(--color-white);
-  /* One eased fall from emerald into its deeper tone: depth without bands. */
-  background: linear-gradient(
-    180deg,
-    var(--color-emerald) 0%,
-    var(--color-emerald) 30%,
-    color-mix(in oklab, var(--emerald-deep) 15%, var(--color-emerald)) 50%,
-    color-mix(in oklab, var(--emerald-deep) 50%, var(--color-emerald)) 70%,
-    color-mix(in oklab, var(--emerald-deep) 85%, var(--color-emerald)) 88%,
-    var(--emerald-deep) 100%
-  );
-  background-color: var(--color-emerald);
+  /* Solid emerald: a clean chapter with crisp edges, no gradient. */
+  background: var(--color-emerald);
 }
 
 /* --- Movement 1: scale ------------------------------------------------------ */

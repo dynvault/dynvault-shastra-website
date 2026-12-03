@@ -94,25 +94,30 @@ export const solution = {
 export const howItWorks = {
   eyebrow: "How it works",
   title: ["From trunk to phone,", "every minute."],
+  /**
+   * The network, in order: the tree, the tracker screwed into its trunk, the
+   * gateway, the phone. Short lines only; facts from the deck.
+   */
   steps: [
     {
-      place: "In the trunk",
-      name: "Tracker",
-      text: "Sends a heartbeat every minute over LoRa radio.",
-      /** How this step reaches the next one. */
-      link: "LoRa radio · every minute",
+      place: "On the farm",
+      name: "Your trees",
+      text: "Real-time monitoring across farms, plantations and different tree species.",
     },
     {
-      place: "About 35 ft up",
-      name: "Main gateway",
-      text: "Receives every heartbeat and relays it to the cloud over NB-IoT, with satellite backup.",
-      link: "NB-IoT + satellite backup",
+      place: "Installed in the trunk",
+      name: "SHASTRA Tracker",
+      text: "Sends a heartbeat every minute over LoRa radio.",
+    },
+    {
+      place: "Connectivity",
+      name: "Main Gateway",
+      text: "Relays every heartbeat to the cloud over NB\u2011IoT, with satellite backup.",
     },
     {
       place: "On your phone",
-      name: "Mobile app",
-      text: "Alerts you if a tree is tilted, tampered with or its heartbeat goes overdue.",
-      link: null,
+      name: "Mobile App",
+      text: "Receive alerts when a tree is tilted, tampered with or goes silent.",
     },
   ],
   note: "No phone signal needed at the tree. SHASTRA runs on its own network.",

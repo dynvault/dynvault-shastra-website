@@ -55,7 +55,7 @@ The confirmed brand palette consists of three colours. Values are sampled from t
 | Primary | `--color-white` | White | `#FFFFFF` | Dominant foundation: page surfaces, content backgrounds, product presentation areas, text on dark grounds |
 | Secondary | `--color-emerald` | Emerald | `#033D27` | Brand identity: hero and selected brand sections, strong contrast areas, navigation details, important headings, product environments, tonal lighting |
 | Tertiary | `--color-tangerine` | Tangerine | `#FF9559` | Controlled accent: key highlights, selected calls to action, small details, focus states, carefully placed light |
-| Support | `--color-mint` | Mint | `#ADDBB5` | Official logo tint (`SHASTRA_Horizontal_Mint.svg`, `SHASTRA_Mark_Mint.svg`). Used only as light tints of white (`--mint-50` … `--mint-300`): the light-green grounds that give white its rhythm |
+| Support | `--soft-*` | Soft white | Emerald mixed into White (2.5–8%) | Not a fourth colour: emerald-tinted whites for grounds and gentle falls; `--soft-200` is the darkest allowed under text |
 
 ### Primary — White
 
@@ -85,13 +85,13 @@ Tangerine is used sparingly, so that it always means something.
 - Carefully placed warm light (rim light on the 3D model, a low glow), never large flat fills.
 - If tangerine appears more than a few times in one viewport, it has stopped being an accent.
 
-### Supporting — Mint
+### Supporting — Soft white
 
-Mint gives the white-led page its rhythm without adding weight.
+The palette is three colours only. Soft whites give White its rhythm without adding a hue.
 
-- Use it only as light tints of white: `--mint-50` (10%), `--mint-100` (20%, the muted surface), `--mint-200` (32%, where mist sheets settle) and `--mint-300` (40%, the darkest tint allowed under text; secondary text is 4.5:1 on it).
-- Flat grounds and single linear falls; never radial glows or blobs.
-- A mist section hands over to the next with a short mint fade rather than a hard edge.
+- They are Emerald mixed into White in OKLab: `--soft-50` (2.5%), `--soft-100` (5%), `--soft-200` (8%, the darkest allowed under secondary text).
+- Use them as flat grounds or in the eased falls (`--ground-fall`, `--ground-handover`); never radial glows or blobs.
+- Emerald chapters are solid emerald with crisp edges; no white-to-emerald gradients.
 
 ### Colour rules
 
@@ -122,7 +122,7 @@ Mint gives the white-led page its rhythm without adding weight.
 
 ### Applying the hierarchy
 
-The page is white-led. Emerald is reserved for two deliberate chapters (the gateway and the close with the footer) and for type; mint tints carry the supporting grounds (the hero's ground, How it works, the app, the mist sheets); tangerine marks the key action, the heartbeat and progress.
+The page is white-led. Emerald is reserved for two deliberate chapters (the gateway and the close with the footer) and for type; soft whites carry the supporting grounds (the hero's ground, the mist chapters); tangerine marks the key action, the heartbeat and progress.
 
 ## 4. Typography
 

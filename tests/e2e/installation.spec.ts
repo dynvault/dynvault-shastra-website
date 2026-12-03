@@ -16,6 +16,9 @@ const pinStart = (page: Page) =>
 
 test.describe("tracker installation", () => {
   test("screws in with the scroll and reverses exactly", async ({ page }, testInfo) => {
+    // Real finger drags through the pinned sequence are slow under software
+    // WebGL on touch emulation.
+    test.setTimeout(900_000);
     const problems = watchProblems(page);
     await page.goto("/");
     await settle(page);

@@ -1,77 +1,71 @@
-import { qualifierNote, system } from "@/content/product";
-import { site } from "@/content/site";
+import Image from "next/image";
+import { ButtonLink } from "@/components/ui/ButtonLink";
+import { contact } from "@/content/product";
+import { navItems, site } from "@/content/site";
 import styles from "./SiteFooter.module.css";
 
-const explore = [
-  { label: "Solution", href: "#solution" },
-  { label: "How it works", href: "#how-it-works" },
-  { label: "Customer value", href: "#value" },
-];
+/**
+ * Get in touch only renders as an action once it leads somewhere outside the
+ * page (an approved email or form): today `site.contact.href` is "#contact",
+ * which is this footer itself.
+ */
+const contactDestination = site.contact.href.startsWith("#") ? null : site.contact.href;
 
 /**
- * The ending: a quiet index above, and the SHASTRA name itself as the floor
- * of the page — the official horizontal logo, full width, in light orange.
+ * The footer is the page's close and its contact destination (#contact:
+ * every "Get in Touch" on the site lands here). One solid emerald
+ * composition: the closing message as its focal point, the official mark
+ * rising behind it as a single flat shape, and a signature line with the
+ * logo, the page index and the copyright.
  */
 export function SiteFooter() {
+  const words = contact.title.split(" ");
+  const cut = Math.ceil(words.length / 2);
+  const [lineOne, lineTwo] = [words.slice(0, cut).join(" "), words.slice(cut).join(" ")];
+
   return (
-    <footer className={styles.footer} data-tone="emerald">
+    <footer id="contact" className={styles.footer} data-tone="emerald" aria-labelledby="contact-title">
+      {/* The official SHASTRA mark, as a flat shape: its exact outline, one
+          shade lighter than the ground. */}
+      <span className={styles.mark} aria-hidden="true" />
+
       <div className={`container ${styles.inner}`}>
-        <div className={styles.index}>
-          <div className={styles.brand}>
-            <p className={styles.tagline}>A heartbeat for every tree.</p>
-            <p className={styles.about}>
-              A tree-protection system by {site.company}. A tracker in the trunk, a main gateway about 35 ft up,
-              an app on your phone.
-            </p>
-            <a className={styles.contact} href={site.contact.href}>
-              {site.contact.label}
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                <path d="M3 8h10M9 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </a>
+        <div className={styles.message}>
+          <p className={styles.label}>
+            <span className={styles.labelRule} aria-hidden="true" />
+            {contact.eyebrow}
+          </p>
+          <h2 id="contact-title" className={styles.title}>
+            <span className={styles.titleLine}>{lineOne}</span>{" "}
+            <span className={`${styles.titleLine} ${styles.titleSoft}`}>{lineTwo}</span>
+          </h2>
+          <div className={styles.reach}>
+            <p className={styles.lead}>{contact.lead}</p>
+            {contactDestination ? (
+              <ButtonLink href={contactDestination} className={styles.action}>
+                {site.contact.label}
+              </ButtonLink>
+            ) : null}
           </div>
+        </div>
+
+        <div className={styles.signature}>
+          <a href="#top" className={styles.logo} aria-label="SHASTRA, back to top">
+            <Image src="/assets/logos/shastra-horizontal-white.svg" alt="SHASTRA" width={4116} height={820} />
+          </a>
 
           <nav aria-label="Footer" className={styles.nav}>
-            <div className={styles.group}>
-              <h2 className={styles.groupTitle}>The system</h2>
-              <ul role="list" className={styles.list}>
-                {system.map((part) => (
-                  <li key={part.href}>
-                    <a className={styles.link} href={part.href}>
-                      <span className={styles.linkName}>{part.name}</span>
-                      <span className={styles.linkMeta}>{part.place}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className={styles.group}>
-              <h2 className={styles.groupTitle}>Explore</h2>
-              <ul role="list" className={styles.list}>
-                {explore.map((link) => (
-                  <li key={link.href}>
-                    <a className={styles.link} href={link.href}>
-                      <span className={styles.linkName}>{link.label}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ul role="list" className={styles.links}>
+              {navItems.map((item) => (
+                <li key={item.href}>
+                  <a className={styles.link} href={item.href}>
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </nav>
-        </div>
 
-        {/* The official SHASTRA horizontal logo (mark and name), its exact shape
-            filled with the official light orange #FF9559. */}
-        <div className={styles.nameplate}>
-          <span className={styles.logo} role="img" aria-label="SHASTRA" />
-        </div>
-
-        <div className={styles.base}>
-          <p>
-            © {site.copyrightYear} {site.company}
-          </p>
-          <p className={styles.note}>{qualifierNote}</p>
           <a className={styles.top} href="#top">
             Back to top
             <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -79,6 +73,10 @@ export function SiteFooter() {
             </svg>
           </a>
         </div>
+
+        <p className={styles.copyright}>
+          © {site.copyrightYear} {site.company}
+        </p>
       </div>
     </footer>
   );

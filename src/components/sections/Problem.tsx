@@ -8,12 +8,15 @@ const SECTION_ID = "problem";
 /** The deck marks the final point — late discovery — as SHASTRA's focus. */
 const FOCUS_INDEX = problem.points.length - 1;
 
-/** The v2 problem chapter: a sheet over the hero; the headline appears once. */
+/**
+ * The v2 problem chapter, continuing the hero's ground: a flat soft white,
+ * no sheet, shadow or gradient; the headline appears once.
+ */
 export function Problem() {
   const [first, second] = problem.title;
 
   return (
-    <Section id={SECTION_ID} tone="mist" sheet>
+    <Section id={SECTION_ID} tone="muted">
       <div data-reveal="">
         <ChapterLabel index={chapters.problem} className={styles.label}>
           {problem.eyebrow}

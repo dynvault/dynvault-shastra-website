@@ -2,7 +2,7 @@ import styles from "./Section.module.css";
 
 /**
  * Section grounds. White is the default; `muted` is a faint emerald tint for
- * rhythm and `mist` the same tint as a soft white-to-mint fall (v2 sections);
+ * rhythm and `mist` an eased fall from white into that soft white;
  * `emerald` is reserved for the few deliberate brand chapters.
  */
 export type SectionTone = "light" | "muted" | "mist" | "emerald";

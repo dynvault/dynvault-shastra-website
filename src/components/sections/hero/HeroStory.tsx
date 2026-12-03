@@ -148,8 +148,10 @@ export function HeroStory() {
   return (
     <section ref={root} id="top" className={styles.hero} aria-labelledby="hero-title">
       <div className={styles.stage} data-stage="">
+        {/* The ground stays put while the content recedes at the end of the
+            pin, so the recede reveals no edge. */}
+        <div className={styles.backdrop} aria-hidden="true" />
         <div className={styles.stageInner} data-stage-inner="">
-          <div className={styles.backdrop} aria-hidden="true" />
 
           <div className={styles.visual} data-state={visualState}>
             {/* Official renders: the complete fallback when the 3D model can't

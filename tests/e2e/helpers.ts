@@ -57,11 +57,12 @@ export async function scrollBy(page: Page, testInfo: TestInfo, distance: number)
     // split into drags that fit the screen.
     const client = await page.context().newCDPSession(page);
     const x = Math.round(viewport.width / 2);
-    const span = Math.round(viewport.height * 0.5);
+    // Short scrolls are one gentle drag; long ones, full swipes.
+    const span = Math.round(viewport.height * (Math.abs(distance) > viewport.height * 0.5 ? 0.75 : 0.5));
     let remaining = distance;
     while (Math.abs(remaining) > 0.5) {
       const part = Math.sign(remaining) * Math.min(Math.abs(remaining), span);
-      const startY = part > 0 ? Math.round(viewport.height * 0.75) : Math.round(viewport.height * 0.25);
+      const startY = part > 0 ? Math.round(viewport.height * 0.88) : Math.round(viewport.height * 0.12);
       await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: startY }] });
       const steps = 12;
       for (let i = 1; i <= steps; i++) {
