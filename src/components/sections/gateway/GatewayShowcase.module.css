@@ -1,188 +1,442 @@
-/* On the emerald ground (Section tone="emerald"). */
+/* ==========================================================================
+   05 — The gateway. An emerald chapter in three movements:
+   scale (the tower as a measured elevation), detail (the head and its named
+   parts) and reach (one tower shared by nearby farms), then the specs.
+   Palette: emerald ground with a deeper emerald fall towards the base;
+   white for type and line work at measured opacities; tangerine only for
+   the measure's mark and the travelling heartbeats.
+   ========================================================================== */
 
-.grid {
+.section {
+  --line: color-mix(in srgb, var(--color-white) 22%, transparent);
+  --line-faint: color-mix(in srgb, var(--color-white) 10%, transparent);
+  --ink-soft: var(--color-on-emerald-secondary);
+  position: relative;
+  padding-block: var(--section-space);
+  overflow-x: clip;
+  color: var(--color-white);
+  /* One eased fall from emerald into its deeper tone: depth without bands. */
+  background: linear-gradient(
+    180deg,
+    var(--color-emerald) 0%,
+    var(--color-emerald) 30%,
+    color-mix(in oklab, var(--emerald-deep) 15%, var(--color-emerald)) 50%,
+    color-mix(in oklab, var(--emerald-deep) 50%, var(--color-emerald)) 70%,
+    color-mix(in oklab, var(--emerald-deep) 85%, var(--color-emerald)) 88%,
+    var(--emerald-deep) 100%
+  );
+  background-color: var(--color-emerald);
+}
+
+/* --- Movement 1: scale ------------------------------------------------------ */
+
+.scale {
   display: grid;
   gap: var(--space-12);
 }
 
-/* --- Elevation: tower + measured height ------------------------------------- */
-
-.elevation {
-  position: relative;
+.intro {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
-  align-items: stretch;
-  gap: var(--space-5);
-  height: clamp(20rem, 58svh, 30rem);
-  /* Ground line the tower stands on. */
-  border-bottom: 1px solid var(--color-on-emerald-border);
+  align-content: start;
+  gap: var(--space-6);
+}
+
+.label {
+  color: var(--ink-soft);
+}
+
+.title {
+  font-size: clamp(2.5rem, 1.4rem + 3.6vw, 5rem);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+}
+
+.titleLine {
+  display: block;
+}
+
+.titleSoft {
+  color: var(--ink-soft);
+}
+
+.lead {
+  max-width: 30rem;
+  font-size: var(--text-lead);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+/* The elevation: the tower, a measure from the ground to the gateway, a
+   person at the foot for scale, and the ground line. Fractions (--ground,
+   --gateway, --person) are measured on the render and set inline. */
+.elevation {
+  --h: clamp(30rem, 120vw, 40rem);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: clamp(var(--space-6), 4vw, var(--space-12));
+  margin: 0;
+}
+
+.drawing {
+  position: relative;
+  width: calc(var(--h) * 0.3);
+  height: var(--h);
 }
 
 .tower {
-  position: relative;
-  grid-column: 2;
-  width: clamp(3.5rem, 10vw, 6rem);
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: calc(var(--h) * 0.171);
 }
 
 .tower img {
   object-fit: contain;
-  object-position: 50% 100%;
+  object-position: bottom;
 }
 
-/* A dimension line: ticks at both ends, tangerine fill growing on scroll. */
-.meter {
-  position: relative;
-  grid-column: 3;
-  margin-left: var(--space-2);
-  justify-self: start;
-  width: 1px;
-  margin-block: var(--space-2) 0;
-  background: var(--color-on-emerald-border);
-}
-
-.meter::before,
-.meter::after {
-  content: "";
+.measure {
   position: absolute;
-  left: -5px;
-  width: 11px;
-  height: 1px;
-  background: var(--color-on-emerald-secondary);
+  left: 0;
+  top: calc(var(--gateway) * 100%);
+  bottom: calc((1 - var(--ground)) * 100%);
+  width: 1rem;
 }
 
-.meter::before {
+.measureLine {
+  position: absolute;
+  left: 50%;
   top: 0;
-}
-
-.meter::after {
   bottom: 0;
-}
-
-.meterFill {
-  position: absolute;
-  inset: 0;
-  background: var(--color-tangerine);
+  width: 1px;
+  background: var(--line);
   transform-origin: bottom;
 }
 
-.height {
-  grid-column: 4;
-  align-self: start;
+.tick {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--at) * 100%);
+  width: 100%;
+  height: 1px;
+  background: var(--line);
+}
+
+.tick:first-of-type,
+.tick:last-of-type {
+  background: var(--color-white);
+}
+
+/* The gateway's height on the tower: a tangerine point, ringed. */
+.gatewayMark {
+  position: absolute;
+  left: 0.5rem;
+  top: calc(var(--gateway) * 100%);
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--color-tangerine);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-tangerine) 25%, transparent);
+}
+
+/* A person (≈ 1.7 m) at the foot, at true scale against the ~35 ft. */
+.person {
+  position: absolute;
+  bottom: calc((1 - var(--ground)) * 100%);
+  left: 1.75rem;
+  height: calc(var(--person) * 100%);
+  width: auto;
+  fill: color-mix(in srgb, var(--color-white) 55%, transparent);
+}
+
+.ground {
+  position: absolute;
+  left: -0.5rem;
+  right: -1.5rem;
+  bottom: calc((1 - var(--ground)) * 100%);
+  height: 1px;
+  background: var(--line);
+}
+
+.heightCaption {
   display: grid;
   gap: var(--space-1);
+  align-content: start;
+  /* As a drawing labels a dimension: at the middle of the measure. */
+  margin-top: calc(var(--h) * (var(--gateway) + var(--ground)) / 2 - 4rem);
 }
 
 .heightValue {
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 1.4rem + 1vw, 2.5rem);
+  font-size: clamp(3.5rem, 2rem + 6vw, 7.5rem);
   font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.03em;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
 }
 
 .heightLabel {
-  font-size: var(--text-small);
-  color: var(--color-on-emerald-secondary);
-}
-
-/* --- Content ------------------------------------------------------------------ */
-
-.content {
-  display: grid;
-  gap: clamp(var(--space-12), 5vw, var(--space-16));
-  align-content: start;
-}
-
-.highlights {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: var(--space-8) var(--space-6);
-}
-
-.highlight {
-  display: grid;
-  gap: var(--space-2);
-  align-content: start;
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-on-emerald-border);
-}
-
-.highlightIndex {
+  margin-top: var(--space-3);
   font-size: var(--text-label);
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
   color: var(--color-tangerine);
 }
 
-.highlightTitle {
+.heightNote {
+  font-size: var(--text-small);
+  color: var(--ink-soft);
+}
+
+/* --- Movement 2: detail ------------------------------------------------------ */
+
+.detail {
+  display: grid;
+  gap: var(--space-10);
+  margin-top: clamp(var(--space-20), 10vw, var(--space-32));
+}
+
+.head {
+  margin: 0;
+}
+
+.headImage {
+  position: relative;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.headImage img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Numbered points on the named parts. */
+.marker {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.875rem 0 0 -0.875rem;
+  border-radius: 50%;
+  background: var(--color-white);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-white) 18%, transparent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-emerald);
+}
+
+.parts {
+  display: grid;
+  align-content: center;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.part {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-5);
+  row-gap: var(--space-1);
+  padding-block: var(--space-6);
+  border-bottom: 1px solid var(--line);
+}
+
+.partIndex {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.partName {
   font-size: var(--text-h3);
   letter-spacing: -0.015em;
 }
 
-.highlightText {
-  font-size: var(--text-small);
-  line-height: 1.55;
-  color: var(--color-on-emerald-secondary);
+.partText {
+  max-width: 26rem;
+  color: var(--ink-soft);
 }
 
-/* Detail plates: a lifted emerald surface, so the white enclosure and the
-   metalwork read crisply without a box-shadow. */
-.details {
+/* --- Movement 3: reach -------------------------------------------------------- */
+
+.reach {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
+  align-items: center;
+  margin-top: clamp(var(--space-20), 10vw, var(--space-32));
+}
+
+.reachCopy {
+  display: grid;
   gap: var(--space-4);
 }
 
-.detail {
-  display: grid;
-  gap: var(--space-3);
+.reachTitle {
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
+  letter-spacing: var(--tracking-heading);
 }
 
-.detailImage {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  border-radius: var(--radius-lg);
-  background:
-    radial-gradient(ellipse 70% 60% at 50% 40%, color-mix(in srgb, var(--color-white) 12%, var(--color-emerald)) 0%, transparent 100%),
-    var(--color-on-emerald-surface);
-  overflow: hidden;
+.reachText {
+  max-width: 28rem;
+  font-size: var(--text-lead);
+  line-height: 1.55;
+  color: var(--ink-soft);
 }
 
-.detailImage img {
-  object-fit: contain;
-  padding: 8%;
-}
-
-.detailCaption {
+.reachCaption {
+  max-width: 28rem;
   font-size: var(--text-small);
-  color: var(--color-on-emerald-secondary);
+  color: color-mix(in srgb, var(--color-white) 55%, transparent);
 }
+
+.plan {
+  width: 100%;
+  max-width: 36rem;
+  margin-inline: auto;
+  overflow: visible;
+}
+
+.planRing,
+.planRingFar {
+  fill: none;
+  stroke: var(--line-faint);
+  stroke-dasharray: 2 6;
+}
+
+.planRingFar {
+  stroke: color-mix(in srgb, var(--color-white) 6%, transparent);
+}
+
+.planLink {
+  stroke: var(--line-faint);
+  stroke-width: 1;
+}
+
+.planFarm {
+  fill: color-mix(in srgb, var(--color-white) 4%, transparent);
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.planTree {
+  fill: color-mix(in srgb, var(--color-white) 42%, transparent);
+}
+
+.planBeat {
+  fill: var(--color-tangerine);
+  visibility: hidden;
+}
+
+.planAck {
+  fill: none;
+  stroke: var(--color-tangerine);
+  stroke-width: 1.5;
+  visibility: hidden;
+}
+
+.planTower circle {
+  fill: var(--color-white);
+}
+
+.planTower path {
+  fill: none;
+  stroke: var(--color-emerald);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* --- Specifications ----------------------------------------------------------- */
+
+.specs {
+  display: grid;
+  gap: var(--space-6);
+  margin-top: clamp(var(--space-20), 9vw, var(--space-24));
+}
+
+.specsTitle {
+  font-family: var(--font-body);
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.specList {
+  display: grid;
+  /* Two columns even on a phone; more as the width allows. */
+  grid-template-columns: repeat(auto-fill, minmax(min(46%, 12.5rem), 1fr));
+  column-gap: var(--space-4);
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.spec {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-5) var(--space-4) var(--space-5) 0;
+  border-bottom: 1px solid var(--line-faint);
+}
+
+.specLabel {
+  font-size: var(--text-small);
+  color: var(--ink-soft);
+}
+
+.specValue {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* --- Desktop ------------------------------------------------------------------ */
 
 @media (min-width: 960px) {
-  .grid {
-    grid-template-columns: minmax(14rem, 0.42fr) minmax(0, 1fr);
-    gap: clamp(var(--space-12), 6vw, var(--space-24));
-    align-items: start;
+  .scale {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(var(--space-12), 6vw, var(--space-24));
   }
 
   .elevation {
-    position: sticky;
-    top: calc(var(--header-height) + var(--space-8));
-    height: calc(100svh - var(--header-height) - var(--space-16));
-    max-height: 52rem;
-    grid-template-columns: auto auto minmax(0, 1fr);
+    /* The whole elevation fits one screen: ground, person, tower and height. */
+    --h: clamp(30rem, calc(100svh - var(--header-height) - 8rem), 46rem);
+    justify-self: center;
   }
 
-  .tower {
-    grid-column: 1;
-    width: clamp(5rem, 7vw, 8rem);
+  .detail {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    column-gap: clamp(var(--space-12), 6vw, var(--space-24));
   }
 
-  .meter {
-    grid-column: 2;
+  .reach {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    column-gap: clamp(var(--space-12), 6vw, var(--space-24));
   }
 
-  .height {
-    grid-column: 3;
+  .plan {
+    max-width: 40rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planBeat,
+  .planAck {
+    display: none;
   }
 }

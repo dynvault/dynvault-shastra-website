@@ -28,6 +28,7 @@ const renders = [
   ["G3_Tower_Elevation_4K.png", "gateway/gateway-tower.webp", 2400],
   ["G8_Gateway_Box_Close_4K.png", "gateway/gateway-box.webp", 1800],
   ["G5_Solar_Antenna_Head_4K.png", "gateway/gateway-head.webp", 1600],
+  ["G2_Tower_Top_View_4K.png", "gateway/gateway-head-angle.webp", 2400],
 ];
 
 /** Official SVG logos, copied byte-for-byte. */

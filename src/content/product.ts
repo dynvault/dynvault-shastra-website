@@ -177,20 +177,29 @@ export const gateway = {
   eyebrow: "The gateway",
   title: ["One tower,", "many farms protected."],
   lead: "The main gateway sits about 35 ft up. It receives tracker heartbeats over LoRa and relays them to the cloud, and it can serve nearby farms through a shared gateway.",
-  highlights: [
+  /** The elevation: the gateway's height on its tower (deck: about 35 ft up). */
+  height: { value: "~35 ft", label: "Gateway height", scaleNote: "Person shown for scale." },
+  /** Parts named on the official head render; facts from the deck only. */
+  parts: [
     {
-      title: "Two paths to the cloud",
-      text: "NB-IoT, with satellite backup.",
-    },
-    {
-      title: "Self-monitoring",
-      text: "The gateway checks in too, with its own heartbeat every minute.",
-    },
-    {
-      title: "Solar powered",
+      name: "Solar panel",
       text: "Solar and battery, with about one week of backup without sun.",
     },
+    {
+      name: "Antennas",
+      text: "LoRa from the trackers. NB-IoT to the cloud, with satellite backup.",
+    },
+    {
+      name: "Gateway enclosure",
+      text: "GPS, a 6-axis IMU and PIR sensors. It sends its own heartbeat every minute.",
+    },
   ],
+  /** One tower, many farms (deck: can serve nearby farms through a shared gateway). */
+  reach: {
+    title: "Shared by nearby farms",
+    text: "Trackers on neighbouring farms send their heartbeats to the same tower, so the farms share one gateway’s cost.",
+    caption: "Illustration. Farm layout and number are examples, not a coverage figure.",
+  },
   specs: [
     { label: "Height", value: "About 35 ft up" },
     { label: "Radio", value: "LoRa" },

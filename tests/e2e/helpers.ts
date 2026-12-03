@@ -79,7 +79,10 @@ export async function scrollBy(page: Page, testInfo: TestInfo, distance: number)
     await client.detach();
   } else {
     await page.mouse.move(viewport.width / 2, viewport.height / 2);
-    const step = Math.sign(distance) * 100;
+    // Notch-sized steps for short scrolls; fewer, larger ones over long
+    // distances (each wheel event waits for the page, which renders 3D in
+    // software here).
+    const step = Math.sign(distance) * Math.min(Math.abs(distance) > 400 ? 300 : 100, Math.abs(distance));
     for (let moved = 0; Math.abs(moved) < Math.abs(distance); moved += step) {
       await page.mouse.wheel(0, step);
       await page.waitForTimeout(16);
