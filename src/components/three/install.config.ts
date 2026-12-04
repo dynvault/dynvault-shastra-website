@@ -55,16 +55,7 @@ export const BARK_TEXTURES = {
 /** World size of one bark texture tile (≈ 0.55 m: the finer bark of a younger stem). */
 export const BARK_TEXTURE_SPAN = 38;
 
-/** Mutable value written by scroll (GSAP) and read every frame by the scene. */
-export type InstallStory = {
-  progress: number;
-  /**
-   * Right edge of the copy column as a fraction of the stage width (wide
-   * layout), measured by the stage; the tracker starts just clear of it.
-   */
-  copyRight: number;
-};
-export const createInstallStory = (progress = 0): InstallStory => ({ progress, copyRight: 0.45 });
+export { createInstallStory, type InstallStory } from "./install.story";
 
 /** Sequence boundaries along `progress`. */
 export const PHASES = {

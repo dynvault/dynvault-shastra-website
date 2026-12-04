@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { clearSceneCaches } from "@/components/three/loaderCaches";
-import { ModelBoundary, supportsWebGL } from "@/components/three/ModelBoundary";
+import { preload } from "react-dom";
+import { clearSceneCaches, ModelBoundary, supportsWebGL } from "@/components/three/ModelBoundary";
 import type { CalloutListener } from "@/components/three/TrackerModel";
-import { createStory } from "@/components/three/tracker.config";
+import { markHeroSettled } from "@/components/three/sceneQueue";
+import { BARK_TEXTURE_URL, createStory, TRACKER_MODEL_URL } from "@/components/three/tracker.config";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { HeartbeatLine } from "@/components/ui/HeartbeatLine";
 import { media } from "@/content/media";
@@ -22,7 +23,8 @@ import { PartCallouts } from "./PartCallouts";
 // selectors). A lazy import is fetched only when the canvas renders, which is
 // client-only (use3D is false on the server); Suspense and ModelBoundary
 // below handle a slow or failed load.
-const TrackerCanvas = lazy(() => import("@/components/three/TrackerCanvas"));
+const loadTrackerCanvas = () => import("@/components/three/TrackerCanvas");
+const TrackerCanvas = lazy(loadTrackerCanvas);
 
 /** Live `prefers-reduced-motion: no-preference`, false during SSR. */
 function subscribeMotion(onChange: () => void) {
@@ -37,6 +39,12 @@ const noSubscription = () => () => {};
 const webglAvailable = () => (webglSupport ??= supportsWebGL());
 const onServer = () => false;
 const onClient = () => true;
+
+// Start fetching the 3D chunk as soon as this module runs in the browser,
+// rather than when hydration first renders the canvas: on slow devices that
+// is over a second later. Fire-and-forget (the canvas renders through lazy()
+// as before, reusing the same request), and only where WebGL works.
+if (typeof window !== "undefined" && webglAvailable()) void loadTrackerCanvas().catch(() => {});
 
 /**
  * How long the hero waits for the first 3D frame before showing the official
@@ -71,6 +79,18 @@ export function HeroStory() {
   let visualState: VisualState = "pending";
   if (modelReady) visualState = "model";
   else if (hydrated && (!use3D || modelFailed || timedOut)) visualState = "fallback";
+
+  // Start the hero model and its cap texture with the HTML instead of after
+  // the lazy three.js chunk (and the texture after the model). Both are
+  // fetched by three's loaders as same-origin CORS fetches, matched here, so
+  // the preloaded responses are reused, not fetched again.
+  preload(TRACKER_MODEL_URL, { as: "fetch", crossOrigin: "anonymous", type: "model/gltf-binary" });
+  preload(BARK_TEXTURE_URL, { as: "fetch", crossOrigin: "anonymous", type: "image/webp" });
+
+  // Once the hero shows its model (or its fallback), other 3D work may start.
+  useEffect(() => {
+    if (visualState !== "pending") markHeroSettled();
+  }, [visualState]);
 
   useEffect(() => {
     if (!use3D || modelReady || modelFailed) return;

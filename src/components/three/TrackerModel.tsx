@@ -1,8 +1,8 @@
 "use client";
 
-import { useGLTF, useTexture } from "@react-three/drei";
+import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useRef, type RefObject } from "react";
+import { useLayoutEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import {
   BARK_TEXTURE_URL,
@@ -15,6 +15,7 @@ import {
   type TrackerStory,
 } from "./tracker.config";
 import { prepareTrackerScene } from "./trackerMaterials";
+import { useBitmapTextures } from "./useBitmapTextures";
 
 /**
  * Screen-space data for the part callouts, written every frame. `x`/`y` is
@@ -48,7 +49,6 @@ type TrackerModelProps = {
   callouts?: RefObject<CalloutListener | null>;
   /** Idle spin around the tracker's own axis. Off for reduced motion. */
   animate: boolean;
-  onReady?: () => void;
 };
 
 const ASSEMBLED_LENGTH = MODEL_HALF_LENGTH * 2;
@@ -98,9 +98,11 @@ function createRig(scene: THREE.Group, bark: THREE.Texture): Rig {
   };
 }
 
-export function TrackerModel({ story, callouts, animate, onReady }: TrackerModelProps) {
+export function TrackerModel({ story, callouts, animate }: TrackerModelProps) {
+  // Fetch the cap texture alongside the model, not after it.
+  useBitmapTextures.preload([BARK_TEXTURE_URL]);
   const { scene } = useGLTF(TRACKER_MODEL_URL, false, true);
-  const bark = useTexture(BARK_TEXTURE_URL);
+  const [bark] = useBitmapTextures([BARK_TEXTURE_URL]);
 
   const placement = useRef<THREE.Group>(null);
   const tilt = useRef<THREE.Group>(null);
@@ -110,11 +112,14 @@ export function TrackerModel({ story, callouts, animate, onReady }: TrackerModel
   const eased = useRef({ turn: 0, explode: 0, px: 0, py: 0 });
   const rig = useRef<Rig | null>(null);
 
+  // Final materials (the cap's bark, no transmission) before the canvas's
+  // Prewarm compiles them, so it compiles the programs the first frame uses.
+  useLayoutEffect(() => prepareTrackerScene(scene, bark), [scene, bark]);
+
   useFrame((state, delta) => {
     const target = story.current;
     if (!target || !placement.current || !tilt.current || !axis.current || !spin.current || !shift.current) return;
 
-    const isFirstFrame = rig.current === null;
     rig.current ??= createRig(scene, bark);
     const { groups, centers, scratch } = rig.current;
 
@@ -236,7 +241,7 @@ export function TrackerModel({ story, callouts, animate, onReady }: TrackerModel
       listener(frame);
     }
 
-    if (isFirstFrame) onReady?.();
+
   });
 
   return (

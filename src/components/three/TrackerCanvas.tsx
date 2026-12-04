@@ -3,6 +3,7 @@
 import { Environment, Lightformer } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { Suspense, useEffect, useRef, useState, type RefObject } from "react";
+import { Prewarm } from "./Prewarm";
 import { TrackerModel, type CalloutListener } from "./TrackerModel";
 import type { TrackerStory } from "./tracker.config";
 
@@ -49,7 +50,9 @@ export default function TrackerCanvas({ story, callouts, animate, onReady, class
         <directionalLight position={[6, -4, -6]} intensity={1.4} color="#ffffff" />
 
         <Suspense fallback={null}>
-          <TrackerModel story={story} callouts={callouts} animate={animate} onReady={onReady} />
+          <Prewarm onReady={onReady}>
+            <TrackerModel story={story} callouts={callouts} animate={animate} />
+          </Prewarm>
           <Environment resolution={256} frames={1}>
             <Lightformer form="rect" intensity={2.2} position={[0, 6, 4]} scale={[12, 4, 1]} />
             <Lightformer form="rect" intensity={1.2} position={[-6, 0, 3]} scale={[3, 10, 1]} />

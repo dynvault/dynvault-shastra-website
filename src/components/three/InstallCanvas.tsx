@@ -1,13 +1,15 @@
 "use client";
 
-import { Environment, Lightformer, useGLTF, useTexture } from "@react-three/drei";
+import { Environment, Lightformer, useGLTF } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { ENTRY_NORMAL, installPose, OUT_NEAR, OUT_START, PHASES, TRUNK_CENTER, type InstallStory } from "./install.config";
 import { BARK_TEXTURE_URL, TRACKER_MODEL_URL, TRACKER_PARTS } from "./tracker.config";
 import { prepareTrackerScene } from "./trackerMaterials";
+import { Prewarm } from "./Prewarm";
 import { SandalwoodTree } from "./tree/SandalwoodTree";
+import { useBitmapTextures } from "./useBitmapTextures";
 
 type InstallCanvasProps = {
   story: RefObject<InstallStory>;
@@ -61,8 +63,9 @@ function travelScale(story: InstallStory | null, aspect: number) {
  * about its own axis (model Y).
  */
 function InstallingTracker({ story, entryRef }: { story: RefObject<InstallStory>; entryRef: RefObject<THREE.Mesh | null> }) {
+  useBitmapTextures.preload([BARK_TEXTURE_URL]);
   const { scene } = useGLTF(TRACKER_MODEL_URL, false, true);
-  const bark = useTexture(BARK_TEXTURE_URL);
+  const [bark] = useBitmapTextures([BARK_TEXTURE_URL]);
   const tracker = useMemo(() => {
     prepareTrackerScene(scene, bark);
     const clone = scene.clone(true);
@@ -184,17 +187,6 @@ function CameraRig({ story }: { story: RefObject<InstallStory> }) {
   return null;
 }
 
-/** Calls onReady once, after the first frame with every asset loaded has rendered. */
-function ReadySignal({ onReady }: { onReady?: () => void }) {
-  const fired = useRef(false);
-  useFrame(() => {
-    if (fired.current) return;
-    fired.current = true;
-    onReady?.();
-  });
-  return null;
-}
-
 function Invalidator({ invalidateRef }: { invalidateRef: RefObject<(() => void) | null> }) {
   const invalidate = useThree((state) => state.invalidate);
   useLayoutEffect(() => {
@@ -253,14 +245,15 @@ export default function InstallCanvas({ story, invalidateRef, onReady, className
         <directionalLight position={[10, 12, -20]} intensity={1.5} color="#ffffff" />
 
         <Suspense fallback={null}>
-          <SandalwoodTree entryRef={entryRef} />
-          <InstallingTracker story={story} entryRef={entryRef} />
+          <Prewarm onReady={onReady}>
+            <SandalwoodTree entryRef={entryRef} />
+            <InstallingTracker story={story} entryRef={entryRef} />
+          </Prewarm>
           <Environment resolution={256} frames={1} environmentIntensity={0.55}>
             <Lightformer form="rect" intensity={2} position={[0, 8, 4]} scale={[14, 5, 1]} />
             <Lightformer form="rect" intensity={1} position={[-8, 1, 3]} scale={[3, 10, 1]} />
             <Lightformer form="rect" intensity={1.2} position={[8, 2, 2]} scale={[3, 10, 1]} />
           </Environment>
-          <ReadySignal onReady={onReady} />
         </Suspense>
       </Canvas>
     </div>

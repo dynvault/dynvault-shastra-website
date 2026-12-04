@@ -8,8 +8,9 @@ type ModelBoundaryProps = {
   /**
    * Called before the single retry. Loaders cache a failed request (an
    * aborted image or model fetch), so the caller clears those caches here.
+   * If it returns a promise, the retry waits for it.
    */
-  onRetry?: () => void;
+  onRetry?: () => void | Promise<void>;
 };
 type ModelBoundaryState = { failed: boolean; attempt: number };
 
@@ -25,6 +26,7 @@ const RETRY_DELAY_MS = 800;
 export class ModelBoundary extends Component<ModelBoundaryProps, ModelBoundaryState> {
   state: ModelBoundaryState = { failed: false, attempt: 0 };
   private retryTimer: number | undefined;
+  private unmounted = false;
 
   static getDerivedStateFromError(): Partial<ModelBoundaryState> {
     return { failed: true };
@@ -33,8 +35,11 @@ export class ModelBoundary extends Component<ModelBoundaryProps, ModelBoundarySt
   componentDidCatch(error: unknown) {
     if (this.state.attempt === 0) {
       this.retryTimer = window.setTimeout(() => {
-        this.props.onRetry?.();
-        this.setState({ failed: false, attempt: 1 });
+        Promise.resolve(this.props.onRetry?.())
+          .catch(() => {})
+          .finally(() => {
+            if (!this.unmounted) this.setState({ failed: false, attempt: 1 });
+          });
       }, RETRY_DELAY_MS);
       return;
     }
@@ -43,6 +48,7 @@ export class ModelBoundary extends Component<ModelBoundaryProps, ModelBoundarySt
   }
 
   componentWillUnmount() {
+    this.unmounted = true;
     window.clearTimeout(this.retryTimer);
   }
 
@@ -60,4 +66,13 @@ export function supportsWebGL(): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * Clears every 3D loader cache before a ModelBoundary retry. Imported on
+ * demand: the loaders (drei, three.js) must not be part of the page's
+ * initial JavaScript. By the time a retry happens they are already loaded.
+ */
+export function clearSceneCaches(): Promise<void> {
+  return import("./loaderCaches").then((module) => module.clearSceneCaches());
 }

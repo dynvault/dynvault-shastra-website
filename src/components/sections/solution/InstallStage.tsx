@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { clearSceneCaches } from "@/components/three/loaderCaches";
-import { ModelBoundary, supportsWebGL } from "@/components/three/ModelBoundary";
-import { createInstallStory } from "@/components/three/install.config";
+import { clearSceneCaches, ModelBoundary, supportsWebGL } from "@/components/three/ModelBoundary";
+import { createInstallStory } from "@/components/three/install.story";
+import { whenHeroSettled } from "@/components/three/sceneQueue";
 import { media } from "@/content/media";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import styles from "./InstallStage.module.css";
@@ -60,8 +60,9 @@ export function InstallStage({ intro, details }: InstallStageProps) {
   else if (hydrated && (!use3D || failed || timedOut)) visualState = "fallback";
 
   // Build the 3D scene (and fetch its textures) once the page is idle after
-  // load, so it is ready before a visitor arrives, even by the Solution link;
-  // or sooner, if the section comes close first.
+  // the hero has settled, so it is ready before a visitor arrives, even by
+  // the Solution link, without slowing the hero's first frame; or at once,
+  // if the section comes close first.
   useEffect(() => {
     const node = root.current;
     if (!node || !use3D) return;
@@ -74,9 +75,14 @@ export function InstallStage({ intro, details }: InstallStageProps) {
     );
     observer.observe(node);
     const hasIdle = typeof window.requestIdleCallback === "function";
-    const idle = hasIdle ? window.requestIdleCallback(start, { timeout: 4000 }) : window.setTimeout(start, 2500);
+    let idle: number | undefined;
+    const cancelWait = whenHeroSettled(() => {
+      idle = hasIdle ? window.requestIdleCallback(start, { timeout: 4000 }) : window.setTimeout(start, 2500);
+    });
     return () => {
       observer.disconnect();
+      cancelWait();
+      if (idle === undefined) return;
       if (hasIdle) window.cancelIdleCallback(idle);
       else window.clearTimeout(idle);
     };

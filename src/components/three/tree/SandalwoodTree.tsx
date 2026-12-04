@@ -1,7 +1,7 @@
 "use client";
 
 import { useTexture } from "@react-three/drei";
-import { useLayoutEffect, useMemo, type RefObject } from "react";
+import { use, useLayoutEffect, useMemo, type RefObject } from "react";
 import * as THREE from "three";
 import {
   BARK_TEXTURES,
@@ -12,6 +12,7 @@ import {
   TRUNK_CENTER,
   TRUNK_RADIUS,
 } from "../install.config";
+import { useBitmapTextures } from "../useBitmapTextures";
 import { createBarkTube, createHeightSampler, type HeightSampler } from "./barkGeometry";
 import { createLeafGeometry, createRandom, placeLeaves, type Twig } from "./foliage";
 
@@ -188,7 +189,16 @@ function createEntryRing() {
   return { geometry, material };
 }
 
-function buildTree(height: HeightSampler) {
+/** Lets the browser handle input and paint between build steps. */
+const nextTask = () => new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+
+/**
+ * Builds the tree in three steps (trunk; branches; twigs and leaves), each
+ * in its own task, instead of one long task that stalled scrolling while the
+ * scene was prepared in the background. Every part has its own fixed seed,
+ * so the result is identical to building it in one go.
+ */
+async function buildTree(height: HeightSampler) {
   const trunk = createBarkTube({
     curve: TRUNK,
     radius: trunkRadius,
@@ -203,6 +213,7 @@ function buildTree(height: HeightSampler) {
     // Bark relief is flattened only under the body, fading before the cap's edge (r 1.23).
     keepTrue: { point: new THREE.Vector3(0, 0, 0), flat: 0.9, blend: 1.3, calm: 3.5 },
   });
+  await nextTask();
   const branches = BRANCHES.map(({ path, from, to, seed }) =>
     createBarkTube({
       curve: path,
@@ -217,6 +228,7 @@ function buildTree(height: HeightSampler) {
       seed,
     }),
   );
+  await nextTask();
   const twigCurves = createTwigs();
   const twigs = twigCurves.map((path, index) =>
     createBarkTube({
@@ -235,15 +247,35 @@ function buildTree(height: HeightSampler) {
   return { trunk, branches, twigs, leaves: placeLeaves(twigCurves, 7) };
 }
 
+type Tree = Awaited<ReturnType<typeof buildTree>>;
+
+/** One build per bark texture, shared by remounts (use() needs a stable promise). */
+const treeBuilds = new WeakMap<THREE.Texture, Promise<Tree>>();
+function treeFor(arm: THREE.Texture) {
+  let build = treeBuilds.get(arm);
+  if (!build) {
+    // The ARM map's red channel (ambient occlusion) doubles as the bark's height.
+    build = buildTree(createHeightSampler(arm.image as HTMLImageElement));
+    treeBuilds.set(arm, build);
+  }
+  return build;
+}
+
 function configureBark(textures: THREE.Texture | THREE.Texture[]) {
-  const list = Array.isArray(textures) ? textures : [textures];
-  list[0].colorSpace = THREE.SRGBColorSpace;
-  for (const texture of list) {
+  for (const texture of Array.isArray(textures) ? textures : [textures]) {
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
     texture.anisotropy = 8;
     texture.needsUpdate = true;
   }
 }
+
+/** Colour (sRGB) and normal maps: decoded off the main thread as bitmaps. */
+function configureBarkMaps(textures: THREE.Texture[]) {
+  textures[0].colorSpace = THREE.SRGBColorSpace;
+  configureBark(textures);
+}
+
+export const BARK_MAPS = [BARK_TEXTURES.color, BARK_TEXTURES.normal];
 
 type SandalwoodTreeProps = {
   /** The entry ring's mesh, faded and scaled by the scene as the screw bites. */
@@ -256,9 +288,13 @@ type SandalwoodTreeProps = {
  * pairs. Built once from the bark textures; nothing in it animates.
  */
 export function SandalwoodTree({ entryRef }: SandalwoodTreeProps) {
-  const [color, normal, arm] = useTexture([BARK_TEXTURES.color, BARK_TEXTURES.normal, BARK_TEXTURES.arm], configureBark);
-  // The ARM map's red channel (ambient occlusion) doubles as the bark's height.
-  const tree = useMemo(() => buildTree(createHeightSampler(arm.image as HTMLImageElement)), [arm]);
+  // All three load in parallel; the ARM map stays an <img> texture because
+  // the trunk's relief is read from its pixels (createHeightSampler).
+  useBitmapTextures.preload(BARK_MAPS);
+  useTexture.preload(BARK_TEXTURES.arm);
+  const [color, normal] = useBitmapTextures(BARK_MAPS, configureBarkMaps);
+  const arm = useTexture(BARK_TEXTURES.arm, configureBark);
+  const tree = use(treeFor(arm));
   const entry = useMemo(() => createEntryRing(), []);
   const leafGeometry = useMemo(() => createLeafGeometry(), []);
   const leaves = useMemo(() => {
