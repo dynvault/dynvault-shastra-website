@@ -10,6 +10,7 @@
     "assets": "node scripts/prepare-assets.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "model": "node scripts/optimize-model.mjs",
+    "model:tree": "node scripts/tree/optimize-tree.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

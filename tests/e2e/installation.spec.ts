@@ -4,6 +4,8 @@ import { jumpTo, screenPath, scrollBy, settle, watchProblems } from "./helpers";
 const STAGE = "[data-install-stage]";
 
 const progressOf = async (page: Page) => Number((await page.locator(STAGE).getAttribute("data-progress")) ?? "NaN");
+/** 1 = the opening view of the whole tree, 0 = the close-up on the trunk. */
+const overviewOf = async (page: Page) => Number((await page.locator(STAGE).getAttribute("data-overview")) ?? "NaN");
 
 /** Absolute page offset where the installation pin starts. */
 const pinStart = (page: Page) =>
@@ -15,7 +17,7 @@ const pinStart = (page: Page) =>
   }, STAGE);
 
 test.describe("tracker installation", () => {
-  test("screws in with the scroll and reverses exactly", async ({ page }, testInfo) => {
+  test("opens on the whole tree, screws in with the scroll and reverses exactly", async ({ page }, testInfo) => {
     // Real finger drags through the pinned sequence are slow under software
     // WebGL on touch emulation.
     test.setTimeout(900_000);
@@ -29,13 +31,16 @@ test.describe("tracker installation", () => {
     await expect(page.locator(`${STAGE} [data-state]`)).toHaveAttribute("data-state", "model", { timeout: 60_000 });
 
     await jumpTo(page, await pinStart(page));
+    expect(await overviewOf(page)).toBeGreaterThan(0.99);
     expect(await progressOf(page)).toBeLessThan(0.01);
-    await page.screenshot({ path: screenPath(testInfo, "install-01-start") });
+    await page.screenshot({ path: screenPath(testInfo, "install-00-whole-tree") });
 
     // Scroll down slowly through the whole sequence, as a visitor would: a
     // wheel notch-sized step on desktop, a short finger drag on touch.
     const step = testInfo.project.use.hasTouch ? 240 : 160;
     const forward: number[] = [];
+    const opening: number[] = [];
+    let closeUpShot = false;
     const shots = [
       { at: 0.27, name: "install-02-aligned" },
       { at: 0.55, name: "install-03-screwing" },
@@ -45,7 +50,15 @@ test.describe("tracker installation", () => {
       await scrollBy(page, testInfo, step);
       await settle(page, 200);
       const progress = await progressOf(page);
+      const overview = await overviewOf(page);
       forward.push(progress);
+      opening.push(overview);
+      // The view is on the trunk before the installation begins.
+      if (progress > 0.001) expect(overview).toBeLessThan(0.001);
+      if (!closeUpShot && overview < 0.001) {
+        await page.screenshot({ path: screenPath(testInfo, "install-01-start") });
+        closeUpShot = true;
+      }
       const due = shots.find((shot) => !("taken" in shot) && progress >= shot.at);
       if (due) {
         await page.screenshot({ path: screenPath(testInfo, due.name) });
@@ -53,16 +66,19 @@ test.describe("tracker installation", () => {
       }
     }
     expect(forward.at(-1)).toBeGreaterThanOrEqual(0.999);
+    // The opening moves in steadily, never back out, while scrolling down.
+    for (let i = 1; i < opening.length; i++) expect(opening[i]).toBeLessThanOrEqual(opening[i - 1] + 0.002);
     // Never steps backwards while scrolling down.
     for (let i = 1; i < forward.length; i++) expect(forward[i]).toBeGreaterThanOrEqual(forward[i - 1] - 0.002);
     // Advances gradually: no single scroll step jumps through a large part of the sequence.
     for (let i = 1; i < forward.length; i++) expect(forward[i] - forward[i - 1]).toBeLessThan(0.25);
     await page.screenshot({ path: screenPath(testInfo, "install-05-installed") });
 
-    // Scroll back up: the tracker comes back out, all the way to the start.
+    // Scroll back up: the tracker comes back out, all the way to the start,
+    // and the view pulls back out to the whole tree.
     const reverse: number[] = [];
     let reverseShot = false;
-    for (let i = 0; i < 80 && (reverse.at(-1) ?? 1) > 0.001; i++) {
+    for (let i = 0; i < 100 && ((reverse.at(-1) ?? 1) > 0.001 || (await overviewOf(page)) < 0.999); i++) {
       await scrollBy(page, testInfo, -step);
       await settle(page, 200);
       const progress = await progressOf(page);
@@ -73,6 +89,7 @@ test.describe("tracker installation", () => {
       }
     }
     expect(reverse.at(-1)).toBeLessThanOrEqual(0.001);
+    expect(await overviewOf(page)).toBeGreaterThanOrEqual(0.999);
     for (let i = 1; i < reverse.length; i++) expect(reverse[i]).toBeLessThanOrEqual(reverse[i - 1] + 0.002);
     await page.screenshot({ path: screenPath(testInfo, "install-07-reversed") });
 
@@ -88,6 +105,7 @@ test.describe("tracker installation", () => {
     await expect(page.locator(`${STAGE} [data-state]`)).toHaveAttribute("data-state", "model", { timeout: 60_000 });
     expect(await page.locator(STAGE).evaluate((stage) => stage.parentElement?.classList.contains("pin-spacer"))).toBe(false);
     expect(await progressOf(page)).toBe(1);
+    expect(await overviewOf(page)).toBe(0);
     await page.locator(STAGE).screenshot({ path: screenPath(testInfo, "install-reduced-motion") });
     expect(problems).toEqual([]);
   });

@@ -5,6 +5,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { DeviceFrame } from "@/components/ui/DeviceFrame";
 import { media } from "@/content/media";
 import styles from "./HowItWorks.module.css";
+import { NETWORK_TREE_ASPECT, networkTreeFrame } from "@/components/three/tree/networkTree.framing";
+import { NetworkTree } from "./NetworkTree";
 
 type Step = { place: string; name: string; text: string };
 
@@ -26,12 +28,13 @@ const box = (x: number, y: number, dx: number, dy: number): Anchor => ({ kind: "
 const LENS: Anchor = { kind: "lens" };
 
 /**
- * Measured on the images: the tracker's cap on the trunk (the tree is a
- * still of the Solution section's scene, the tracker seated), the gateway enclosure's left side, the tip of its
+ * Where the links meet the visuals: the tracker's cap on the trunk (the
+ * Solution section's 3D tree, framed whole so its installation point lands
+ * here; see networkTree.framing); measured on the images: the gateway enclosure's left side, the tip of its
  * right-hand antenna, the top of its tallest antenna and the foot of its
  * mast; the phone's edges.
  */
-const TRUNK = { x: 0.694, y: 0.505 };
+const TRUNK = networkTreeFrame(NETWORK_TREE_ASPECT).cap;
 const ENCLOSURE = { x: 0.23, y: 0.85 };
 const ANTENNA_SIDE = { x: 0.94, y: 0.47 };
 const ANTENNA_TOP = { x: 0.71, y: 0.02 };
@@ -169,15 +172,7 @@ export function NetworkStory({ steps, heading }: NetworkStoryProps) {
             <li key={step.name} className={styles.node} data-step={index}>
               <div className={styles.visual}>
                 {index === 0 ? (
-                  <Image
-                    className={styles.treeImage}
-                    data-node=""
-                    src={media.plantationTree.src}
-                    width={media.plantationTree.width}
-                    height={media.plantationTree.height}
-                    alt={media.plantationTree.alt}
-                    sizes="(min-width: 1240px) 32vw, (min-width: 640px) 40vw, 46vw"
-                  />
+                  <NetworkTree />
                 ) : index === 1 ? (
                   <div className={styles.lens} data-node="">
                     <Image

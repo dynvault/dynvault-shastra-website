@@ -25,6 +25,12 @@
   inset: 0;
 }
 
+/* The tree and the installation: the 3D scene, or the fallback. */
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
 .canvas {
   position: absolute;
   inset: 0;
@@ -126,10 +132,12 @@
     --bark-left: 70%;
   }
 
-  /* The left column, centred against the tree. */
+  /* The left column, centred against the tree, set a little below the
+     middle so it balances the tree's crown and ground. */
   .overlay {
     display: grid;
     align-content: center;
+    padding-top: calc(var(--header-height) + clamp(var(--space-10), 10svh, var(--space-20)));
     padding-bottom: clamp(var(--space-8), 6svh, var(--space-16));
   }
 

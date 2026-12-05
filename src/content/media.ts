@@ -84,11 +84,14 @@ export const media = {
     height: 2246,
     alt: "The SHASTRA main gateway head seen from below: solar panel, antennas and the white SHASTRA enclosure on the mast.",
   },
-  plantationTree: {
-    src: "/assets/images/farm-tree.webp",
-    width: 579,
-    height: 1300,
-    alt: "A tree on the farm with the SHASTRA tracker installed: only its small bark-tone cap shows on the trunk.",
+  // A still of the How it works 3D tree, rendered from the same view
+  // (scripts/network-tree-poster.mjs): its placeholder, and its stand-in
+  // without WebGL.
+  networkTree: {
+    src: "/assets/images/network-tree-whole.webp",
+    width: 516,
+    height: 862,
+    alt: "A tree on the farm with the SHASTRA tracker installed in its trunk.",
   },
   appHome: {
     src: "/assets/images/app-home.webp",

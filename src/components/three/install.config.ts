@@ -12,6 +12,7 @@
  * replays the sequence exactly in reverse.
  */
 import * as THREE from "three";
+import { ENTRY_ANGLE, TRUNK_RADIUS } from "./install.framing";
 
 /** Model y of the cap's underside: the point that seats on the bark. */
 export const CAP_SEAT_Y = 1.426;
@@ -34,26 +35,22 @@ export const SCREW_DEPTH = CAP_SEAT_Y - TIP_Y;
  * (radius 5.5 units), so the 52 mm insertion stays well inside the wood.
  * World y = 0 is the installation height; the ground is far below frame.
  */
-export const TRUNK_RADIUS = 5.5;
-export const TRUNK_BOTTOM = -70;
+export { TRUNK_BOTTOM, TRUNK_RADIUS } from "./install.framing";
 
 /**
  * The installation point is the world origin, on the trunk's left flank,
  * turned 30° towards the camera so the cap faces the viewer once seated.
  * The tracker approaches horizontally along the bark normal from the left.
  */
-const ENTRY_ANGLE = THREE.MathUtils.degToRad(30);
 export const ENTRY_NORMAL = new THREE.Vector3(-Math.cos(ENTRY_ANGLE), 0, Math.sin(ENTRY_ANGLE));
 /** The trunk's axis passes through this point (one radius behind the entry, along the normal). */
 export const TRUNK_CENTER = ENTRY_NORMAL.clone().multiplyScalar(-TRUNK_RADIUS);
 
-export const BARK_TEXTURES = {
-  color: "/assets/textures/bark-diff.webp",
-  normal: "/assets/textures/bark-nor.webp",
-  arm: "/assets/textures/bark-arm.webp",
-} as const;
-/** World size of one bark texture tile (≈ 0.55 m: the finer bark of a younger stem). */
-export const BARK_TEXTURE_SPAN = 38;
+/**
+ * The standing sandalwood: modelled in Blender (scripts/tree/build_tree.py)
+ * in these scene units, its trunk's axis at the model's origin.
+ */
+export { TREE_MODEL_URL } from "./tree/tree.config";
 
 export { createInstallStory, type InstallStory } from "./install.story";
 

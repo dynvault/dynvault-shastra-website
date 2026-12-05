@@ -4,7 +4,8 @@ import Image from "next/image";
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { clearSceneCaches, ModelBoundary, supportsWebGL } from "@/components/three/ModelBoundary";
 import { createInstallStory } from "@/components/three/install.story";
-import { whenHeroSettled } from "@/components/three/sceneQueue";
+import { prefetchModel, whenHeroSettled } from "@/components/three/sceneQueue";
+import { TREE_MODEL_URL } from "@/components/three/tree/tree.config";
 import { media } from "@/content/media";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import styles from "./InstallStage.module.css";
@@ -31,11 +32,13 @@ type InstallStageProps = {
 };
 
 /**
- * "Hidden in the trunk": the real tracker is screwed into a standing
- * sandalwood tree as the visitor scrolls. One scrubbed timeline drives the
- * 3D progress, so the installation follows the scroll position exactly and
- * reverses when scrolling up. Reduced motion shows the installed state
- * without pinning; without WebGL the official side render stands in.
+ * "Hidden in the trunk": the whole standing tree first; scrolling moves the
+ * camera in to its trunk (the same 3D tree throughout), where the real
+ * tracker is screwed in. One scrubbed timeline drives both (the opening,
+ * then the installation), so the scene follows
+ * the scroll position exactly and reverses when scrolling up. Reduced
+ * motion shows the installed state without pinning; without WebGL the
+ * official side render stands in.
  *
  * Wide screens: one two-column composition, the copy (intro and benefits)
  * on the left, the tree on the right. Narrow screens: the intro above the
@@ -66,6 +69,9 @@ export function InstallStage({ intro, details }: InstallStageProps) {
   useEffect(() => {
     const node = root.current;
     if (!node || !use3D) return;
+    // The tree's download (the largest file) starts once the hero has
+    // settled, while the scene waits for the page to be idle.
+    const cancelPrefetch = prefetchModel(TREE_MODEL_URL);
     const start = () => setNear(true);
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -82,6 +88,7 @@ export function InstallStage({ intro, details }: InstallStageProps) {
     return () => {
       observer.disconnect();
       cancelWait();
+      cancelPrefetch();
       if (idle === undefined) return;
       if (hasIdle) window.cancelIdleCallback(idle);
       else window.clearTimeout(idle);
@@ -99,7 +106,8 @@ export function InstallStage({ intro, details }: InstallStageProps) {
       const stageBox = stage.getBoundingClientRect();
       const copyBox = copy.getBoundingClientRect();
       stage.style.setProperty("--copy-bottom", `${Math.round(copyBox.bottom - stageBox.top)}px`);
-      // For the scene: where the copy column ends, so the tracker starts clear of it.
+      // For the scene: where the copy column ends, so the tree and the
+      // tracker stay clear of it.
       if (stageBox.width > 0) story.current.copyRight = (copyBox.right - stageBox.left) / stageBox.width;
       invalidate.current?.();
     };
@@ -118,15 +126,19 @@ export function InstallStage({ intro, details }: InstallStageProps) {
 
   useGSAP(
     () => {
-      // Redraw the scene, and expose progress for tests (a DOM write, not React state).
+      // Redraw the scene and expose the state for tests (DOM writes, not
+      // React state).
       const redraw = () => {
         invalidate.current?.();
-        if (root.current) root.current.dataset.progress = story.current.progress.toFixed(3);
+        if (!root.current) return;
+        root.current.dataset.progress = story.current.progress.toFixed(3);
+        root.current.dataset.overview = story.current.overview.toFixed(3);
       };
       const mm = gsap.matchMedia();
 
       mm.add(MOTION_OK, () => {
         story.current.progress = 0;
+        story.current.overview = 1;
         redraw();
         gsap
           .timeline({
@@ -134,20 +146,25 @@ export function InstallStage({ intro, details }: InstallStageProps) {
             scrollTrigger: {
               trigger: root.current,
               start: "top top",
-              end: "+=200%",
+              // The opening (whole tree → trunk) takes the first 100%; the
+              // installation keeps its 200% after it.
+              end: "+=300%",
               pin: true,
               scrub: 0.4,
               anticipatePin: 1,
               invalidateOnRefresh: true,
             },
           })
-          // The 3D sequence spans the whole timeline (0 → 1).
-          .to(story.current, { progress: 1, duration: 1, onUpdate: redraw }, 0);
+          // The whole tree, then in to the trunk.
+          .fromTo(story.current, { overview: 1 }, { overview: 0, duration: 0.5, onUpdate: redraw }, 0)
+          // The installation (0 → 1).
+          .to(story.current, { progress: 1, duration: 1, onUpdate: redraw }, 0.5);
       });
 
       // Reduced motion: no pinned sequence, the tracker is shown installed.
       mm.add("(prefers-reduced-motion: reduce)", () => {
         story.current.progress = 1;
+        story.current.overview = 0;
         redraw();
       });
 
@@ -160,33 +177,36 @@ export function InstallStage({ intro, details }: InstallStageProps) {
     <>
       <div ref={root} className={styles.stage} data-install-stage="">
         <div className={styles.visual} data-state={visualState}>
-          {/* The official side render entering a strip of real bark: the
-              complete fallback without JS, WebGL, or when the scene fails. */}
-          <div className={styles.fallback}>
-            <div className={styles.bark} />
-            <div className={styles.fallbackTracker}>
-              <Image
-                src={media.trackerSide.src}
-                width={media.trackerSide.width}
-                height={media.trackerSide.height}
-                alt={media.trackerSide.alt}
-                sizes="(min-width: 960px) 14rem, 9rem"
-              />
-            </div>
-          </div>
-
-          {use3D && near ? (
-            <ModelBoundary onRetry={clearSceneCaches} onError={() => setFailed(true)}>
-              <Suspense fallback={null}>
-                <InstallCanvas
-                  className={styles.canvas}
-                  story={story}
-                  invalidateRef={invalidate}
-                  onReady={() => setReady(true)}
+          {/* The tree and the installation: the 3D scene, or the official renders without it. */}
+          <div className={styles.scene}>
+            {/* The official side render entering a strip of real bark: the
+                complete fallback without JS, WebGL, or when the scene fails. */}
+            <div className={styles.fallback}>
+              <div className={styles.bark} />
+              <div className={styles.fallbackTracker}>
+                <Image
+                  src={media.trackerSide.src}
+                  width={media.trackerSide.width}
+                  height={media.trackerSide.height}
+                  alt={media.trackerSide.alt}
+                  sizes="(min-width: 960px) 14rem, 9rem"
                 />
-              </Suspense>
-            </ModelBoundary>
-          ) : null}
+              </div>
+            </div>
+
+            {use3D && near ? (
+              <ModelBoundary onRetry={clearSceneCaches} onError={() => setFailed(true)}>
+                <Suspense fallback={null}>
+                  <InstallCanvas
+                    className={styles.canvas}
+                    story={story}
+                    invalidateRef={invalidate}
+                    onReady={() => setReady(true)}
+                  />
+                </Suspense>
+              </ModelBoundary>
+            ) : null}
+          </div>
         </div>
 
         <div className={`container ${styles.overlay}`}>

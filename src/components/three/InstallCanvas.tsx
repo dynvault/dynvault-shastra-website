@@ -1,13 +1,16 @@
 "use client";
 
-import { Environment, Lightformer, useGLTF } from "@react-three/drei";
+import { useGLTF } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { ENTRY_NORMAL, installPose, OUT_NEAR, OUT_START, PHASES, TRUNK_CENTER, type InstallStory } from "./install.config";
 import { BARK_TEXTURE_URL, TRACKER_MODEL_URL, TRACKER_PARTS } from "./tracker.config";
 import { prepareTrackerScene } from "./trackerMaterials";
+import { CLOSE_OPENING, isPortraitScreen, openingView, PORTRAIT_FRAME, PORTRAIT_SPAN } from "./install.framing";
+import { Daylight, DaylightEnvironment, SUN_POSITION } from "./Daylight";
 import { Prewarm } from "./Prewarm";
+import { crownPoints } from "./tree/crownPoints";
 import { SandalwoodTree } from "./tree/SandalwoodTree";
 import { useBitmapTextures } from "./useBitmapTextures";
 
@@ -23,12 +26,6 @@ const FOV = 26;
 const HALF_FOV_TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 const lerp = THREE.MathUtils.lerp;
 const MODEL_AXIS = new THREE.Vector3(0, 1, 0);
-/**
- * The stacked (narrow) layout is decided by the screen, with the same rule
- * as the stage's CSS: portrait, or narrower than 960 px. There the canvas
- * sits below the copy and can itself be nearly square.
- */
-const isPortraitScreen = () => window.innerWidth / window.innerHeight <= 1 || window.innerWidth < 960;
 /** On portrait screens the straight-across part of the approach is shortened to stay in frame. */
 const PORTRAIT_TRAVEL = 0.6;
 
@@ -56,6 +53,18 @@ function travelScale(story: InstallStory | null, aspect: number) {
   return Math.min(1, available / (OUT_START - OUT_NEAR));
 }
 
+/** Scales each material's own opacity (kept in userData) by `fade`. */
+function fadeMaterials(materials: readonly THREE.Material[], fade: number) {
+  for (const material of materials) material.opacity = (material.userData.opacity as number) * fade;
+}
+
+function setClipping(camera: THREE.Camera, near: number, far: number) {
+  if (!(camera instanceof THREE.PerspectiveCamera) || (camera.near === near && camera.far === far)) return;
+  camera.near = near;
+  camera.far = far;
+  camera.updateProjectionMatrix();
+}
+
 /**
  * The real tracker (a clone of the cached GLB scene, so the hero's instance
  * is untouched) posed by `installPose`. The outer group places it on the
@@ -75,11 +84,31 @@ function InstallingTracker({ story, entryRef }: { story: RefObject<InstallStory>
       const group = clone.getObjectByName(part);
       if (group) group.position.y = 0;
     }
+    // Its own copies of the materials (the hero's tracker shares the
+    // originals), transparent so it can fade in at the end of the opening.
+    // At full opacity it draws exactly as an opaque material would.
+    const materials: THREE.Material[] = [];
+    const own = (material: THREE.Material) => {
+      const copy = material.clone();
+      copy.transparent = true;
+      copy.userData.opacity = copy.opacity;
+      materials.push(copy);
+      return copy;
+    };
     clone.traverse((object) => {
-      if (object instanceof THREE.Mesh) object.castShadow = true;
+      if (!(object instanceof THREE.Mesh)) return;
+      object.castShadow = true;
+      object.material = Array.isArray(object.material) ? object.material.map(own) : own(object.material);
     });
-    return clone;
+    return { object: clone, materials };
   }, [scene, bark]);
+  useLayoutEffect(
+    () => () => {
+      for (const material of tracker.materials) material.dispose();
+    },
+    [tracker],
+  );
+  const shown = useRef(-1);
 
   const size = useThree((state) => state.size);
   const carrier = useRef<THREE.Group>(null);
@@ -88,6 +117,13 @@ function InstallingTracker({ story, entryRef }: { story: RefObject<InstallStory>
 
   useFrame(() => {
     if (!carrier.current || !spinner.current) return;
+    // Out of sight over the whole tree; it fades in as the view closes on the trunk.
+    const fade = 1 - smoothstep(THREE.MathUtils.clamp(((story.current?.overview ?? 0) - 0.12) / 0.3, 0, 1));
+    carrier.current.visible = fade > 0.001;
+    if (fade !== shown.current) {
+      shown.current = fade;
+      fadeMaterials(tracker.materials, fade);
+    }
     const pose = installPose(story.current?.progress ?? 0);
     // The last stretch runs along the bark normal; further out the tracker
     // comes straight across from the left, at the same depth.
@@ -111,7 +147,7 @@ function InstallingTracker({ story, entryRef }: { story: RefObject<InstallStory>
   return (
     <group ref={carrier}>
       <group ref={spinner}>
-        <primitive object={tracker} />
+        <primitive object={tracker.object} />
       </group>
     </group>
   );
@@ -127,7 +163,7 @@ type Shot = { at: number; span: number; y: number; subjectX: number; frame: numb
 const SHOTS: readonly Shot[] = [
   // Opening: the tree large on the right, trunk and limbs; the tracker
   // between the copy column and the trunk.
-  { at: 0, span: 34, y: 6, subjectX: TRUNK_CENTER.x, frame: 0.26 },
+  { at: 0, span: CLOSE_OPENING.span, y: CLOSE_OPENING.y, subjectX: TRUNK_CENTER.x, frame: CLOSE_OPENING.frame },
   // Closer as it lines up with the bark.
   { at: PHASES.approachEnd, span: 24, y: 1.5, subjectX: TRUNK_CENTER.x, frame: 0.27 },
   // Close on the entry while it screws in. The entry sits about two-thirds
@@ -154,8 +190,12 @@ function shotAt(progress: number): Omit<Shot, "at"> {
   };
 }
 
-/** Looking straight in from the front, a few degrees from above and to the left. */
-const VIEW = new THREE.Vector3(-0.12, 0.06, 1).normalize();
+/**
+ * Looking straight in from the front, a few degrees from above and to the
+ * left; over the whole tree, from a little higher, so the soil it stands in
+ * reads as ground. The camera rises smoothly as it pulls back.
+ */
+const VIEW = { x: -0.12, close: 0.06, wide: 0.12 } as const;
 
 type Framing = { look: THREE.Vector3; span: number; visibleWidth: number };
 
@@ -165,23 +205,143 @@ function frameAt(progress: number, aspect: number, portrait: boolean, look: THRE
   // Portrait: the canvas sits below the copy (see InstallStage), so it is
   // used whole; a wider band keeps the trunk and tracker in proportion and
   // the trunk sits a little right of centre, the tracker entering from the left.
-  const span = portrait ? shot.span * 1.15 : shot.span;
+  const span = portrait ? shot.span * PORTRAIT_SPAN : shot.span;
   const visibleWidth = span * aspect;
-  const frame = portrait ? Math.min(shot.frame, 0.1) : shot.frame;
+  const frame = portrait ? Math.min(shot.frame, PORTRAIT_FRAME) : shot.frame;
   look.set(shot.subjectX - visibleWidth * frame, shot.y, 0);
   return { look, span, visibleWidth };
 }
 
-function CameraRig({ story }: { story: RefObject<InstallStory> }) {
+/**
+ * The key light's shadow camera in the close-up (as declared below) and
+ * over the whole tree, from the soil to the top of the crown.
+ */
+const SUN_DIRECTION = new THREE.Vector3(...SUN_POSITION);
+const SUN_DISTANCE = SUN_DIRECTION.length();
+SUN_DIRECTION.normalize();
+const CLOSE_SHADOW = { half: 30, top: 40, bottom: -30, far: 120 } as const;
+const CLOSE_SHADOW_CAMERA = { left: -CLOSE_SHADOW.half, right: CLOSE_SHADOW.half, top: CLOSE_SHADOW.top, bottom: CLOSE_SHADOW.bottom, far: CLOSE_SHADOW.far };
+const WIDE_SHADOW = { half: 150, distance: 320, far: 660 } as const;
+const WIDE_SHADOW_CENTER = new THREE.Vector3(TRUNK_CENTER.x, 75, TRUNK_CENTER.z);
+
+/**
+ * Moves the key light's shadow camera with the view: in the wider views it
+ * covers what is on screen (so the limbs shade the trunk), and as the view
+ * closes in it narrows back to exactly the close-up's frustum. The light's
+ * direction never changes, so neither does the lighting.
+ */
+function fitShadow(light: THREE.DirectionalLight, k: number) {
+  const camera = light.shadow.camera;
+  const lerpTo = (close: number, wide: number) => (k === 0 ? close : lerp(close, wide, k));
+  camera.left = lerpTo(-CLOSE_SHADOW.half, -WIDE_SHADOW.half);
+  camera.right = lerpTo(CLOSE_SHADOW.half, WIDE_SHADOW.half);
+  camera.top = lerpTo(CLOSE_SHADOW.top, WIDE_SHADOW.half);
+  camera.bottom = lerpTo(CLOSE_SHADOW.bottom, -WIDE_SHADOW.half);
+  camera.far = lerpTo(CLOSE_SHADOW.far, WIDE_SHADOW.far);
+  camera.updateProjectionMatrix();
+  light.target.position.set(0, 0, 0).lerp(WIDE_SHADOW_CENTER, k);
+  light.target.updateMatrixWorld();
+  if (k === 0) light.position.set(...SUN_POSITION);
+  else light.position.copy(light.target.position).addScaledVector(SUN_DIRECTION, lerp(SUN_DISTANCE, WIDE_SHADOW.distance, k));
+}
+
+const WORLD_UP = new THREE.Vector3(0, 1, 0);
+const panEye = new THREE.Vector3();
+const panForward = new THREE.Vector3();
+const panRight = new THREE.Vector3();
+const panUp = new THREE.Vector3();
+const panOffset = new THREE.Vector3();
+/** The trunk never pans further right than this across the frame. */
+const TRUNK_LIMIT = 0.82;
+/** Over this stretch of the opening (overview) the pan eases back to none. */
+const PAN_RELEASE = { start: 0.4, end: 0.1 } as const;
+const ramp = (value: number, from: number, to: number) => smoothstep(THREE.MathUtils.clamp((value - from) / (to - from), 0, 1));
+
+/**
+ * The opening frames the whole, even crown right of the copy (wideFrame);
+ * on the way in, its spreading left side would pass behind the copy.
+ * Returns how far to pan the camera left (world x) so that the leaf sprays
+ * in frame clear the copy column: 0 when the crown is clear anyway (over
+ * the whole tree, and near the close-up). Each spray counts fully well
+ * inside the frame and fades out towards its top and bottom edges and off
+ * its left edge, so the pan changes smoothly with the scroll (no jumps as
+ * sprays leave the frame). Bounded so the trunk stays in frame.
+ */
+function panClearOfCopy(look: THREE.Vector3, view: THREE.Vector3, distance: number, aspect: number, copyRight: number) {
+  const points = crownPoints.positions;
+  if (points.length === 0) return 0;
+  panEye.copy(look).addScaledVector(view, distance);
+  panForward.copy(view).negate();
+  panRight.crossVectors(panForward, WORLD_UP).normalize();
+  panUp.crossVectors(panRight, panForward);
+  const slope = (screenX: number) => (screenX - 0.5) * 2 * HALF_FOV_TAN * aspect;
+  // The pan that brings a point (`across`, `depth`) to the screen slope
+  // `target`: panning moves it across by right.x and in depth by forward.x.
+  const panTo = (across: number, depth: number, target: number) => (target * depth - across) / (panRight.x - target * panForward.x);
+  const copyEdge = slope(copyRight + 0.02);
+  let pan = 0;
+  for (let i = 0; i < points.length; i += 3) {
+    panOffset.set(points[i], points[i + 1], points[i + 2]).sub(panEye);
+    const depth = panOffset.dot(panForward);
+    if (depth <= 1) continue;
+    const up = Math.abs(panOffset.dot(panUp) / (depth * HALF_FOV_TAN));
+    if (up >= 1) continue;
+    const across = panOffset.dot(panRight);
+    const needed = panTo(across, depth, copyEdge);
+    if (needed <= pan) continue;
+    // Where it is across the frame now (0 = left edge, 1 = right edge).
+    const screen = across / depth / (2 * HALF_FOV_TAN * aspect) + 0.5;
+    const weight = (1 - ramp(up, 0.45, 1)) * ramp(screen, -0.2, 0.05);
+    pan = Math.max(pan, needed * weight);
+  }
+  // The trunk (its axis at the installation height) stays left of TRUNK_LIMIT.
+  panOffset.set(TRUNK_CENTER.x, 0, TRUNK_CENTER.z).sub(panEye);
+  const trunkMax = panTo(panOffset.dot(panRight), panOffset.dot(panForward), slope(TRUNK_LIMIT));
+  return Math.min(pan, Math.max(0, trunkMax));
+}
+
+/** The close-up's clipping planes; wider views need them further out. */
+const CLOSE_NEAR = 1;
+const CLOSE_FAR = 400;
+
+function CameraRig({ story, sun }: { story: RefObject<InstallStory>; sun: RefObject<THREE.DirectionalLight | null> }) {
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
   const look = useMemo(() => new THREE.Vector3(), []);
+  const view = useMemo(() => new THREE.Vector3(), []);
+  const fitted = useRef(-1);
 
   useFrame(() => {
-    const { span } = frameAt(story.current?.progress ?? 0, size.width / size.height, isPortraitScreen(), look);
+    const aspect = size.width / size.height;
+    const portrait = isPortraitScreen();
+    let { span } = frameAt(story.current?.progress ?? 0, aspect, portrait, look);
+
+    // The opening: one continuous dolly from the whole tree in to the
+    // close-up the installation starts from (install.framing).
+    const overview = story.current?.overview ?? 0;
+    let k = 0;
+    if (overview > 0) {
+      const opening = openingView(overview, aspect, portrait, story.current?.copyRight ?? 0.45);
+      look.set(opening.x, opening.y, 0);
+      span = opening.span;
+      k = opening.wideness;
+    }
+
     const distance = span / 2 / HALF_FOV_TAN;
-    camera.position.copy(look).addScaledVector(VIEW, distance);
+    view.set(VIEW.x, k === 0 ? VIEW.close : lerp(VIEW.close, VIEW.wide, k), 1).normalize();
+    // Side by side with the copy, the crown's left side stays clear of it;
+    // the pan eases out over the last stretch in to the close-up.
+    if (k > 0 && !portrait) {
+      const pan = panClearOfCopy(look, view, distance, aspect, story.current?.copyRight ?? 0.45);
+      look.setX(look.x - pan * ramp(overview, PAN_RELEASE.end, PAN_RELEASE.start));
+    }
+    camera.position.copy(look).addScaledVector(view, distance);
     camera.lookAt(look);
+    setClipping(camera, k === 0 ? CLOSE_NEAR : Math.max(CLOSE_NEAR, distance * 0.08), Math.max(CLOSE_FAR, distance * 2 + 200));
+    if (sun.current && k !== fitted.current) {
+      fitted.current = k;
+      fitShadow(sun.current, k);
+    }
   });
 
   return null;
@@ -205,6 +365,7 @@ function Invalidator({ invalidateRef }: { invalidateRef: RefObject<(() => void) 
  */
 export default function InstallCanvas({ story, invalidateRef, onReady, className }: InstallCanvasProps) {
   const entryRef = useRef<THREE.Mesh>(null);
+  const sun = useRef<THREE.DirectionalLight>(null);
 
   return (
     <div className={className}>
@@ -212,48 +373,21 @@ export default function InstallCanvas({ story, invalidateRef, onReady, className
         frameloop="demand"
         dpr={[1, 1.75]}
         shadows="variance"
-        camera={{ fov: FOV, near: 1, far: 400, position: [0, 4, 60] }}
+        camera={{ fov: FOV, near: CLOSE_NEAR, far: CLOSE_FAR, position: [0, 4, 60] }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         aria-hidden="true"
       >
         <Invalidator invalidateRef={invalidateRef} />
-        <CameraRig story={story} />
+        <CameraRig story={story} sun={sun} />
 
-        {/* Daylight on a living tree: warm sun from high left, cool sky fill,
-            a dark ground bounce, and a rim from behind that separates the
-            bark's silhouette from the white page. The canopy above casts
-            soft, dappled shadow on the trunk. */}
-        <hemisphereLight args={["#eef4fa", "#3a352c", 0.65]} />
-        <directionalLight
-          position={[-18, 30, 16]}
-          intensity={3.5}
-          color="#fff1df"
-          castShadow
-          shadow-mapSize={[2048, 2048]}
-          shadow-bias={-0.0004}
-          shadow-normalBias={0.04}
-          shadow-radius={8}
-          shadow-blurSamples={16}
-          shadow-camera-left={-30}
-          shadow-camera-right={30}
-          shadow-camera-top={40}
-          shadow-camera-bottom={-30}
-          shadow-camera-near={1}
-          shadow-camera-far={120}
-        />
-        <directionalLight position={[16, 4, 10]} intensity={0.5} color="#dde8f2" />
-        <directionalLight position={[10, 12, -20]} intensity={1.5} color="#ffffff" />
+        <Daylight sun={sun} shadow={CLOSE_SHADOW_CAMERA} />
 
         <Suspense fallback={null}>
           <Prewarm onReady={onReady}>
             <SandalwoodTree entryRef={entryRef} />
             <InstallingTracker story={story} entryRef={entryRef} />
           </Prewarm>
-          <Environment resolution={256} frames={1} environmentIntensity={0.55}>
-            <Lightformer form="rect" intensity={2} position={[0, 8, 4]} scale={[14, 5, 1]} />
-            <Lightformer form="rect" intensity={1} position={[-8, 1, 3]} scale={[3, 10, 1]} />
-            <Lightformer form="rect" intensity={1.2} position={[8, 2, 2]} scale={[3, 10, 1]} />
-          </Environment>
+          <DaylightEnvironment />
         </Suspense>
       </Canvas>
     </div>

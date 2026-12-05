@@ -6,11 +6,21 @@
 
 /** Mutable value written by scroll (GSAP) and read every frame by the scene. */
 export type InstallStory = {
+  /** The installation: 0 (tracker approaching) → 1 (seated). */
   progress: number;
+  /**
+   * The opening view: 1 shows the whole tree, 0 the close-up on the trunk
+   * where the installation happens. It reaches 0 before `progress` starts.
+   */
+  overview: number;
   /**
    * Right edge of the copy column as a fraction of the stage width (wide
    * layout), measured by the stage; the tracker starts just clear of it.
    */
   copyRight: number;
 };
-export const createInstallStory = (progress = 0): InstallStory => ({ progress, copyRight: 0.45 });
+export const createInstallStory = (progress = 0, overview = 0): InstallStory => ({
+  progress,
+  overview,
+  copyRight: 0.45,
+});

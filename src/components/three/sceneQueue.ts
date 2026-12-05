@@ -31,3 +31,28 @@ export function whenHeroSettled(callback: () => void): () => void {
     waiting.delete(callback);
   };
 }
+
+const started = new Set<string>();
+
+/**
+ * Starts downloading a scene's model as soon as the hero has settled, ahead
+ * of building the scene (which waits for the page to be idle, see
+ * InstallStage), so the download overlaps that wait instead of following
+ * it. Not before: the first screen keeps the bandwidth to itself. It is a
+ * fetch preload, the same kind as the hero's, so three's loader reuses the
+ * response (even one still in flight) instead of fetching it again. Nothing
+ * is parsed or uploaded to the GPU here.
+ */
+export function prefetchModel(url: string): () => void {
+  return whenHeroSettled(() => {
+    if (started.has(url)) return;
+    started.add(url);
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "fetch";
+    link.crossOrigin = "anonymous";
+    link.type = "model/gltf-binary";
+    link.href = url;
+    document.head.append(link);
+  });
+}

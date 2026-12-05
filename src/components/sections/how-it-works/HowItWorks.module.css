@@ -93,15 +93,42 @@
   justify-content: center;
 }
 
-.treeImage,
+.tree,
 .gatewayImage {
   display: block;
   width: auto;
   max-width: 100%;
 }
 
-.treeImage {
+/* The tree: the Solution section's 3D tree, whole (networkTree.framing:
+   keep the aspect ratio in step), its still (the poster) in its place until
+   the scene has drawn. */
+.tree {
+  position: relative;
   height: clamp(14rem, 60vw, 19rem);
+  aspect-ratio: 516 / 862;
+}
+
+.treePoster,
+.treeCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.treeCanvas {
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out);
+}
+
+.tree[data-ready] .treeCanvas {
+  opacity: 1;
+}
+
+.tree[data-ready] .treePoster {
+  visibility: hidden;
+  transition: visibility 0s linear 400ms;
 }
 
 /* The magnifier: a macro of the real tracker screwed into the bark. */
@@ -285,7 +312,7 @@
     max-width: 19rem;
   }
 
-  .treeImage {
+  .tree {
     height: 25rem;
   }
 
@@ -381,11 +408,11 @@
      below it. Each phase is set well apart from the next. */
   .node[data-step="0"] {
     left: 0;
-    top: 3%;
-    height: 74%;
+    top: 1%;
+    height: 77%;
   }
 
-  .treeImage {
+  .tree {
     height: 100%;
   }
 
