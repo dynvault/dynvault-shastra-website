@@ -1,11 +1,12 @@
 /* ==========================================================================
    SHASTRA design tokens
-   Brand palette (sampled from the official logo SVGs and colour sheet):
+   Brand palette (sampled from the official logo SVGs and colour sheet;
+   Mint confirmed by the owner, 2026-12-26):
      Emerald   #033D27  — SHASTRA_Horizontal_Dark_Green.svg fill
      White     #FFFFFF
      Tangerine #FF9559  — SHASTRA_Mark_Orange.svg fill
-   Every other colour below is a tint or shade of these three, never a new
-   hue: the soft whites are Emerald mixed into White (OKLab).
+     Mint      #ADDBB5  — supporting: tinted grounds, icon tiles, quiet marks
+   Every other colour below is a tint or shade of these, never a new hue.
 
    Hierarchy (DESIGN.md §3):
      Primary   White      the dominant foundation: most surfaces
@@ -13,8 +14,11 @@
                           chapters (Gateway, the close)
      Tertiary  Tangerine  a rare signal: the heartbeat, the key action,
                           focus, the active state
-     Support   Soft white Emerald-tinted whites (--soft-*) that give White
-                          its rhythm: the hero's ground, the mist chapters
+     Support   Mint       its tint (--mint-tint) is the one supporting
+                          ground (Problem, Gateway, Customer value, the
+                          hero's fall); full Mint marks small details.
+                          Emerald-tinted whites (--soft-*) remain for
+                          hairline surfaces.
 
    Contrast notes (WCAG):
      Emerald on White ........ 12.3 : 1
@@ -27,6 +31,9 @@
      Emerald on Tangerine .....  5.7 : 1   (button text)
      White on Tangerine .......  2.2 : 1   — never use
      Tangerine on White .......  2.2 : 1   — decorative only, never text
+     Emerald on Mint ..........  8.0 : 1
+     text-secondary on --mint-tint  5.0 : 1
+     White / Tangerine on Mint   1.5 / 1.4 : 1 — never text
    ========================================================================== */
 
 :root {
@@ -34,6 +41,11 @@
   --color-emerald: #033d27;
   --color-white: #ffffff;
   --color-tangerine: #ff9559;
+  --color-mint: #addbb5;
+  /* The supporting ground: Mint mixed into White. */
+  --mint-tint: color-mix(in srgb, var(--color-mint) 16%, var(--color-white));
+  /* Icon tiles and quiet marks: emerald on it is 10 : 1. */
+  --mint-tile: color-mix(in srgb, var(--color-mint) 55%, var(--color-white));
 
   /* Soft whites: Emerald mixed into White, so the palette stays three colours. */
   --soft-50: color-mix(in oklab, var(--color-emerald) 2.5%, var(--color-white));
@@ -44,7 +56,7 @@
   --color-text-primary: var(--color-emerald);
   --color-text-secondary: color-mix(in srgb, var(--color-emerald) 72%, var(--color-white));
   --color-surface: var(--color-white);
-  --color-surface-muted: var(--soft-100);
+  --color-surface-muted: var(--mint-tint);
   --color-border: color-mix(in srgb, var(--color-emerald) 14%, var(--color-white));
   --color-rule-strong: color-mix(in srgb, var(--color-emerald) 32%, var(--color-white));
   --color-on-emerald: var(--color-white);
@@ -55,7 +67,7 @@
   /* Tonal scale — OKLab mixing keeps Emerald's hue while changing lightness. */
   --emerald-deep: color-mix(in oklab, var(--color-emerald), black 32%);
   /* Where a mist chapter settles: white falling into soft white. */
-  --emerald-mist: var(--soft-100);
+  --emerald-mist: var(--mint-tint);
 
   /* Eased colour falls. Many stops on an ease-in-out curve, so white melts
      into soft white with no visible band or edge (a two-stop linear gradient
@@ -91,11 +103,22 @@
   --font-body: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-inter-tight), var(--font-body);
 
-  /* One scale for the whole page. Display is the hero headline only;
-     statement is reserved for the two typographic chapters (Problem, close). */
-  --text-display: clamp(2.75rem, 1.55rem + 4.6vw, 6rem);
-  --text-statement: clamp(2.5rem, 1.35rem + 4.4vw, 5.5rem);
-  --text-h2: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+  /* One scale for the whole page; sections never set their own sizes.
+     display    the hero headline only
+     statement  the two typographic chapters (Problem, the close)
+     h2         every section headline
+     figure     a single large numeral (~35 ft, 3+ years)
+     subhead    a heading inside a section (Shared by nearby farms) */
+  --text-display: clamp(2.75rem, 1.6rem + 5vw, 5.5rem);
+  --text-statement: clamp(2.75rem, 1.4rem + 5.6vw, 6.5rem);
+  --text-h2: clamp(2.25rem, 1.45rem + 2.7vw, 4rem);
+  --text-figure: clamp(3rem, 1.9rem + 4.4vw, 6rem);
+  --text-subhead: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  /* title: a list entry or a fact value, between h3 and subhead. */
+  --text-title: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  --text-button: 0.9375rem;
+  /* micro: qualifier tags and callout labels only. */
+  --text-micro: 0.6875rem;
   --text-h3: clamp(1.125rem, 1.06rem + 0.3vw, 1.3125rem);
   --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
   --text-body: 1rem;
@@ -103,11 +126,11 @@
   --text-label: 0.75rem;
 
   --leading-tight: 0.98;
-  --leading-heading: 1.06;
+  --leading-heading: 1.04;
   --leading-body: 1.6;
 
   --tracking-display: -0.038em;
-  --tracking-heading: -0.028em;
+  --tracking-heading: -0.03em;
   --tracking-label: 0.14em;
 
   /* Spacing — 4px base */
@@ -301,4 +324,57 @@ html[data-menu-open] body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Not found and error pages (StatusPage): the page's white ground, emerald type, one action.
+   Global rather than a CSS module: the error boundary wraps every route, so a
+   module stylesheet of its own was preloaded, unused, on every page. */
+.status-page {
+  display: grid;
+  align-content: center;
+  gap: var(--space-6);
+  min-height: 80svh;
+  padding-block: calc(var(--header-height) + var(--space-16)) var(--space-20);
+}
+
+.status-code {
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.status-title {
+  max-width: 16ch;
+  font-size: clamp(2.25rem, 1.3rem + 2.6vw, 4rem);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-emerald);
+}
+
+.status-text {
+  max-width: 32rem;
+  font-size: var(--text-lead);
+  color: var(--color-text-secondary);
+}
+
+.status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.status-retry {
+  min-height: 3rem;
+  padding: var(--space-3) var(--space-6);
+  border: 0;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-white);
+  background: var(--color-emerald);
+  cursor: pointer;
 }

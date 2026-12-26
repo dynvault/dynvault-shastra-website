@@ -10,31 +10,29 @@ export const site = {
    * approved for public release, so search indexing stays off until it is.
    */
   allowIndexing: false,
+  /**
+   * The production address (e.g. https://…), set at build time with
+   * NEXT_PUBLIC_SITE_URL once the domain is decided. It enables canonical
+   * URLs, absolute social-preview links and the sitemap.
+   */
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? null,
+  /** Legal entity, recognition and contact details as supplied by the owner (2026-12-26). */
+  legalName: "DYNVAULT PRIVATE LIMITED",
+  recognition: "DPIIT-recognised startup · Certificate DIPP299930",
   contact: {
     label: "Get in Touch",
-    // TODO(owner): replace with the approved contact destination.
+    // Every "Get in Touch" lands on the footer, which holds the email and phone.
     href: "#contact",
+    email: "connect.dynvault@gmail.com",
+    phone: { display: "+91 78990 33043", href: "tel:+917899033043" },
   },
 } as const;
 
-/** Editorial chapter numbers, in page order. */
-export const chapters = {
-  problem: "01",
-  solution: "02",
-  howItWorks: "03",
-  tracker: "04",
-  gateway: "05",
-  app: "06",
-  value: "07",
-  audience: "08",
-} as const;
-
-export type NavItem = { label: string; href: `#${string}`; index: string };
+export type NavItem = { label: string; href: `#${string}` };
 
 export const navItems: NavItem[] = [
-  { label: "Solution", href: "#solution", index: chapters.solution },
-  { label: "How it works", href: "#how-it-works", index: chapters.howItWorks },
-  { label: "Tracker", href: "#tracker", index: chapters.tracker },
-  { label: "Gateway", href: "#gateway", index: chapters.gateway },
-  { label: "App", href: "#app", index: chapters.app },
+  { label: "Solution", href: "#solution" },
+  { label: "How it works", href: "#how-it-works" },
+  { label: "Gateway", href: "#gateway" },
+  { label: "App", href: "#app" },
 ];

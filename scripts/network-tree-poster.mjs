@@ -41,7 +41,7 @@ await page.addStyleTag({
   content: `
     html, body { background: transparent !important; }
     body * { visibility: hidden !important; }
-    #how-it-works [data-node][data-ready], #how-it-works [data-node][data-ready] canvas { visibility: visible !important; }
+    #how-it-works [data-node][data-ready], #how-it-works [data-node][data-ready] canvas, #how-it-works [data-node][data-ready] img:not([data-nimg]) { visibility: visible !important; }
     #how-it-works [data-node][data-ready] > div { visibility: visible !important; }
   `,
 });

@@ -2,8 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { jumpTo, screenPath, scrollBy, settle, watchProblems } from "./helpers";
 
 /** Page chapters, in order. */
-const SECTIONS = ["top", "problem", "solution", "how-it-works", "tracker", "gateway", "app", "value", "audience"];
-const NAV_TARGETS = ["#solution", "#how-it-works", "#tracker", "#gateway", "#app"];
+const SECTIONS = ["top", "problem", "solution", "how-it-works", "gateway", "app", "value", "audience"];
+const NAV_TARGETS = ["#solution", "#how-it-works", "#gateway", "#app"];
 
 const headerHeight = (page: Page) =>
   page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-height")) * 16);
@@ -73,7 +73,8 @@ test.describe("whole site", () => {
     }
     await settle(page);
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
-    expect(await page.locator("[data-install-stage]").getAttribute("data-progress")).toBe("0.000");
+    // The installation story exists only on wide screens (with the 3D scene).
+    if (viewport.width >= 960) expect(await page.locator("[data-install-stage]").getAttribute("data-progress")).toBe("0.000");
 
     expect(problems).toEqual([]);
   });
@@ -103,7 +104,7 @@ test.describe("whole site", () => {
     expect(problems).toEqual([]);
   });
 
-  test("every footer link points to a section on the page", async ({ page }) => {
+  test("footer: page links resolve, and the email and phone are the owner's", async ({ page }) => {
     await page.goto("/");
     const links = await page.locator("footer a").evaluateAll((anchors) =>
       anchors.map((anchor) => {
@@ -111,8 +112,15 @@ test.describe("whole site", () => {
         return { href, resolves: href.startsWith("#") && document.querySelector(href) !== null };
       }),
     );
-    expect(links.length).toBeGreaterThan(0);
-    for (const link of links) expect(link.resolves, `footer link ${link.href}`).toBe(true);
+    const pageLinks = links.filter((link) => link.href.startsWith("#"));
+    expect(pageLinks.length).toBeGreaterThan(0);
+    for (const link of pageLinks) expect(link.resolves, `footer link ${link.href}`).toBe(true);
+    expect(links.filter((link) => !link.href.startsWith("#")).map((link) => link.href)).toEqual([
+      "mailto:connect.dynvault@gmail.com",
+      "tel:+917899033043",
+    ]);
+    await expect(page.locator("footer")).toContainText("© 2026 DYNVAULT PRIVATE LIMITED. All rights reserved.");
+    await expect(page.locator("footer")).toContainText("DPIIT-recognised startup · Certificate DIPP299930");
   });
 
   test("reduced motion: no pinned chapters", async ({ page }) => {

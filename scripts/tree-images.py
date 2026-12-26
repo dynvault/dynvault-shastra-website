@@ -1,12 +1,12 @@
-"""Derivatives of the supplied tree image (public/assets/images/new_tree.png).
+"""Derivatives of the supplied tree image (assets-src/reference/new_tree.png).
 
 The original is never modified. This script writes:
 
-  public/assets/images/shastra-tree.png   the whole tree, standing on a
+  assets-src/reference/shastra-tree.png   the whole tree, standing on a
                                            patch of soil (source for
                                            next/image, which serves it as
                                            AVIF/WebP at the needed widths)
-  public/assets/images/shastra-trunk.png  the trunk and lower crown, for
+  assets-src/reference/shastra-trunk.png  the trunk and lower crown, for
                                            the "How it works" diagram
 
 Two changes to the picture itself:
@@ -30,8 +30,8 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "public/assets/images/new_tree.png"
-OUT = ROOT / "public/assets/images"
+SOURCE = ROOT / "assets-src/reference/new_tree.png"
+OUT = ROOT / "assets-src/reference"
 
 # Where the root flare meets the ground in the source, and its centre line.
 GROUND_Y = 1523
@@ -153,7 +153,7 @@ FLANK_X = 549
 # The seated cap in the site's own render of the scene (farm-tree.webp, the
 # official tracker.glb in the 3D trunk): its box there, and that render's
 # trunk width at the cap (98 px) against this tree's (62 px).
-CAP_RENDER = ROOT / "public/assets/images/farm-tree.webp"
+CAP_RENDER = ROOT / "assets-src/reference/farm-tree.webp"
 CAP_BOX = (393, 643, 411, 668)
 CAP_SCALE = 62 / 98
 

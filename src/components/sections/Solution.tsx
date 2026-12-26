@@ -1,31 +1,33 @@
-import { ChapterLabel, headingId } from "@/components/ui/Section";
+import { headingId } from "@/components/ui/Section";
 import { Icon } from "@/components/ui/Icon";
-import { solution } from "@/content/product";
-import { chapters } from "@/content/site";
+import { SpecTable } from "@/components/ui/SpecTable";
+import { qualifierNote, solution, tracker } from "@/content/product";
 import { InstallStage } from "./solution/InstallStage";
 import styles from "./Solution.module.css";
 
 const SECTION_ID = "solution";
 
+/** The tracker's own block inside this section; the footer's "Tracker" link lands here. */
+const TRACKER_ID = "tracker";
+
 /**
- * 02 — The solution. Meet SHASTRA: the copy on the left, a standing
- * sandalwood tree on the right, where the real tracker is screwed into the
- * trunk as the page scrolls until only its bark-tone cap remains.
+ * The solution: the copy on the left, a standing sandalwood tree on the
+ * right, where the real tracker is screwed into the trunk as the page
+ * scrolls until only its bark-tone cap remains. Its battery figure and
+ * specifications follow the story, in the same section.
  */
 export function Solution() {
-  const [nameLine, hiddenLine] = solution.title;
+  const [firstLine, secondLine] = solution.title;
+  const battery = tracker.batteryHighlight;
 
   return (
     <section id={SECTION_ID} aria-labelledby={headingId(SECTION_ID)} className={styles.section}>
       <InstallStage
         intro={
-          <>
-            <ChapterLabel index={chapters.solution}>{solution.eyebrow}</ChapterLabel>
-            <h2 id={headingId(SECTION_ID)} className={styles.title}>
-              <span className={styles.name}>{nameLine}</span> <span className={styles.hidden}>{hiddenLine}</span>
-            </h2>
-            <p className={styles.lead}>{solution.lead}</p>
-          </>
+          <h2 id={headingId(SECTION_ID)} className={styles.title}>
+            <span className={styles.titleLine}>{firstLine}</span>{" "}
+            <span className={`${styles.titleLine} ${styles.titleSoft}`}>{secondLine}</span>
+          </h2>
         }
         details={
           <ul role="list" className={styles.features}>
@@ -41,6 +43,22 @@ export function Solution() {
           </ul>
         }
       />
+
+      <div id={TRACKER_ID} className={`container ${styles.tracker}`} data-reveal="">
+        {/* The battery figure: a target, so its qualifier is part of the figure. */}
+        <div className={styles.battery}>
+          <p className={styles.batteryHead}>
+            <span className={styles.batteryLabel}>{battery.label}</span>
+            <span className={styles.batteryTag}>{battery.qualifier}</span>
+          </p>
+          <p className={`${styles.batteryFigure} numeric`}>
+            <span className={styles.batteryValue}>{battery.value}</span>
+            <span className={styles.batteryUnit}>{battery.unit}</span>
+          </p>
+          <p className={styles.batteryNote}>{qualifierNote}</p>
+        </div>
+        <SpecTable title="Tracker specifications" specs={tracker.specs} className={styles.specTable} />
+      </div>
     </section>
   );
 }

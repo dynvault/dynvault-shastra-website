@@ -1,7 +1,6 @@
-import { ChapterLabel, headingId, Section } from "@/components/ui/Section";
+import { headingId, Section } from "@/components/ui/Section";
 import { SplitWords } from "@/components/ui/SplitWords";
 import { problem } from "@/content/product";
-import { chapters } from "@/content/site";
 import styles from "./Problem.module.css";
 
 const SECTION_ID = "problem";
@@ -18,9 +17,6 @@ export function Problem() {
   return (
     <Section id={SECTION_ID} tone="muted">
       <div data-reveal="">
-        <ChapterLabel index={chapters.problem} className={styles.label}>
-          {problem.eyebrow}
-        </ChapterLabel>
       </div>
       <h2 id={headingId(SECTION_ID)} className={styles.statement} data-words="">
         <span className={styles.line}>

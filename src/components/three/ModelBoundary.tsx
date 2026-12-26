@@ -58,16 +58,6 @@ export class ModelBoundary extends Component<ModelBoundaryProps, ModelBoundarySt
   }
 }
 
-/** True when the browser can create a WebGL context. */
-export function supportsWebGL(): boolean {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Clears every 3D loader cache before a ModelBoundary retry. Imported on
  * demand: the loaders (drei, three.js) must not be part of the page's

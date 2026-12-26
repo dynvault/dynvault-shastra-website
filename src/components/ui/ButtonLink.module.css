@@ -6,7 +6,7 @@
   min-height: 3rem;
   padding: var(--space-3) var(--space-5) var(--space-3) var(--space-6);
   border-radius: var(--radius-sm);
-  font-size: 0.9375rem;
+  font-size: var(--text-button);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.005em;
@@ -39,18 +39,10 @@
   rotate: 90deg;
 }
 
-.button:hover .arrow {
-  transform: translateX(3px);
-}
-
 /* Emerald text on Tangerine: 5.7:1 */
 .primary {
   background: var(--color-tangerine);
   color: var(--color-emerald);
-}
-
-.primary:hover {
-  background: color-mix(in oklab, var(--color-tangerine) 88%, var(--color-white));
 }
 
 .secondary {
@@ -58,21 +50,11 @@
   color: var(--color-white);
 }
 
-.secondary:hover {
-  background: color-mix(in oklab, var(--color-emerald) 86%, var(--color-white));
-}
-
 /* Secondary action on white: an emerald hairline outline that fills
    emerald on hover. */
 .outline {
   box-shadow: inset 0 0 0 1px var(--color-rule-strong);
   color: var(--color-emerald);
-}
-
-.outline:hover {
-  background: var(--color-emerald);
-  box-shadow: inset 0 0 0 1px var(--color-emerald);
-  color: var(--color-white);
 }
 
 /* Understated: no fill, the arrow carries the affordance. */
@@ -99,7 +81,28 @@
   transition: background-size var(--duration-base) var(--ease-out);
 }
 
-.text:hover > span,
-.text-on-dark:hover > span {
-  background-size: 100% 1px;
+/* Hover only where a pointer can hover: no stuck states after a tap. */
+@media (hover: hover) {
+  .button:hover .arrow {
+    transform: translateX(3px);
+  }
+
+  .primary:hover {
+    background: color-mix(in oklab, var(--color-tangerine) 88%, var(--color-white));
+  }
+
+  .secondary:hover {
+    background: color-mix(in oklab, var(--color-emerald) 86%, var(--color-white));
+  }
+
+  .outline:hover {
+    background: var(--color-emerald);
+    box-shadow: inset 0 0 0 1px var(--color-emerald);
+    color: var(--color-white);
+  }
+
+  .text:hover > span,
+  .text-on-dark:hover > span {
+    background-size: 100% 1px;
+  }
 }

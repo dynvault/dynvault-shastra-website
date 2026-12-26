@@ -5,12 +5,14 @@ import { Canvas } from "@react-three/fiber";
 import { Suspense, useEffect, useRef, useState, type RefObject } from "react";
 import { Prewarm } from "./Prewarm";
 import { TrackerModel, type CalloutListener } from "./TrackerModel";
-import type { TrackerStory } from "./tracker.config";
+import type { TrackerPart, TrackerStory } from "./tracker.config";
 
 type TrackerCanvasProps = {
   story: RefObject<TrackerStory>;
   callouts?: RefObject<CalloutListener | null>;
   animate: boolean;
+  /** Parts the visitor can pick in the exploded view (those with a name to show). */
+  pickable?: ReadonlySet<TrackerPart>;
   onReady?: () => void;
   className?: string;
 };
@@ -20,7 +22,7 @@ type TrackerCanvasProps = {
  * download), rendering pauses while the canvas is off-screen, and the device
  * pixel ratio is capped to keep mobile GPUs comfortable.
  */
-export default function TrackerCanvas({ story, callouts, animate, onReady, className }: TrackerCanvasProps) {
+export default function TrackerCanvas({ story, callouts, animate, pickable, onReady, className }: TrackerCanvasProps) {
   const container = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
 
@@ -38,7 +40,10 @@ export default function TrackerCanvas({ story, callouts, animate, onReady, class
     <div ref={container} className={className}>
       <Canvas
         dpr={[1, 1.75]}
-        frameloop={visible ? "always" : "never"}
+        // Every frame only while it moves (the idle spin, pointer and scroll
+        // story need motion). Reduced motion holds one still pose, drawn on
+        // demand (first frame, resize); off-screen, nothing.
+        frameloop={!visible ? "never" : animate ? "always" : "demand"}
         camera={{ position: [0, 0, 14], fov: 28, near: 0.1, far: 100 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         aria-hidden="true"
@@ -51,7 +56,12 @@ export default function TrackerCanvas({ story, callouts, animate, onReady, class
 
         <Suspense fallback={null}>
           <Prewarm onReady={onReady}>
-            <TrackerModel story={story} callouts={callouts} animate={animate} />
+            <TrackerModel
+              story={story}
+              callouts={callouts}
+              animate={animate}
+              pickable={pickable}
+            />
           </Prewarm>
           <Environment resolution={256} frames={1}>
             <Lightformer form="rect" intensity={2.2} position={[0, 6, 4]} scale={[12, 4, 1]} />

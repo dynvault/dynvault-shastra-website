@@ -18,7 +18,7 @@ site's ENTRY_NORMAL), so the tracker's sequence fits it unchanged.
 
 The model:
 * Skeleton: a straight trunk; eleven slender scaffold limbs placed by hand
-  after the owner's reference (public/assets/images/example_image.png),
+  after the owner's reference (assets-src/reference/example_image.png),
   in a broad, layered crown; the finer branches grown into the crown
   by space colonisation (so no two are alike and none are random strays),
   their thickness by the pipe model (a parent carries its children's

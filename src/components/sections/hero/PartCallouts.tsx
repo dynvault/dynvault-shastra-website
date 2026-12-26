@@ -78,6 +78,7 @@ export function PartCallouts({ parts, listenerRef, ready }: PartCalloutsProps) {
   const list = useRef<HTMLOListElement>(null);
   const items = useRef<(HTMLLIElement | null)[]>([]);
   const sizes = useRef<Size[]>([]);
+  const focused = useRef<TrackerPart | null>(null);
   /** Highest a tag may sit: below the header and the "inside" copy block. */
   const topLimit = useRef(HEADER_CLEAR);
 
@@ -163,6 +164,14 @@ export function PartCallouts({ parts, listenerRef, ready }: PartCalloutsProps) {
         leader.style.transform = `translate3d(${fromX.toFixed(1)}px, ${fromY.toFixed(1)}px, 0) rotate(${angle.toFixed(4)}rad) scaleX(${length.toFixed(1)})`;
         tag.style.transform = `translate3d(${tagX.toFixed(1)}px, ${tagY.toFixed(1)}px, 0)`;
       };
+
+      // The inspected part's label comes forward; set only when it changes.
+      if (frame.focus !== focused.current) {
+        focused.current = frame.focus;
+        if (frame.focus) list.current?.setAttribute("data-focus", "");
+        else list.current?.removeAttribute("data-focus");
+        parts.forEach(({ part }, index) => items.current[index]?.toggleAttribute("data-focused", part === frame.focus));
+      }
 
       above.forEach((slot) => draw(slot, "above"));
       below.forEach((slot) => draw(slot, "below"));

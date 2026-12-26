@@ -112,7 +112,7 @@ export function MobileNav({ items, contact, company }: MobileNavProps) {
                     onClick={(event) => navigate(event, item.href)}
                   >
                     <span className={`${styles.index} numeric`} aria-hidden="true">
-                      {item.index}
+                      {String(index + 1).padStart(2, "0")}
                     </span>
                     {item.label}
                   </a>

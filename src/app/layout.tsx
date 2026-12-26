@@ -24,8 +24,20 @@ const interTight = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: site.url ? new URL(site.url) : undefined,
   title: site.title,
   description: site.description,
+  applicationName: site.name,
+  alternates: site.url ? { canonical: "/" } : undefined,
+  openGraph: {
+    type: "website",
+    siteName: site.name,
+    title: site.title,
+    description: site.description,
+    locale: "en_IN",
+  },
+  twitter: { card: "summary_large_image", title: site.title, description: site.description },
+  // Off until the owner approves the content for public release (site.ts).
   robots: site.allowIndexing ? undefined : { index: false, follow: false },
 };
 

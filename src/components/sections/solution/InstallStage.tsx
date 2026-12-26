@@ -2,20 +2,20 @@
 
 import Image from "next/image";
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { clearSceneCaches, ModelBoundary, supportsWebGL } from "@/components/three/ModelBoundary";
+import { clearSceneCaches, ModelBoundary } from "@/components/three/ModelBoundary";
 import { createInstallStory } from "@/components/three/install.story";
 import { prefetchModel, whenHeroSettled } from "@/components/three/sceneQueue";
 import { TREE_MODEL_URL } from "@/components/three/tree/tree.config";
 import { media } from "@/content/media";
+import { solution } from "@/content/product";
+import { IMMERSIVE_MEDIA, useImmersive } from "@/lib/experience";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import styles from "./InstallStage.module.css";
 
 // Loaded only when the section approaches the viewport (see `near` below).
 const InstallCanvas = lazy(() => import("@/components/three/InstallCanvas"));
 
-let webglSupport: boolean | undefined;
 const noSubscription = () => () => {};
-const webglAvailable = () => (webglSupport ??= supportsWebGL());
 const onServer = () => false;
 const onClient = () => true;
 
@@ -51,7 +51,7 @@ export function InstallStage({ intro, details }: InstallStageProps) {
   const copyRef = useRef<HTMLDivElement>(null);
   const story = useRef(createInstallStory());
   const invalidate = useRef<(() => void) | null>(null);
-  const use3D = useSyncExternalStore(noSubscription, webglAvailable, onServer);
+  const use3D = useImmersive();
   const hydrated = useSyncExternalStore(noSubscription, onClient, onServer);
   const [near, setNear] = useState(false);
   const [ready, setReady] = useState(false);
@@ -136,7 +136,11 @@ export function InstallStage({ intro, details }: InstallStageProps) {
       };
       const mm = gsap.matchMedia();
 
-      mm.add(MOTION_OK, () => {
+      // The pinned, scrubbed story exists only with the 3D scene (wide
+      // screens with WebGL). Narrow screens show stills of the same tree in
+      // the page flow; wide screens without WebGL, the official render.
+      mm.add(`${MOTION_OK} and ${IMMERSIVE_MEDIA}`, () => {
+        if (!use3D) return;
         story.current.progress = 0;
         story.current.overview = 1;
         redraw();
@@ -170,7 +174,7 @@ export function InstallStage({ intro, details }: InstallStageProps) {
 
       return () => mm.revert();
     },
-    { scope: root },
+    { scope: root, dependencies: [use3D], revertOnUpdate: true },
   );
 
   return (
@@ -206,6 +210,29 @@ export function InstallStage({ intro, details }: InstallStageProps) {
                 </Suspense>
               </ModelBoundary>
             ) : null}
+          </div>
+
+          {/* Narrow screens: stills of the same 3D tree, rendered from the
+              scene itself (scripts/solution-stills.mjs): the whole tree, then
+              the tracker entering its trunk and installed. */}
+          <div className={styles.stills}>
+            <figure className={styles.stillTree}>
+              <Image
+                src={media.solutionTree.src}
+                width={media.solutionTree.width}
+                height={media.solutionTree.height}
+                alt={media.solutionTree.alt}
+                sizes="100vw"
+              />
+            </figure>
+            <div className={styles.stillPair}>
+              {[media.solutionEntering, media.solutionInstalled].map((still, index) => (
+                <figure key={still.src} className={styles.stillClose}>
+                  <Image src={still.src} width={still.width} height={still.height} alt={still.alt} sizes="50vw" />
+                  <figcaption className={styles.stillCaption}>{solution.stills[index]}</figcaption>
+                </figure>
+              ))}
+            </div>
           </div>
         </div>
 

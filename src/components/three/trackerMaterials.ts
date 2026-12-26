@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { TRACKER_PARTS, type TrackerPart } from "./tracker.config";
 
 /** The cap's material name in the optimised GLB (it has no texture of its own). */
 const BARK_MATERIAL = "SH_Bark_Cap_Opaque";
@@ -38,6 +39,17 @@ export function prepareTrackerScene(scene: THREE.Group, bark: THREE.Texture) {
       material.roughness = Math.min(material.roughness, 0.45);
     }
   });
+
+  tagParts(scene);
+}
+
+/** Tags each mesh with its part, so the pointer can tell which part it is over. */
+function tagParts(scene: THREE.Group) {
+  for (const part of TRACKER_PARTS) {
+    scene.getObjectByName(part)?.traverse((object) => {
+      if (object instanceof THREE.Mesh) object.userData.part = part satisfies TrackerPart;
+    });
+  }
 }
 
 /**

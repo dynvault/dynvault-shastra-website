@@ -1,15 +1,7 @@
 import Image from "next/image";
-import { ButtonLink } from "@/components/ui/ButtonLink";
 import { contact } from "@/content/product";
 import { navItems, site } from "@/content/site";
 import styles from "./SiteFooter.module.css";
-
-/**
- * Get in touch only renders as an action once it leads somewhere outside the
- * page (an approved email or form): today `site.contact.href` is "#contact",
- * which is this footer itself.
- */
-const contactDestination = site.contact.href.startsWith("#") ? null : site.contact.href;
 
 /**
  * The footer is the page's close and its contact destination (#contact:
@@ -41,11 +33,16 @@ export function SiteFooter() {
           </h2>
           <div className={styles.reach}>
             <p className={styles.lead}>{contact.lead}</p>
-            {contactDestination ? (
-              <ButtonLink href={contactDestination} className={styles.action}>
-                {site.contact.label}
-              </ButtonLink>
-            ) : null}
+            <address className={styles.channels}>
+              <a className={styles.channel} href={`mailto:${site.contact.email}`}>
+                <span className={styles.channelLabel}>Email</span>
+                <span className={styles.channelValue}>{site.contact.email}</span>
+              </a>
+              <a className={styles.channel} href={site.contact.phone.href}>
+                <span className={styles.channelLabel}>Phone</span>
+                <span className={`${styles.channelValue} numeric`}>{site.contact.phone.display}</span>
+              </a>
+            </address>
           </div>
         </div>
 
@@ -74,9 +71,12 @@ export function SiteFooter() {
           </a>
         </div>
 
-        <p className={styles.copyright}>
-          © {site.copyrightYear} {site.company}
-        </p>
+        <div className={styles.legal}>
+          <p>
+            © {site.copyrightYear} {site.legalName}. All rights reserved.
+          </p>
+          <p>{site.recognition}</p>
+        </div>
       </div>
     </footer>
   );

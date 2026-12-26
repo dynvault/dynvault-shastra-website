@@ -16,7 +16,17 @@ const pinStart = (page: Page) =>
     return anchor.getBoundingClientRect().top + window.scrollY;
   }, STAGE);
 
+/** The 3D experience (and its pinned stories) starts at this width (src/lib/experience.ts). */
+const IMMERSIVE_WIDTH = 960;
+
 test.describe("tracker installation", () => {
+  test.beforeEach(({ page }, testInfo) => {
+    const narrow = page.viewportSize()!.width < IMMERSIVE_WIDTH;
+    const staticTest = testInfo.title.startsWith("narrow") || testInfo.title.startsWith("without WebGL");
+    test.skip(narrow && !staticTest, "narrow screens show stills, without 3D");
+    test.skip(!narrow && testInfo.title.startsWith("narrow"), "wide screens show the 3D scene");
+  });
+
   test("opens on the whole tree, screws in with the scroll and reverses exactly", async ({ page }, testInfo) => {
     // Real finger drags through the pinned sequence are slow under software
     // WebGL on touch emulation.
@@ -107,6 +117,45 @@ test.describe("tracker installation", () => {
     expect(await progressOf(page)).toBe(1);
     expect(await overviewOf(page)).toBe(0);
     await page.locator(STAGE).screenshot({ path: screenPath(testInfo, "install-reduced-motion") });
+    expect(problems).toEqual([]);
+  });
+
+  test("narrow screens: no 3D download, no WebGL, the stills in the flow", async ({ page }, testInfo) => {
+    const problems = watchProblems(page);
+    const models: string[] = [];
+    page.on("request", (request) => {
+      if (/\.glb(\?|$)/.test(request.url())) models.push(request.url());
+    });
+    await page.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.getContext;
+      (window as unknown as { webglContexts: number }).webglContexts = 0;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+        if (type.startsWith("webgl")) (window as unknown as { webglContexts: number }).webglContexts++;
+        return (original as (...args: unknown[]) => unknown).call(this, type, ...rest);
+      } as typeof original;
+    });
+    await page.goto("/");
+    await settle(page);
+
+    // The hero's product render is shown from the start; nothing is pinned.
+    await expect(page.locator("#top [data-state]")).toHaveAttribute("data-state", "fallback");
+    expect(await page.locator(".pin-spacer").count()).toBe(0);
+
+    // The Solution stills load as the visitor reaches them.
+    const stills = page.locator(`${STAGE} figure img`);
+    await expect(stills).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
+      await stills.nth(i).scrollIntoViewIfNeeded();
+      await expect.poll(() => stills.nth(i).evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
+    }
+    await page.locator(STAGE).screenshot({ path: screenPath(testInfo, "install-narrow-stills") });
+
+    // Down the whole page: still no model, no 3D scene, no WebGL context.
+    await jumpTo(page, await page.evaluate(() => document.documentElement.scrollHeight));
+    await settle(page);
+    expect(models).toEqual([]);
+    expect(await page.locator("canvas").count()).toBe(0);
+    expect(await page.evaluate(() => (window as unknown as { webglContexts: number }).webglContexts)).toBe(0);
     expect(problems).toEqual([]);
   });
 

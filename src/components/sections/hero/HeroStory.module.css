@@ -62,15 +62,19 @@
     visibility 0s linear 500ms;
 }
 
-/* With JS the render waits for a fallback decision instead of showing while
-   the 3D model loads. Without JS (no html.js) it is always visible. */
-:global(html.js) .visual:not([data-state="fallback"]) .fallback {
-  opacity: 0;
-  visibility: hidden;
-}
+/* Wide screens (where the 3D model may load): with JS the render waits for
+   a fallback decision instead of showing while the model loads. Without JS
+   (no html.js) it is always visible. Narrow screens never load the model,
+   so the render is their product visual from the first paint. */
+@media (min-width: 960px) {
+  :global(html.js) .visual:not([data-state="fallback"]) .fallback {
+    opacity: 0;
+    visibility: hidden;
+  }
 
-:global(html.js) .visual[data-state="fallback"] .fallback {
-  transition-delay: 0s;
+  :global(html.js) .visual[data-state="fallback"] .fallback {
+    transition-delay: 0s;
+  }
 }
 
 .fallbackLayer {
@@ -97,6 +101,9 @@
   inset: 0;
   opacity: 0;
   transition: opacity 700ms var(--ease-out);
+  /* Touch: a horizontal swipe turns the exploded tracker; vertical panning
+     and pinch zoom stay with the page. */
+  touch-action: pan-y pinch-zoom;
 }
 
 /* Revealed on the model's first rendered frame. */
@@ -118,9 +125,9 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: 0.8125rem;
+  font-size: var(--text-label);
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--color-text-secondary);
 }
@@ -128,7 +135,7 @@
 /* v2 type values, pinned here so the v4 scale elsewhere does not alter it. */
 .title {
   max-width: 11ch;
-  font-size: clamp(2.75rem, 1.6rem + 5vw, 5.5rem);
+  font-size: var(--text-display);
   font-weight: 700;
   line-height: 1.02;
   letter-spacing: -0.03em;
@@ -187,7 +194,7 @@
 
 .factValue {
   font-family: var(--font-display);
-  font-size: 1.375rem;
+  font-size: var(--text-title);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -209,19 +216,17 @@
 
 .insideTitle {
   max-width: 22ch;
-  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
+  font-size: var(--text-h2);
   font-weight: 700;
-  letter-spacing: -0.018em;
 }
 
 .accent {
   color: var(--color-text-secondary);
 }
 
-.insideText {
-  max-width: 40rem;
-  font-size: var(--text-lead);
-  color: var(--color-text-secondary);
+/* Narrow screens: the exploded render in the flow under "Inside the tracker". */
+.insideFigure {
+  display: none;
 }
 
 /* Part callouts: PartCallouts (v4 placement engine) in its emerald tone. */
@@ -229,6 +234,11 @@
 /* --- Cue + tagline -------------------------------------------------------- */
 
 .cue {
+  display: none;
+}
+
+/* How to inspect the exploded tracker: only with the live model and its labels. */
+.hint {
   display: none;
 }
 
@@ -244,10 +254,84 @@
 }
 
 /* ==========================================================================
-   Story mode
+   Narrow screens (< 960 px): a composed page, not a pinned stage
+   Headline, then the product, then the lead, actions and facts; "Inside the
+   tracker" follows with the exploded render. Official renders only: no 3D.
    ========================================================================== */
 
-@media (prefers-reduced-motion: no-preference) {
+@media (max-width: 959px) {
+  .stageInner {
+    gap: 0;
+    padding-block: calc(var(--header-height) + var(--space-8)) var(--space-16);
+  }
+
+  /* The intro's items join the stage's flow so the product can sit between
+     the headline and the lead. */
+  .intro {
+    display: contents;
+  }
+
+  .intro > * {
+    margin-inline: var(--page-gutter);
+  }
+
+  .intro .eyebrow {
+    order: 1;
+    margin-bottom: var(--space-4);
+  }
+
+  .title {
+    order: 2;
+  }
+
+  .visual {
+    order: 3;
+    height: min(60svh, 34rem);
+    margin-block: var(--space-4) var(--space-6);
+  }
+
+  .lead {
+    order: 4;
+  }
+
+  .actions {
+    order: 5;
+    margin-top: var(--space-6);
+  }
+
+  .facts {
+    order: 6;
+    margin-top: var(--space-8);
+  }
+
+  .inside {
+    order: 7;
+    margin-top: var(--space-16);
+    padding-top: var(--space-10);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .insideFigure {
+    display: block;
+    margin: var(--space-4) calc(var(--page-gutter) * -1) 0;
+  }
+
+  .insideFigure img {
+    width: 100%;
+    height: auto;
+  }
+
+  .tagline {
+    order: 8;
+    margin-top: var(--space-12);
+  }
+}
+
+/* ==========================================================================
+   Story mode (wide screens, motion allowed)
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 960px) {
   :global(html.js) .stageInner {
     display: block;
     height: 100svh;
@@ -311,6 +395,36 @@
     transform: translateX(-50%);
   }
 
+  :global(html.js) .hint[data-ready] {
+    position: absolute;
+    left: 50%;
+    bottom: var(--space-6);
+    display: block;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--color-white) 86%, transparent);
+    font-size: var(--text-small);
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+    visibility: hidden;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .hintTouch {
+    display: none;
+  }
+
+  @media (hover: none) {
+    .hintPointer {
+      display: none;
+    }
+
+    .hintTouch {
+      display: inline;
+    }
+  }
+
   :global(html.js) .cueLine {
     width: 1px;
     height: 2.5rem;
@@ -342,7 +456,7 @@
 }
 
 /* Portrait screens: copy on top, tracker below; it explodes vertically. */
-@media (prefers-reduced-motion: no-preference) and (max-aspect-ratio: 17/20) {
+@media (prefers-reduced-motion: no-preference) and (min-width: 960px) and (max-aspect-ratio: 17/20) {
   :global(html.js) .intro {
     align-content: start;
     padding-top: calc(var(--header-height) + var(--space-6));
@@ -367,13 +481,9 @@
     text-align: left;
     padding-right: 40%;
   }
-
-  :global(html.js) .insideText {
-    display: none;
-  }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 960px) {
   .stageInner {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }

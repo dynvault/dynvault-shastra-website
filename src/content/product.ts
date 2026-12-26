@@ -45,7 +45,6 @@ export const hero = {
 export const trackerStory = {
   eyebrow: "Inside the tracker",
   title: ["Everything it needs,", "in 62 millimetres."],
-  text: "A threaded body carrying its own battery, a custom 8-layer PCB with sensors, a cap mount and a tuned LoRa + GPS antenna, sealed under a bark-tone cap.",
   parts: [
     { part: "body", label: "Threaded body" },
     { part: "battery", label: "Battery" },
@@ -54,10 +53,13 @@ export const trackerStory = {
     { part: "antenna", label: "LoRa + GPS antenna" },
     { part: "cap", label: "Bark-tone cap" },
   ],
+  hint: {
+    pointer: "Drag to turn it · Point at a part to name it",
+    touch: "Swipe to turn it · Tap a part to name it",
+  },
 } as const;
 
 export const problem = {
-  eyebrow: "The problem",
   title: ["Fifteen years to grow.", "One night to lose."],
   lead: "High-value trees are prime targets, and today’s protection can’t keep up.",
   points: [
@@ -81,18 +83,17 @@ export const problem = {
 };
 
 export const solution = {
-  eyebrow: "The solution",
-  title: ["Meet SHASTRA.", "Hidden in the trunk."],
-  lead: "A compact tracker installed into the tree trunk. Only a small bark-tone cap is visible at the surface.",
+  title: ["Small enough to hide.", "Smart enough to speak up."],
   features: [
     { icon: "lock", title: "Hard to spot", text: "Only a small bark-tone cap shows." },
     { icon: "pulse", title: "A heartbeat every minute", text: "Alerts if the tracker is tilted or tampered with." },
     { icon: "signal-off", title: "No phone signal needed", text: "Runs on its own network." },
   ] satisfies Feature[],
+  /** Captions of the narrow-screen stills (entering, installed), from the lead above. */
+  stills: ["Installed into the trunk", "Only a bark-tone cap shows"],
 };
 
 export const howItWorks = {
-  eyebrow: "How it works",
   title: ["From trunk to phone,", "every minute."],
   /**
    * The network, in order: the tree, the tracker screwed into its trunk, the
@@ -123,49 +124,10 @@ export const howItWorks = {
   note: "No phone signal needed at the tree. SHASTRA runs on its own network.",
 };
 
-type TrackerViewId = "side" | "inside" | "cap" | "exploded";
-
+/** The tracker's battery figure and specifications, after the solution's story. */
 export const tracker = {
-  eyebrow: "The tracker",
-  title: ["Small enough to hide.", "Smart enough to speak up."],
-  lead: "A threaded body that installs into the trunk, carrying its own battery, a custom 8-layer PCB, sensors and a tuned LoRa + GPS antenna beneath a bark-tone cap.",
-  components: [
-    "Threaded body",
-    "Battery",
-    "Custom 8-layer PCB",
-    "Tuned LoRa + GPS antenna",
-    "Cap mount",
-    "Bark-tone cap",
-  ],
-  /**
-   * Scroll-driven views of the official renders, in presentation order.
-   * Captions restate deck facts only (specs table and component labels).
-   */
-  views: [
-    {
-      id: "side",
-      label: "Side View",
-      caption: "A threaded body 62 mm long and Ø 18 mm, under a Ø 35 mm bark-tone cap.",
-    },
-    {
-      id: "inside",
-      label: "Inside",
-      caption: "The battery, custom 8-layer PCB and sensors are carried inside the threaded body.",
-    },
-    {
-      id: "cap",
-      label: "Cap & Antenna",
-      caption: "A tuned LoRa + GPS antenna sits beneath the bark-tone cap, at the surface.",
-    },
-    {
-      id: "exploded",
-      label: "Exploded View",
-      caption:
-        "A complete tracker in 62 mm: threaded body, battery, 8-layer PCB, cap mount, LoRa + GPS antenna and bark-tone cap.",
-    },
-  ] satisfies { id: TrackerViewId; label: string; caption: string }[],
-  /** Battery life is a target in the pitch deck; keep the qualifier. */
-  batteryHighlight: { value: "3+ years", label: "Battery life (target)" },
+  /** A target, not a measured result: the qualifier always shows with it. */
+  batteryHighlight: { label: "Battery life", value: "3+", unit: "years", qualifier: "Target" },
   specs: [
     { label: "Body", value: "62 mm long, Ø 18 mm" },
     { label: "Cap", value: "Ø 35 mm, 13 mm high" },
@@ -179,16 +141,14 @@ export const tracker = {
 };
 
 export const gateway = {
-  eyebrow: "The gateway",
   title: ["One tower,", "many farms protected."],
-  lead: "The main gateway sits about 35 ft up. It receives tracker heartbeats over LoRa and relays them to the cloud, and it can serve nearby farms through a shared gateway.",
-  /** The elevation: the gateway's height on its tower (deck: about 35 ft up). */
-  height: { value: "~35 ft", label: "Gateway height", scaleNote: "Person shown for scale." },
-  /** Parts named on the official head render; facts from the deck only. */
+  /** The drawing's dimension: the gateway's height on its tower (deck: about 35 ft up). */
+  height: { value: "~35 ft", label: "Gateway height, on its own tower" },
+  /** Named on the head's detail view, in its key order. Facts from the deck only. */
   parts: [
     {
       name: "Solar panel",
-      text: "Solar and battery, with about one week of backup without sun.",
+      text: "Solar and battery power, with about one week of backup without sun.",
     },
     {
       name: "Antennas",
@@ -196,15 +156,11 @@ export const gateway = {
     },
     {
       name: "Gateway enclosure",
-      text: "GPS, a 6-axis IMU and PIR sensors. It sends its own heartbeat every minute.",
+      text: "GPS, a 6-axis IMU and PIR sensors. Its own heartbeat every minute.",
     },
   ],
   /** One tower, many farms (deck: can serve nearby farms through a shared gateway). */
-  reach: {
-    title: "Shared by nearby farms",
-    text: "Trackers on neighbouring farms send their heartbeats to the same tower, so the farms share one gateway’s cost.",
-    caption: "Illustration. Farm layout and number are examples, not a coverage figure.",
-  },
+  reach: { title: "Shared by nearby farms" },
   specs: [
     { label: "Height", value: "About 35 ft up" },
     { label: "Radio", value: "LoRa" },
@@ -219,7 +175,6 @@ export const gateway = {
 };
 
 export const app = {
-  eyebrow: "The mobile app",
   title: ["Every tree,", "in your pocket."],
   features: [
     { icon: "grid", title: "All trees, one screen", text: "See every tree’s status at a glance." },
@@ -231,7 +186,6 @@ export const app = {
 };
 
 export const value = {
-  eyebrow: "Customer value",
   title: ["What SHASTRA", "gives you."],
   features: [
     { icon: "bell", title: "Know in time", text: "Your phone is alerted the moment something is wrong." },
@@ -242,7 +196,6 @@ export const value = {
 };
 
 export const audience = {
-  eyebrow: "Who it’s for",
   title: ["Built for", "high-value trees."],
   segments: [
     { name: "Sandalwood growers", primary: true },

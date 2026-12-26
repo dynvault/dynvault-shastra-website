@@ -1,211 +1,128 @@
 /* ==========================================================================
-   05 — The gateway. An emerald chapter in three movements:
-   scale (the tower as a measured elevation), detail (the head and its named
-   parts) and reach (one tower shared by nearby farms), then the specs.
-   Palette: a solid emerald ground; white for type and line work at
-   measured opacities; tangerine only for the measure's mark and the
-   travelling heartbeats.
+   The gateway, as a measured drawing on the mint-tinted ground: the tower
+   with its ~35 ft dimension, a detail view of its head in a white disc
+   keyed to the named parts, then the reach and the specs.
+   Palette: emerald line work at measured strengths, white for the detail
+   view, tangerine only for the gateway's point on the dimension (decorative,
+   never text: 2.2:1 on white).
    ========================================================================== */
 
 .section {
-  --line: color-mix(in srgb, var(--color-white) 22%, transparent);
-  --line-faint: color-mix(in srgb, var(--color-white) 10%, transparent);
-  --ink-soft: var(--color-on-emerald-secondary);
+  --line: color-mix(in srgb, var(--color-emerald) 20%, transparent);
+  --line-faint: color-mix(in srgb, var(--color-emerald) 10%, transparent);
+  --ink-soft: var(--color-text-secondary);
   position: relative;
   padding-block: var(--section-space);
   overflow-x: clip;
-  color: var(--color-white);
-  /* Solid emerald: a clean chapter with crisp edges, no gradient. */
-  background: var(--color-emerald);
+  color: var(--color-emerald);
+  background: var(--mint-tint);
 }
 
-/* --- Movement 1: scale ------------------------------------------------------ */
+/* --- Intro, drawing and key ------------------------------------------------- */
 
-.scale {
+.layout {
   display: grid;
   gap: var(--space-12);
 }
 
 .intro {
   display: grid;
-  align-content: start;
   gap: var(--space-6);
 }
 
-.label {
-  color: var(--ink-soft);
-}
-
 .title {
-  font-size: clamp(2.5rem, 1.4rem + 3.6vw, 5rem);
-  font-weight: 600;
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
+  font-size: var(--text-h2);
 }
 
 .titleLine {
   display: block;
+  text-wrap: balance;
 }
 
 .titleSoft {
   color: var(--ink-soft);
 }
 
-.lead {
-  max-width: 30rem;
-  font-size: var(--text-lead);
-  line-height: 1.55;
-  color: var(--ink-soft);
-}
-
-/* The elevation: the tower, a measure from the ground to the gateway, a
-   person at the foot for scale, and the ground line. Fractions (--ground,
-   --gateway, --person) are measured on the render and set inline. */
-.elevation {
-  --h: clamp(30rem, 120vw, 40rem);
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  column-gap: clamp(var(--space-6), 4vw, var(--space-12));
+/* The drawing: one coordinate box (1000 × 640); the SVG line work and the
+   positioned images share it, so everything scales together. */
+.drawing {
+  position: relative;
+  aspect-ratio: 1000 / 640;
   margin: 0;
 }
 
-.drawing {
-  position: relative;
-  width: calc(var(--h) * 0.3);
-  height: var(--h);
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ground {
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.dimension line {
+  stroke: color-mix(in srgb, var(--color-emerald) 45%, transparent);
+  stroke-width: 1.5;
+}
+
+.dimensionLabel {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  fill: var(--color-emerald);
+}
+
+.gatewayDot {
+  fill: var(--color-tangerine);
+}
+
+.tangent {
+  stroke: color-mix(in srgb, var(--color-emerald) 32%, transparent);
+  stroke-width: 1.25;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.markCircle {
+  fill: none;
+  stroke: var(--color-emerald);
+  stroke-width: 1.5;
 }
 
 .tower {
   position: absolute;
-  inset: 0 0 0 auto;
-  width: calc(var(--h) * 0.171);
 }
 
 .tower img {
   object-fit: contain;
-  object-position: bottom;
 }
 
-.measure {
+/* The detail view: the head, close up, in a white disc. */
+.disc {
   position: absolute;
-  left: 0;
-  top: calc(var(--gateway) * 100%);
-  bottom: calc((1 - var(--ground)) * 100%);
-  width: 1rem;
-}
-
-.measureLine {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: var(--line);
-  transform-origin: bottom;
-}
-
-.tick {
-  position: absolute;
-  left: 0;
-  bottom: calc(var(--at) * 100%);
-  width: 100%;
-  height: 1px;
-  background: var(--line);
-}
-
-.tick:first-of-type,
-.tick:last-of-type {
-  background: var(--color-white);
-}
-
-/* The gateway's height on the tower: a tangerine point, ringed. */
-.gatewayMark {
-  position: absolute;
-  left: 0.5rem;
-  top: calc(var(--gateway) * 100%);
-  width: 9px;
-  height: 9px;
-  margin: -4.5px 0 0 -4.5px;
+  overflow: hidden;
   border-radius: 50%;
-  background: var(--color-tangerine);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-tangerine) 25%, transparent);
+  background: var(--color-white);
+  box-shadow: 0 0 0 1.5px var(--color-emerald);
 }
 
-/* A person (≈ 1.7 m) at the foot, at true scale against the ~35 ft. */
-.person {
+/* The whole head, contained in the disc's middle 92% (see onDisc in the
+   drawing); the disc clips it to the circle. */
+.discImage {
   position: absolute;
-  bottom: calc((1 - var(--ground)) * 100%);
-  left: 1.75rem;
-  height: calc(var(--person) * 100%);
-  width: auto;
-  fill: color-mix(in srgb, var(--color-white) 55%, transparent);
+  inset: 4%;
 }
 
-.ground {
-  position: absolute;
-  left: -0.5rem;
-  right: -1.5rem;
-  bottom: calc((1 - var(--ground)) * 100%);
-  height: 1px;
-  background: var(--line);
+.discImage img {
+  object-fit: contain;
 }
 
-.heightCaption {
-  display: grid;
-  gap: var(--space-1);
-  align-content: start;
-  /* As a drawing labels a dimension: at the middle of the measure. */
-  margin-top: calc(var(--h) * (var(--gateway) + var(--ground)) / 2 - 4rem);
-}
-
-.heightValue {
-  font-family: var(--font-display);
-  font-size: clamp(3.5rem, 2rem + 6vw, 7.5rem);
-  font-weight: 600;
-  line-height: 0.9;
-  letter-spacing: -0.045em;
-}
-
-.heightLabel {
-  margin-top: var(--space-3);
-  font-size: var(--text-label);
-  font-weight: 600;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--color-tangerine);
-}
-
-.heightNote {
-  font-size: var(--text-small);
-  color: var(--ink-soft);
-}
-
-/* --- Movement 2: detail ------------------------------------------------------ */
-
-.detail {
-  display: grid;
-  gap: var(--space-10);
-  margin-top: clamp(var(--space-20), 10vw, var(--space-32));
-}
-
-.head {
-  margin: 0;
-}
-
-.headImage {
-  position: relative;
-  max-width: 34rem;
-  margin-inline: auto;
-}
-
-.headImage img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-/* Numbered points on the named parts. */
+/* Keys on the named parts: an emerald point, ringed in white. */
 .marker {
   position: absolute;
   display: grid;
@@ -214,16 +131,77 @@
   height: 1.75rem;
   margin: -0.875rem 0 0 -0.875rem;
   border-radius: 50%;
-  background: var(--color-white);
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-white) 18%, transparent);
-  font-size: 0.75rem;
+  background: var(--color-emerald);
+  box-shadow: 0 0 0 3px var(--color-white);
+  font-size: var(--text-label);
   font-weight: 700;
-  color: var(--color-emerald);
+  color: var(--color-white);
+}
+
+/* The one moment: as the drawing arrives, the tangents run out from the
+   tower's head, the detail view opens and its keys follow. Armed by JS, so
+   without it (or with reduced motion) the drawing is simply complete. */
+@media (prefers-reduced-motion: no-preference) {
+  .drawing[data-armed] .tangent {
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 900ms var(--ease-out);
+  }
+
+  .drawing[data-armed] .disc {
+    opacity: 0;
+    transform: scale(0.94);
+    transition:
+      opacity 700ms var(--ease-out) 450ms,
+      transform 900ms var(--ease-out) 450ms;
+  }
+
+  .drawing[data-armed] .marker {
+    opacity: 0;
+    transform: scale(0.6);
+    transition:
+      opacity 300ms ease,
+      transform 400ms var(--ease-out);
+    transition-delay: calc(1000ms + var(--i) * 120ms);
+  }
+
+  .drawing[data-shown] .tangent {
+    stroke-dashoffset: 0;
+  }
+
+  .drawing[data-shown] .disc,
+  .drawing[data-shown] .marker {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The key: the height, then the parts keyed to the detail view. */
+.key {
+  display: grid;
+  gap: var(--space-8);
+  align-content: center;
+}
+
+.height {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.heightValue {
+  font-family: var(--font-display);
+  font-size: var(--text-figure);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: var(--tracking-display);
+}
+
+.heightLabel {
+  font-size: var(--text-small);
+  color: var(--ink-soft);
 }
 
 .parts {
   display: grid;
-  align-content: center;
   margin: 0;
   border-top: 1px solid var(--line);
 }
@@ -231,9 +209,9 @@
 .part {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  column-gap: var(--space-5);
+  column-gap: var(--space-4);
   row-gap: var(--space-1);
-  padding-block: var(--space-6);
+  padding-block: var(--space-5);
   border-bottom: 1px solid var(--line);
 }
 
@@ -243,10 +221,11 @@
   place-items: center;
   width: 1.75rem;
   height: 1.75rem;
-  border: 1px solid var(--line);
   border-radius: 50%;
-  font-size: 0.75rem;
+  background: var(--color-emerald);
+  font-size: var(--text-label);
   font-weight: 700;
+  color: var(--color-white);
 }
 
 .partName {
@@ -259,175 +238,202 @@
   color: var(--ink-soft);
 }
 
-/* --- Movement 3: reach -------------------------------------------------------- */
+/* The height is the drawing's own dimension label; on a phone that label
+   would be too small to read, so the figure stands in the key instead. */
+@media (max-width: 639px) {
+  .dimensionLabel {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .height {
+    display: none;
+  }
+}
+
+/* --- Reach: the real tower among the farms that share it -------------------- */
 
 .reach {
   display: grid;
-  gap: var(--space-10);
-  align-items: center;
-  margin-top: clamp(var(--space-20), 10vw, var(--space-32));
+  gap: clamp(var(--space-6), 4vw, var(--space-12));
+  margin-top: clamp(var(--space-24), 12vw, var(--space-32));
 }
 
-.reachCopy {
-  display: grid;
-  gap: var(--space-4);
-}
-
+/* Centred over the scene, which is symmetrical about the tower. */
 .reachTitle {
-  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
-  letter-spacing: var(--tracking-heading);
+  justify-self: center;
+  max-width: 14ch;
+  font-size: var(--text-h2);
+  text-align: center;
+  text-wrap: balance;
 }
 
-.reachText {
-  max-width: 28rem;
-  font-size: var(--text-lead);
-  line-height: 1.55;
-  color: var(--ink-soft);
+/* The scene: one coordinate box (1600 × 640) shared by the ground, the
+   positioned renders and the heartbeat lines. On a phone it is shown wider
+   than the screen, centred on the tower, so the trees keep a readable size. */
+/* Clips the phone's wider-than-screen scene, so it never widens the column. */
+.sceneWrap {
+  min-width: 0;
+  overflow: clip;
+  overflow-clip-margin: 2rem;
 }
 
-.reachCaption {
-  max-width: 28rem;
-  font-size: var(--text-small);
-  color: color-mix(in srgb, var(--color-white) 55%, transparent);
+.scene {
+  position: relative;
+  aspect-ratio: 1600 / 640;
 }
 
-.plan {
+.sceneGround,
+.sceneLinks {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-width: 36rem;
-  margin-inline: auto;
+  height: 100%;
   overflow: visible;
 }
 
-.planRing,
-.planRingFar {
+.sceneLinks {
+  z-index: 1000;
+}
+
+/* Each farm's field: a quiet patch of ground with a faint boundary. */
+.field {
+  fill: color-mix(in srgb, var(--color-mint) 38%, var(--color-white));
+  stroke: color-mix(in srgb, var(--color-emerald) 16%, transparent);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 5;
+}
+
+.towerShadow {
+  fill: color-mix(in srgb, var(--color-emerald) 14%, transparent);
+}
+
+.sceneItem {
+  position: absolute;
+}
+
+.sceneItem img {
+  object-fit: contain;
+}
+
+.sceneItem[data-flip] {
+  transform: scaleX(-1);
+}
+
+/* Distance: the far farms a little paler and softer, as a real view is. */
+.sceneItem[data-far] {
+  filter: saturate(0.82) brightness(1.06) contrast(0.92);
+}
+
+/* A heartbeat's route from a farm to the gateway, and the beat along it. */
+.link {
   fill: none;
-  stroke: var(--line-faint);
-  stroke-dasharray: 2 6;
+  stroke: color-mix(in srgb, var(--color-emerald) 30%, transparent);
+  stroke-width: 1.25;
 }
 
-.planRingFar {
-  stroke: color-mix(in srgb, var(--color-white) 6%, transparent);
-}
-
-.planLink {
-  stroke: var(--line-faint);
-  stroke-width: 1;
-}
-
-.planFarm {
-  fill: color-mix(in srgb, var(--color-white) 4%, transparent);
-  stroke: var(--line);
-  stroke-width: 1;
-  stroke-linejoin: round;
-}
-
-.planTree {
-  fill: color-mix(in srgb, var(--color-white) 42%, transparent);
-}
-
-.planBeat {
-  fill: var(--color-tangerine);
-  visibility: hidden;
-}
-
-.planAck {
+.beat {
   fill: none;
   stroke: var(--color-tangerine);
-  stroke-width: 1.5;
-  visibility: hidden;
-}
-
-.planTower circle {
-  fill: var(--color-white);
-}
-
-.planTower path {
-  fill: none;
-  stroke: var(--color-emerald);
-  stroke-width: 2.2;
+  stroke-width: 2.5;
   stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke-dasharray: 6 94;
+  stroke-dashoffset: 100;
+  opacity: 0;
+}
+
+.source {
+  fill: var(--color-white);
+  stroke: var(--color-emerald);
+  stroke-width: 1.5;
+}
+
+.head {
+  fill: var(--color-tangerine);
+}
+
+.headRing {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-tangerine) 45%, transparent);
+  stroke-width: 1.5;
+}
+
+/* The beats travel in turn, farm by farm, and the gateway acknowledges. */
+@media (prefers-reduced-motion: no-preference) {
+  .beat {
+    animation: beat 4.8s var(--ease-out) infinite;
+    animation-delay: calc(var(--i) * 1.2s);
+  }
+
+  .headRing {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ack 1.2s ease-out infinite;
+  }
+}
+
+@keyframes beat {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  22% {
+    stroke-dashoffset: 6;
+    opacity: 1;
+  }
+  25%,
+  100% {
+    stroke-dashoffset: 6;
+    opacity: 0;
+  }
+}
+
+@keyframes ack {
+  0% {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* Narrower screens: the scene runs wider than the screen, centred on the
+   tower, so the trees keep a readable size; the outer farms fall off the
+   edges rather than shrinking. */
+@media (max-width: 959px) {
+  .scene {
+    width: 130%;
+    margin-left: -15%;
+  }
+}
+
+@media (max-width: 639px) {
+  .scene {
+    width: 175%;
+    margin-left: -37.5%;
+  }
 }
 
 /* --- Specifications ----------------------------------------------------------- */
 
 .specs {
-  display: grid;
-  gap: var(--space-6);
   margin-top: clamp(var(--space-20), 9vw, var(--space-24));
-}
-
-.specsTitle {
-  font-family: var(--font-body);
-  font-size: var(--text-label);
-  font-weight: 600;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-
-.specList {
-  display: grid;
-  /* Two columns even on a phone; more as the width allows. */
-  grid-template-columns: repeat(auto-fill, minmax(min(46%, 12.5rem), 1fr));
-  column-gap: var(--space-4);
-  margin: 0;
-  border-top: 1px solid var(--line);
-}
-
-.spec {
-  display: grid;
-  gap: var(--space-1);
-  padding: var(--space-5) var(--space-4) var(--space-5) 0;
-  border-bottom: 1px solid var(--line-faint);
-}
-
-.specLabel {
-  font-size: var(--text-small);
-  color: var(--ink-soft);
-}
-
-.specValue {
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
 }
 
 /* --- Desktop ------------------------------------------------------------------ */
 
 @media (min-width: 960px) {
-  .scale {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    column-gap: clamp(var(--space-12), 6vw, var(--space-24));
+  .layout {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    column-gap: clamp(var(--space-10), 5vw, var(--space-20));
+    row-gap: var(--space-16);
   }
 
-  .elevation {
-    /* The whole elevation fits one screen: ground, person, tower and height. */
-    --h: clamp(30rem, calc(100svh - var(--header-height) - 8rem), 46rem);
-    justify-self: center;
+  .intro {
+    grid-column: 1 / -1;
   }
 
-  .detail {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    align-items: center;
-    column-gap: clamp(var(--space-12), 6vw, var(--space-24));
-  }
-
-  .reach {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    column-gap: clamp(var(--space-12), 6vw, var(--space-24));
-  }
-
-  .plan {
-    max-width: 40rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .planBeat,
-  .planAck {
-    display: none;
-  }
 }

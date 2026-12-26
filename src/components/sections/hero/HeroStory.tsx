@@ -3,15 +3,16 @@
 import Image from "next/image";
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { preload } from "react-dom";
-import { clearSceneCaches, ModelBoundary, supportsWebGL } from "@/components/three/ModelBoundary";
+import { clearSceneCaches, ModelBoundary } from "@/components/three/ModelBoundary";
 import type { CalloutListener } from "@/components/three/TrackerModel";
 import { markHeroSettled } from "@/components/three/sceneQueue";
-import { BARK_TEXTURE_URL, createStory, TRACKER_MODEL_URL } from "@/components/three/tracker.config";
+import { BARK_TEXTURE_URL, createStory, TRACKER_MODEL_URL, type TrackerPart } from "@/components/three/tracker.config";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { HeartbeatLine } from "@/components/ui/HeartbeatLine";
 import { media } from "@/content/media";
 import { hero, trackerStory } from "@/content/product";
 import { site } from "@/content/site";
+import { IMMERSIVE_MEDIA, isImmersive, useImmersive } from "@/lib/experience";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import styles from "./HeroStory.module.css";
 import { PartCallouts } from "./PartCallouts";
@@ -34,17 +35,16 @@ function subscribeMotion(onChange: () => void) {
 }
 const motionAllowed = () => window.matchMedia(MOTION_OK).matches;
 
-let webglSupport: boolean | undefined;
 const noSubscription = () => () => {};
-const webglAvailable = () => (webglSupport ??= supportsWebGL());
 const onServer = () => false;
 const onClient = () => true;
 
 // Start fetching the 3D chunk as soon as this module runs in the browser,
 // rather than when hydration first renders the canvas: on slow devices that
 // is over a second later. Fire-and-forget (the canvas renders through lazy()
-// as before, reusing the same request), and only where WebGL works.
-if (typeof window !== "undefined" && webglAvailable()) void loadTrackerCanvas().catch(() => {});
+// as before, reusing the same request), and only for the 3D experience:
+// phones never download three.js.
+if (typeof window !== "undefined" && isImmersive()) void loadTrackerCanvas().catch(() => {});
 
 /**
  * How long the hero waits for the first 3D frame before showing the official
@@ -53,8 +53,14 @@ if (typeof window !== "undefined" && webglAvailable()) void loadTrackerCanvas().
  */
 const MODEL_TIMEOUT_MS = 8000;
 
+/** The load entrance plays only if the page is interactive this soon after navigation. */
+const ENTRANCE_WINDOW_MS = 1000;
+
 /** Which product visual the hero is showing. */
 type VisualState = "pending" | "model" | "fallback";
+
+/** Parts the visitor can inspect: the ones with a name to show. */
+const PICKABLE_PARTS: ReadonlySet<TrackerPart> = new Set(trackerStory.parts.map(({ part }) => part));
 
 /**
  * The v2 hero (1cc886c): an emerald stage where the real tracker turns, then
@@ -65,9 +71,9 @@ export function HeroStory() {
   const root = useRef<HTMLElement>(null);
   const story = useRef(createStory());
   const callouts = useRef<CalloutListener | null>(null);
-  // Server render assumes no motion and no WebGL; the client upgrades after hydration.
+  // Server render assumes no motion and no 3D; wide screens with WebGL upgrade after hydration.
   const animate = useSyncExternalStore(subscribeMotion, motionAllowed, onServer);
-  const use3D = useSyncExternalStore(noSubscription, webglAvailable, onServer);
+  const use3D = useImmersive();
   const hydrated = useSyncExternalStore(noSubscription, onClient, onServer);
   const [modelReady, setModelReady] = useState(false);
   const [modelFailed, setModelFailed] = useState(false);
@@ -80,12 +86,16 @@ export function HeroStory() {
   if (modelReady) visualState = "model";
   else if (hydrated && (!use3D || modelFailed || timedOut)) visualState = "fallback";
 
-  // Start the hero model and its cap texture with the HTML instead of after
-  // the lazy three.js chunk (and the texture after the model). Both are
+  // Start the hero model and its cap texture alongside the lazy three.js
+  // chunk instead of after it (and the texture after the model). Both are
   // fetched by three's loaders as same-origin CORS fetches, matched here, so
-  // the preloaded responses are reused, not fetched again.
-  preload(TRACKER_MODEL_URL, { as: "fetch", crossOrigin: "anonymous", type: "model/gltf-binary" });
-  preload(BARK_TEXTURE_URL, { as: "fetch", crossOrigin: "anonymous", type: "image/webp" });
+  // the preloaded responses are reused, not fetched again. Client-side and
+  // only for the 3D experience: in the server HTML these made every phone
+  // download the model it never shows.
+  if (use3D) {
+    preload(TRACKER_MODEL_URL, { as: "fetch", crossOrigin: "anonymous", type: "model/gltf-binary" });
+    preload(BARK_TEXTURE_URL, { as: "fetch", crossOrigin: "anonymous", type: "image/webp" });
+  }
 
   // Once the hero shows its model (or its fallback), other 3D work may start.
   useEffect(() => {
@@ -101,11 +111,15 @@ export function HeroStory() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
-        const q = gsap.utils.selector(root);
 
-        // Entrance on load.
-        gsap.from(q("[data-intro-item]"), {
+      // Entrance on load, only while the page is still arriving. Later (a
+      // slow phone hydrates seconds after the first paint) it would hide the
+      // headline the visitor is already reading and fade it in again.
+      // GSAP rather than CSS: the hero pin moves the stage into its spacer on
+      // every ScrollTrigger refresh, which restarts CSS animations.
+      mm.add(MOTION_OK, () => {
+        if (performance.now() > ENTRANCE_WINDOW_MS) return;
+        gsap.from(gsap.utils.selector(root)("[data-intro-item]"), {
           y: 36,
           autoAlpha: 0,
           duration: 1.1,
@@ -113,6 +127,12 @@ export function HeroStory() {
           stagger: 0.08,
           delay: 0.1,
         });
+      });
+
+      // The pinned story is for wide screens; narrow ones read the hero as a
+      // composed page.
+      mm.add(`${MOTION_OK} and ${IMMERSIVE_MEDIA}`, () => {
+        const q = gsap.utils.selector(root);
 
         // Pinned scroll story: the tracker turns, then separates into parts.
         const timeline = gsap.timeline({
@@ -137,13 +157,14 @@ export function HeroStory() {
           .to(q('[data-fallback="intro"]'), { autoAlpha: 0, duration: 0.14 }, 0.22)
           .fromTo(q('[data-fallback="inside"]'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.16 }, 0.34)
           .fromTo(q("[data-label]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08, stagger: 0.03 }, 0.52)
+          .fromTo(q("[data-hint]"), { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.1 }, 0.7)
           .to({}, { duration: 0.2 });
 
         // The callouts belong to the pinned exploded view only. They fade out
         // over the first stretch after the pin releases, before the canvas
         // stops repositioning them, and come back when scrolling up into the
         // pin. Scrubbed, so it reverses.
-        gsap.to(q("[data-callouts]"), {
+        gsap.to(q("[data-callouts], [data-hint]"), {
           autoAlpha: 0,
           ease: "none",
           scrollTrigger: { trigger: root.current, start: "bottom bottom", end: "bottom 90%", scrub: true },
@@ -184,7 +205,7 @@ export function HeroStory() {
                   src={media.trackerHero.src}
                   alt={media.trackerHero.alt}
                   fill
-                  sizes="(min-width: 900px) 40vw, 80vw"
+                  sizes="(min-width: 960px) 40vw, 100vw"
                   loading="eager"
                 />
               </div>
@@ -195,7 +216,6 @@ export function HeroStory() {
                   alt={media.trackerExploded.alt}
                   fill
                   sizes="90vw"
-                  loading="eager"
                 />
               </div>
             </div>
@@ -216,6 +236,7 @@ export function HeroStory() {
                     story={story}
                     callouts={callouts}
                     animate={animate}
+                    pickable={PICKABLE_PARTS}
                     onReady={() => setModelReady(true)}
                   />
                 </Suspense>
@@ -258,12 +279,27 @@ export function HeroStory() {
             <h2 className={styles.insideTitle}>
               {insideFirst} <span className={styles.accent}>{insideSecond}</span>
             </h2>
-            <p className={styles.insideText}>{trackerStory.text}</p>
+            {/* Narrow screens: the official exploded render, in the flow under its heading. */}
+            <div className={styles.insideFigure}>
+              <Image
+                src={media.trackerExploded.src}
+                width={media.trackerExploded.width}
+                height={media.trackerExploded.height}
+                alt={media.trackerExploded.alt}
+                sizes="100vw"
+              />
+            </div>
           </div>
 
           {/* Always rendered so the scroll timeline can target them; shown only
               once the 3D model is positioning them. */}
           <PartCallouts parts={trackerStory.parts} listenerRef={callouts} ready={modelReady && animate} />
+
+          {/* How to inspect the exploded tracker; shown with its labels. */}
+          <p className={styles.hint} data-hint="" data-ready={(modelReady && animate) || undefined} aria-hidden="true">
+            <span className={styles.hintPointer}>{trackerStory.hint.pointer}</span>
+            <span className={styles.hintTouch}>{trackerStory.hint.touch}</span>
+          </p>
 
           <p className={styles.cue} data-cue="" aria-hidden="true">
             <span>Scroll to look inside</span>

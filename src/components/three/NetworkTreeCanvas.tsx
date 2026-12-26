@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useThree } from "@react-three/fiber";
-import { Suspense, useLayoutEffect, useRef, type RefObject } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
 import { Daylight, DaylightEnvironment, SUN_POSITION } from "./Daylight";
 import { TRUNK_CENTER } from "./install.config";
@@ -9,8 +9,12 @@ import { Prewarm } from "./Prewarm";
 import { networkTreeFrame } from "./tree/networkTree.framing";
 import { SandalwoodTree } from "./tree/SandalwoodTree";
 
+/** One rendered frame of the scene, as an image, and the CSS size it was drawn at. */
+export type TreeSnapshot = { url: string; width: number; height: number };
+
 type NetworkTreeCanvasProps = {
-  onReady?: () => void;
+  /** Receives the frame once the scene has drawn; the caller may then unmount the canvas. */
+  onSnapshot: (snapshot: TreeSnapshot) => void;
   className?: string;
 };
 
@@ -69,17 +73,44 @@ function Framing({ sun }: { sun: RefObject<THREE.DirectionalLight | null> }) {
 }
 
 /**
- * The How it works diagram's tree: the Solution section's 3D tree (the same
- * model, materials and light), seen whole, from its soil to its crown. It renders on demand: once when ready, and on resize.
+ * Draws the warmed scene once more and keeps that frame. Drawn and read in
+ * the same task, so the drawing buffer still holds it (toBlob copies the
+ * pixels at the call).
  */
-export default function NetworkTreeCanvas({ onReady, className }: NetworkTreeCanvasProps) {
+function Capture({ ready, onSnapshot }: { ready: boolean; onSnapshot: (snapshot: TreeSnapshot) => void }) {
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  const camera = useThree((state) => state.camera);
+  const size = useThree((state) => state.size);
+  const done = useRef(false);
+
+  useEffect(() => {
+    if (!ready || done.current || size.width === 0) return;
+    done.current = true;
+    gl.render(scene, camera);
+    gl.domElement.toBlob((blob) => {
+      if (blob) onSnapshot({ url: URL.createObjectURL(blob), width: size.width, height: size.height });
+    }, "image/png");
+  }, [ready, gl, scene, camera, size, onSnapshot]);
+
+  return null;
+}
+
+/**
+ * The How it works diagram's tree: the Solution section's 3D tree (the same
+ * model, materials and light), seen whole, from its soil to its crown. It
+ * renders on demand, hands one frame to `onSnapshot` and is then unmounted
+ * by NetworkTree, which releases its WebGL context.
+ */
+export default function NetworkTreeCanvas({ onSnapshot, className }: NetworkTreeCanvasProps) {
   const sun = useRef<THREE.DirectionalLight>(null);
+  const [ready, setReady] = useState(false);
 
   return (
     <div className={className}>
       <Canvas
         frameloop="demand"
-        dpr={[1, 2]}
+        dpr={[1, 1.75]}
         shadows="variance"
         camera={{ fov: FOV, position: [0, 0, 400] }}
         gl={{ antialias: true, alpha: true }}
@@ -88,10 +119,11 @@ export default function NetworkTreeCanvas({ onReady, className }: NetworkTreeCan
         <Daylight sun={sun} shadow={SHADOW} />
         <Framing sun={sun} />
         <Suspense fallback={null}>
-          <Prewarm onReady={onReady}>
+          <Prewarm onReady={() => setReady(true)}>
             <SandalwoodTree />
           </Prewarm>
           <DaylightEnvironment />
+          <Capture ready={ready} onSnapshot={onSnapshot} />
         </Suspense>
       </Canvas>
     </div>

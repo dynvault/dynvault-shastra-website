@@ -42,10 +42,7 @@
 }
 
 .title {
-  font-size: clamp(2.25rem, 1.4rem + 2.8vw, 4rem);
-  font-weight: 600;
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
+  font-size: var(--text-h2);
 }
 
 .titleLine {
@@ -126,6 +123,15 @@
   opacity: 1;
 }
 
+/* The live scene while it renders its one frame: drawn at the tree's size,
+   never seen (its frame is shown as an image, then the scene unmounts). */
+.treeRender {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .tree[data-ready] .treePoster {
   visibility: hidden;
   transition: visibility 0s linear 400ms;
@@ -174,8 +180,10 @@
   color: var(--color-text-secondary);
 }
 
+/* Tangerine on white is 2.2:1, decorative only (DESIGN.md §3): the number
+   is emerald text, and the dash beside it carries the tangerine accent. */
 .index {
-  color: var(--color-tangerine);
+  color: var(--color-emerald);
 }
 
 .dash {
@@ -184,8 +192,7 @@
   height: 1px;
   margin: 0 0.5rem;
   vertical-align: middle;
-  background: currentColor;
-  opacity: 0.5;
+  background: var(--color-tangerine);
 }
 
 .name {
@@ -358,7 +365,8 @@
   }
 
   .title {
-    font-size: clamp(2rem, 3.7cqw, 4.5rem);
+    /* The diagram fits one screen: the headline scales with it, never past h2. */
+    font-size: clamp(2rem, 3.7cqw, 4rem);
   }
 
   .note {

@@ -7,7 +7,6 @@ import { HowItWorks } from "@/components/sections/how-it-works/HowItWorks";
 import { MobileApp } from "@/components/sections/MobileApp";
 import { Problem } from "@/components/sections/Problem";
 import { Solution } from "@/components/sections/Solution";
-import { TrackerShowcase } from "@/components/sections/tracker/TrackerShowcase";
 
 export default function HomePage() {
   return (
@@ -16,7 +15,6 @@ export default function HomePage() {
       <Problem />
       <Solution />
       <HowItWorks />
-      <TrackerShowcase />
       <GatewayShowcase />
       <MobileApp />
       <CustomerValue />

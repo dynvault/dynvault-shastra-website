@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Installation stage — "Meet SHASTRA. Hidden in the trunk."
+   Installation stage — "Small enough to hide. Smart enough to speak up."
 
    Wide screens (≥ 960 px, landscape): one two-column composition. The copy
    (chapter, headline, description, benefits) holds the left; the standing
@@ -158,17 +158,24 @@
    Story mode
    ========================================================================== */
 
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (min-width: 960px) {
   :global(html.js) .stage {
     height: 100svh;
     min-height: 34rem;
   }
+
+  /* The close-up trunk runs off the stage's lower edge as the pin releases:
+     dissolve it into the page rather than cutting it. The cap and the tree's
+     ground sit above this band. */
+  :global(html.js) .scene {
+    mask-image: linear-gradient(to bottom, #000 90%, transparent);
+  }
 }
 
-/* Portrait: the intro holds the top on clean white; the scene fills the
-   space below it (from --copy-bottom, measured in JS), its upper edge fading
-   into the page so the canopy dissolves rather than being cut. */
-@media (max-aspect-ratio: 1/1), (max-width: 959px) {
+/* Portrait wide screens: the intro holds the top on clean white; the scene
+   fills the space below it (from --copy-bottom, measured in JS), its upper
+   edge fading into the page so the canopy dissolves rather than being cut. */
+@media (min-width: 960px) and (max-aspect-ratio: 1/1) {
   .stage {
     --bark-left: 56%;
   }
@@ -180,5 +187,79 @@
 
   .fallbackTracker {
     top: 50%;
+  }
+}
+
+/* ==========================================================================
+   Narrow screens (< 960 px): no 3D, no pin. The intro, then stills of the
+   same tree in the page flow: the whole tree, then a pair of trunk
+   close-ups (the tracker entering, then installed), then the benefits.
+   ========================================================================== */
+
+.stills {
+  display: none;
+}
+
+@media (max-width: 959px) {
+  .stage {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    overflow: visible;
+  }
+
+  .overlay {
+    order: 1;
+    height: auto;
+    padding-top: var(--section-space);
+  }
+
+  .visual {
+    position: relative;
+    inset: auto;
+    order: 2;
+  }
+
+  .scene {
+    display: none;
+  }
+
+  .stills {
+    display: grid;
+    gap: var(--space-6);
+    padding: var(--space-8) var(--page-gutter) 0;
+  }
+
+  .stillTree {
+    margin-inline: calc(var(--page-gutter) * -1);
+  }
+
+  .stills img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .stillPair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+
+  .stillClose {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .stillClose img {
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+  }
+
+  .stillCaption {
+    font-size: var(--text-small);
+    line-height: 1.4;
+    color: var(--color-text-secondary);
   }
 }

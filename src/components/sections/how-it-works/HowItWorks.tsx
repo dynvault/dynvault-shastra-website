@@ -1,7 +1,6 @@
-import { ChapterLabel, headingId } from "@/components/ui/Section";
+import { headingId } from "@/components/ui/Section";
 import { Icon } from "@/components/ui/Icon";
 import { howItWorks } from "@/content/product";
-import { chapters } from "@/content/site";
 import styles from "./HowItWorks.module.css";
 import { NetworkStory } from "./NetworkStory";
 
@@ -22,7 +21,6 @@ export function HowItWorks() {
         steps={howItWorks.steps}
         heading={
           <header className={styles.heading}>
-            <ChapterLabel index={chapters.howItWorks}>{howItWorks.eyebrow}</ChapterLabel>
             <h2 id={headingId(SECTION_ID)} className={styles.title}>
               <span className={styles.titleLine}>{first}</span>{" "}
               <span className={`${styles.titleLine} ${styles.titleSoft}`}>{second}</span>

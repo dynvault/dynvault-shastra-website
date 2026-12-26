@@ -62,7 +62,7 @@
 /* Two lines, as written: "Protecting what takes / decades to grow."
    Each line holds together from tablet up; phones may wrap within a line. */
 .title {
-  font-size: clamp(2.6rem, 0.9rem + 6.4vw, 6.75rem);
+  font-size: var(--text-statement);
   font-weight: 600;
   line-height: 0.94;
   letter-spacing: -0.045em;
@@ -165,7 +165,49 @@
   transform: translateY(-3px);
 }
 
-.copyright {
+/* Email and phone: the footer's actions, set as type rather than buttons. */
+.channels {
+  display: grid;
+  gap: var(--space-5);
+  font-style: normal;
+}
+
+.channel {
+  display: grid;
+  gap: var(--space-1);
+  justify-self: start;
+  padding-block: var(--space-1);
+  text-decoration: none;
+  color: var(--color-white);
+}
+
+.channelLabel {
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-on-emerald-secondary);
+}
+
+.channelValue {
+  font-family: var(--font-display);
+  font-size: clamp(1.125rem, 0.95rem + 0.8vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  background: linear-gradient(var(--color-tangerine), var(--color-tangerine)) 0 100% / 0 1px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size var(--duration-base) var(--ease-out);
+}
+
+.channel:hover .channelValue,
+.channel:focus-visible .channelValue {
+  background-size: 100% 1px;
+}
+
+.legal {
+  display: grid;
+  gap: var(--space-1);
   margin-top: var(--space-8);
   font-size: var(--text-label);
   letter-spacing: 0.01em;
@@ -218,6 +260,20 @@
 }
 
 /* --- Desktop: message on the left, the mark holding the right ------------------- */
+
+@media (min-width: 640px) {
+  .channels {
+    grid-auto-flow: column;
+    justify-content: start;
+    column-gap: clamp(var(--space-8), 4vw, var(--space-16));
+  }
+
+  .legal {
+    grid-auto-flow: column;
+    justify-content: space-between;
+    column-gap: var(--space-8);
+  }
+}
 
 @media (min-width: 1024px) {
   .reach {

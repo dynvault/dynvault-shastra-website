@@ -42,17 +42,24 @@ export const media = {
     height: 862,
     alt: "Exploded view of the SHASTRA tracker with its internal components laid out in a line.",
   },
-  trackerCutaway: {
-    src: "/assets/tracker/tracker-cutaway.webp",
-    width: 944,
-    height: 1600,
-    alt: "Cutaway of the SHASTRA tracker revealing the electronics inside the threaded body.",
+  /** Narrow-screen stills of the Solution's 3D scene (scripts/solution-stills.mjs). */
+  solutionTree: {
+    src: "/assets/images/solution-tree.webp",
+    width: 1200,
+    height: 1524,
+    alt: "A standing sandalwood tree, whole from its roots to its broad crown.",
   },
-  trackerCapMacro: {
-    src: "/assets/tracker/tracker-cap-macro.webp",
-    width: 1600,
-    height: 1422,
-    alt: "Close-up cutaway of the bark-tone cap and the antenna beneath it.",
+  solutionEntering: {
+    src: "/assets/images/solution-entering.webp",
+    width: 800,
+    height: 1000,
+    alt: "Close-up of the trunk: the SHASTRA tracker's threaded body entering the bark.",
+  },
+  solutionInstalled: {
+    src: "/assets/images/solution-installed.webp",
+    width: 800,
+    height: 1000,
+    alt: "Close-up of the trunk with the tracker installed: only its small bark-tone cap shows at the surface.",
   },
   trackerInTrunk: {
     src: "/assets/tracker/tracker-in-trunk.webp",
@@ -77,6 +84,14 @@ export const media = {
     width: 926,
     height: 1600,
     alt: "Head of the SHASTRA main gateway: a solar panel and antennas above the white gateway enclosure.",
+  },
+  // The gateway drawing's detail view: a crop of the official head render
+  // (G5), transparent, shown in a white disc.
+  gatewayHeadDetail: {
+    src: "/assets/gateway/gateway-head-detail.webp",
+    width: 1200,
+    height: 1500,
+    alt: "Detail of the top of the SHASTRA gateway: a solar panel and antennas above the white gateway enclosure.",
   },
   gatewayHeadAngle: {
     src: "/assets/gateway/gateway-head-angle.webp",

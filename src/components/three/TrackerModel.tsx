@@ -1,13 +1,14 @@
 "use client";
 
 import { useGLTF } from "@react-three/drei";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import {
   BARK_TEXTURE_URL,
   CALLOUT_AT_CENTER,
   EXPLODE_OFFSET,
+  INTERACTIVE_FROM,
   MODEL_HALF_LENGTH,
   TRACKER_MODEL_URL,
   TRACKER_PARTS,
@@ -16,6 +17,7 @@ import {
 } from "./tracker.config";
 import { prepareTrackerScene } from "./trackerMaterials";
 import { useBitmapTextures } from "./useBitmapTextures";
+import { useTrackerInteraction } from "./useTrackerInteraction";
 
 /**
  * Screen-space data for the part callouts, written every frame. `x`/`y` is
@@ -41,6 +43,8 @@ export type CalloutFrame = {
   height: number;
   anchors: Partial<Record<TrackerPart, PartAnchor>>;
   bounds: { top: number; bottom: number; right: number };
+  /** The part being inspected (hovered or tapped), if any. */
+  focus: TrackerPart | null;
 };
 export type CalloutListener = (frame: CalloutFrame) => void;
 
@@ -49,6 +53,8 @@ type TrackerModelProps = {
   callouts?: RefObject<CalloutListener | null>;
   /** Idle spin around the tracker's own axis. Off for reduced motion. */
   animate: boolean;
+  /** Parts that can be picked in the exploded view: those with a name to show. */
+  pickable?: ReadonlySet<TrackerPart>;
 };
 
 const ASSEMBLED_LENGTH = MODEL_HALF_LENGTH * 2;
@@ -56,6 +62,9 @@ const MAX_TRAVEL = EXPLODE_OFFSET.cap;
 const CAP_DIAMETER = 2.46;
 
 const damp = THREE.MathUtils.damp;
+
+/** The idle spin rests this long after the last drag or tap. */
+const SPIN_RESUME_MS = 2600;
 
 /** Per-instance three.js handles, built once on the first frame. */
 type Rig = {
@@ -65,6 +74,9 @@ type Rig = {
   radii: Map<TrackerPart, number>;
   /** Each part's bounding box in the same (assembled) frame as `centers`. */
   boxes: Map<TrackerPart, THREE.Box3>;
+  raycaster: THREE.Raycaster;
+  ray: THREE.Vector2;
+  hits: THREE.Intersection[];
   scratch: THREE.Vector3;
   edge: THREE.Vector3;
   frame: CalloutFrame;
@@ -92,24 +104,45 @@ function createRig(scene: THREE.Group, bark: THREE.Texture): Rig {
     centers,
     radii,
     boxes,
+    raycaster: new THREE.Raycaster(),
+    ray: new THREE.Vector2(),
+    hits: [],
     scratch: new THREE.Vector3(),
     edge: new THREE.Vector3(),
-    frame: { layout: "row", width: 0, height: 0, anchors: {}, bounds: { top: 0, bottom: 0, right: 0 } },
+    frame: { layout: "row", width: 0, height: 0, anchors: {}, bounds: { top: 0, bottom: 0, right: 0 }, focus: null },
   };
 }
 
-export function TrackerModel({ story, callouts, animate }: TrackerModelProps) {
+/** The pickable part under a point (NDC), if any: the nearest surface decides. */
+function pick(
+  rig: Rig,
+  ndc: { x: number; y: number },
+  camera: THREE.Camera,
+  root: THREE.Object3D,
+  pickable: ReadonlySet<TrackerPart>,
+) {
+  rig.raycaster.setFromCamera(rig.ray.set(ndc.x, ndc.y), camera);
+  rig.hits.length = 0;
+  rig.raycaster.intersectObject(root, true, rig.hits);
+  const part = rig.hits[0]?.object.userData.part as TrackerPart | undefined;
+  return part && pickable.has(part) ? part : null;
+}
+
+export function TrackerModel({ story, callouts, animate, pickable }: TrackerModelProps) {
   // Fetch the cap texture alongside the model, not after it.
   useBitmapTextures.preload([BARK_TEXTURE_URL]);
   const { scene } = useGLTF(TRACKER_MODEL_URL, false, true);
   const [bark] = useBitmapTextures([BARK_TEXTURE_URL]);
 
   const placement = useRef<THREE.Group>(null);
+  const orbit = useRef<THREE.Group>(null);
   const tilt = useRef<THREE.Group>(null);
   const axis = useRef<THREE.Group>(null);
   const spin = useRef<THREE.Group>(null);
   const shift = useRef<THREE.Group>(null);
-  const eased = useRef({ turn: 0, explode: 0, px: 0, py: 0 });
+  const eased = useRef({ turn: 0, explode: 0, px: 0, py: 0, yaw: 0, pitch: 0, spin: 1 });
+  // Drag to turn and hover or tap to pick, once the tracker is exploded.
+  const inspection = useTrackerInteraction(useThree((three) => three.gl.domElement));
   const rig = useRef<Rig | null>(null);
 
   // Final materials (the cap's bark, no transmission) before the canvas's
@@ -118,7 +151,7 @@ export function TrackerModel({ story, callouts, animate }: TrackerModelProps) {
 
   useFrame((state, delta) => {
     const target = story.current;
-    if (!target || !placement.current || !tilt.current || !axis.current || !spin.current || !shift.current) return;
+    if (!target || !placement.current || !orbit.current || !tilt.current || !axis.current || !spin.current || !shift.current) return;
 
     rig.current ??= createRig(scene, bark);
     const { groups, centers, scratch } = rig.current;
@@ -130,8 +163,23 @@ export function TrackerModel({ story, callouts, animate }: TrackerModelProps) {
 
     e.turn = damp(e.turn, portrait ? 0 : target.turn, 5, dt);
     e.explode = damp(e.explode, target.explode, 5, dt);
-    e.px = damp(e.px, animate && !portrait ? pointer.x : 0, 3, dt);
-    e.py = damp(e.py, animate && !portrait ? pointer.y : 0, 3, dt);
+    // --- Inspection: drag to turn, hover or tap to pick (exploded view only) ---
+    const active = Boolean(pickable && animate && target.explode >= INTERACTIVE_FROM);
+    const view = inspection.step(active, dt, (ndc) =>
+      pickable ? pick(rig.current!, ndc, camera, scene, pickable) : null,
+    );
+    const focus = view.focus;
+    // Unwinding to the nearest whole turn on leaving moves the eased angle with it.
+    e.yaw = damp(e.yaw - view.unwound, view.yaw, 10, dt);
+    e.pitch = damp(e.pitch, view.pitch, 10, dt);
+    // Draggable while the exploded view is shown; the default cursor otherwise.
+    state.gl.domElement.style.cursor = active ? (view.dragging ? "grabbing" : focus ? "pointer" : "grab") : "";
+
+    // The pointer parallax belongs to the hero pose. While inspecting, the
+    // pointer picks parts and must not move them.
+    const parallax = animate && !portrait && !active;
+    e.px = damp(e.px, parallax ? pointer.x : 0, 3, dt);
+    e.py = damp(e.py, parallax ? pointer.y : 0, 3, dt);
 
     // Fit the tracker to the viewport. Its length grows as it explodes.
     const length = ASSEMBLED_LENGTH + MAX_TRAVEL * e.explode;
@@ -159,7 +207,13 @@ export function TrackerModel({ story, callouts, animate }: TrackerModelProps) {
       0,
     );
     axis.current.rotation.z = (-Math.PI / 2) * e.turn;
-    if (animate) spin.current.rotation.y += dt * THREE.MathUtils.lerp(0.35, 0.15, e.explode);
+    // Turntable: yaw around the screen's vertical, pitch around its horizontal.
+    orbit.current.rotation.set(e.pitch, e.yaw, 0, "YXZ");
+
+    // The idle spin rests while a part is inspected and just after a drag or tap.
+    const inspecting = active && (view.dragging || focus !== null || view.idleMs < SPIN_RESUME_MS);
+    e.spin = damp(e.spin, inspecting ? 0 : 1, 4, dt);
+    if (animate) spin.current.rotation.y += dt * THREE.MathUtils.lerp(0.35, 0.15, e.explode) * e.spin;
 
     // Keep the exploded assembly centred while parts travel along +Y.
     shift.current.position.y = -(MAX_TRAVEL * e.explode) / 2;
@@ -174,6 +228,7 @@ export function TrackerModel({ story, callouts, animate }: TrackerModelProps) {
       const toScreenX = (v: THREE.Vector3) => ((v.x + 1) / 2) * size.width;
       const toScreenY = (v: THREE.Vector3) => ((1 - v.y) / 2) * size.height;
       frame.layout = portrait ? "column" : "row";
+      frame.focus = focus;
       frame.width = size.width;
       frame.height = size.height;
       frame.bounds.top = Infinity;
@@ -246,11 +301,13 @@ export function TrackerModel({ story, callouts, animate }: TrackerModelProps) {
 
   return (
     <group ref={placement}>
-      <group ref={tilt}>
-        <group ref={axis}>
-          <group ref={spin}>
-            <group ref={shift}>
-              <primitive object={scene} />
+      <group ref={orbit}>
+        <group ref={tilt}>
+          <group ref={axis}>
+            <group ref={spin}>
+              <group ref={shift}>
+                <primitive object={scene} />
+              </group>
             </group>
           </group>
         </group>

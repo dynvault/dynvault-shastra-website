@@ -11,7 +11,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "model": "node scripts/optimize-model.mjs",
     "model:tree": "node scripts/tree/optimize-tree.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "stills": "node scripts/solution-stills.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

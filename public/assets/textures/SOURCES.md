@@ -8,4 +8,4 @@
 
 https://polyhaven.com/a/bark_willow — photography Dimitrios Savva, processing Dario Barresi.
 Downloaded 2026-12-02 and converted to WebP (sharp). Covers 1 m × 1 m of bark.
-Used only by the trunk scene in the "Meet SHASTRA" section.
+`bark-diff.webp` is the Solution section's fallback bark strip. `bark-nor.webp` and `bark-arm.webp` were moved to `assets-src/textures/` on 2026-12-26: nothing on the site loads them (the tree model carries its own bark maps).

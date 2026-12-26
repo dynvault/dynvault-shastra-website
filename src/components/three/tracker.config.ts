@@ -53,3 +53,47 @@ export type TrackerStory = {
 };
 
 export const createStory = (): TrackerStory => ({ turn: 0, explode: 0 });
+
+/** The exploded view accepts input from this point of the story on. */
+export const INTERACTIVE_FROM = 0.85;
+
+/** How far the exploded view tilts toward or away from the viewer (radians). */
+export const PITCH_LIMIT = 1.1;
+
+/**
+ * Mutable pointer state for inspecting the exploded tracker, written by DOM
+ * pointer handlers (useTrackerInteraction) and read every frame by the scene.
+ */
+export type TrackerInteraction = {
+  /** Set by the scene each frame: the exploded view is on screen. */
+  active: boolean;
+  /** A hovering pointer (mouse or pen) is over the canvas. */
+  hovering: boolean;
+  /** Pointer position in normalised device coordinates. */
+  ndc: { x: number; y: number };
+  dragging: boolean;
+  /** Orbit targets in radians: yaw around the screen's vertical, pitch around its horizontal. */
+  yaw: number;
+  pitch: number;
+  /** Release velocity (radians per second), decaying after a drag. */
+  velocity: { yaw: number; pitch: number };
+  /** performance.now() of the last drag or tap. */
+  lastInput: number;
+  /** A tap (touch) waiting to be resolved against the parts, in NDC. */
+  tap: { x: number; y: number } | null;
+  /** The part chosen by tap; touch has no hover. */
+  selected: TrackerPart | null;
+};
+
+export const createInteraction = (): TrackerInteraction => ({
+  active: false,
+  hovering: false,
+  ndc: { x: 0, y: 0 },
+  dragging: false,
+  yaw: 0,
+  pitch: 0,
+  velocity: { yaw: 0, pitch: 0 },
+  lastInput: 0,
+  tap: null,
+  selected: null,
+});

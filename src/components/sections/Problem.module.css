@@ -3,13 +3,9 @@
    hero settles into. One statement, stated once, then the four pain points.
    ========================================================================== */
 
-.label {
-  margin-bottom: var(--space-6);
-}
-
 .statement {
   max-width: 16ch;
-  font-size: clamp(2.75rem, 1.4rem + 6vw, 7rem);
+  font-size: var(--text-statement);
   line-height: 0.98;
   letter-spacing: -0.035em;
 }

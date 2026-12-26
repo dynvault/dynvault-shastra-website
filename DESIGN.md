@@ -48,14 +48,15 @@ Every section has its own visual purpose and composition. Consistency comes from
 
 ## 3. Brand colour system
 
-The confirmed brand palette consists of three colours. Values are sampled from the official SHASTRA logo files (`../shastra/logo/`, copied to `public/assets/logos/`) and defined in `src/app/globals.css`. Do not change them or introduce replacement brand colours.
+The confirmed brand palette is Emerald, White and Tangerine, with Mint as a supporting colour (confirmed by the owner, 2026-12-26). Values are sampled from the official SHASTRA logo files (`../shastra/logo/`, copied to `public/assets/logos/`) and defined in `src/app/globals.css`. Do not change them or introduce replacement brand colours.
 
 | Rank | Token | Colour | Value | Role |
 |---|---|---|---|---|
 | Primary | `--color-white` | White | `#FFFFFF` | Dominant foundation: page surfaces, content backgrounds, product presentation areas, text on dark grounds |
 | Secondary | `--color-emerald` | Emerald | `#033D27` | Brand identity: hero and selected brand sections, strong contrast areas, navigation details, important headings, product environments, tonal lighting |
 | Tertiary | `--color-tangerine` | Tangerine | `#FF9559` | Controlled accent: key highlights, selected calls to action, small details, focus states, carefully placed light |
-| Support | `--soft-*` | Soft white | Emerald mixed into White (2.5–8%) | Not a fourth colour: emerald-tinted whites for grounds and gentle falls; `--soft-200` is the darkest allowed under text |
+| Support | `--color-mint` | Mint | `#ADDBB5` | Confirmed by the owner (2026-12-26). Supporting only: `--mint-tint` (16% into White) is the one supporting ground; `--mint-tile` (55%) for icon tiles and quiet marks; full Mint for small details |
+| Support | `--soft-*` | Soft white | Emerald mixed into White (2.5–8%) | Hairline surfaces only (thumbnails, rules); not section grounds |
 
 ### Primary — White
 
@@ -85,20 +86,28 @@ Tangerine is used sparingly, so that it always means something.
 - Carefully placed warm light (rim light on the 3D model, a low glow), never large flat fills.
 - If tangerine appears more than a few times in one viewport, it has stopped being an accent.
 
+### Supporting — Mint
+
+Mint supports; it never leads.
+
+- `--mint-tint` is the single supporting ground: the hero's fall, Problem, Gateway and Customer value. One flat field per chapter, no edge effects.
+- `--mint-tile` carries icon tiles and numbered marks, with emerald glyphs (10:1).
+- Emerald on Mint is about 8:1. White and Tangerine on Mint (about 1.5:1 and 1.4:1) are never text.
+
 ### Supporting — Soft white
 
-The palette is three colours only. Soft whites give White its rhythm without adding a hue.
+Soft whites give White its rhythm without adding a hue.
 
 - They are Emerald mixed into White in OKLab: `--soft-50` (2.5%), `--soft-100` (5%), `--soft-200` (8%, the darkest allowed under secondary text).
 - Use them as flat grounds or in the eased falls (`--ground-fall`, `--ground-handover`); never radial glows or blobs.
-- Emerald chapters are solid emerald with crisp edges; no white-to-emerald gradients.
+- The one emerald chapter (the close with the footer) is solid emerald with crisp edges; no white-to-emerald gradients. No other large solid-emerald sections (owner, 2026-12-26).
 
 ### Colour rules
 
 - Preserve the exact official values above.
 - Derived tints, shades and gradients are allowed only when mixed from the three official colours (e.g. `color-mix()` of emerald with white or black). Keep derived tokens in `globals.css`, not as one-off values in components.
 - Do not introduce unrelated colours into the brand palette. Neutrals for text, borders and surfaces are derived from emerald and white.
-- The three colours should work together as one palette, not as three separate blocks. Transitions between white and emerald sections should feel composed (tonal steps, shared light), not like hard stripes.
+- The colours should work together as one palette, not as three separate blocks. Transitions between white and emerald sections should feel composed (tonal steps, shared light), not like hard stripes.
 - Vary the colour treatment between sections. Not every section should be white, and not every brand moment should be a full emerald block.
 - Check contrast for every text/background combination (WCAG AA minimum: 4.5:1 for body text, 3:1 for large text and UI).
 - Known pairings (see `globals.css`): Emerald on White passes comfortably; Tangerine on Emerald and Emerald on Tangerine are about 5.7:1; **Tangerine on White and White on Tangerine are about 2.2:1 — never use them for text.** On white, tangerine is decorative only, and tangerine buttons use emerald text.
@@ -122,7 +131,11 @@ The palette is three colours only. Soft whites give White its rhythm without add
 
 ### Applying the hierarchy
 
-The page is white-led. Emerald is reserved for two deliberate chapters (the gateway and the close with the footer) and for type; soft whites carry the supporting grounds (the hero's ground, the mist chapters); tangerine marks the key action, the heartbeat and progress.
+The page is white-led. Emerald is reserved for type, brand marks and one deliberate chapter: the close with the footer. The mint tint carries the supporting grounds (the hero's fall, Problem, Gateway, Customer value), alternating with white; tangerine marks the key action, the heartbeat and progress.
+
+### Typography scale
+
+Sections never set their own sizes; every heading uses a token from `globals.css`: `--text-display` (the hero headline), `--text-statement` (Problem and the close), `--text-h2` (every section headline), `--text-subhead` (a heading inside a section), `--text-figure` (one large numeral), `--text-h3`, `--text-lead`, `--text-body`, `--text-small`, `--text-label` (eyebrows and labels, with `--tracking-label`).
 
 ## 4. Typography
 

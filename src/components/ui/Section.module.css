@@ -31,41 +31,6 @@
   border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
 }
 
-/* --- Chapter label ------------------------------------------------------- */
-
-.chapter {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-size: var(--text-label);
-  font-weight: 600;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--color-text-secondary);
-}
-
-.chapterIndex {
-  letter-spacing: 0.04em;
-  color: var(--color-emerald);
-}
-
-.chapterRule {
-  width: var(--space-8);
-  height: 1px;
-  background: currentColor;
-  opacity: 0.5;
-}
-
-.dark .chapter,
-:global([data-tone="emerald"]) .chapter {
-  color: var(--color-on-emerald-secondary);
-}
-
-.dark .chapterIndex,
-:global([data-tone="emerald"]) .chapterIndex {
-  color: var(--color-tangerine);
-}
-
 /* --- Heading ------------------------------------------------------------- */
 
 .heading {

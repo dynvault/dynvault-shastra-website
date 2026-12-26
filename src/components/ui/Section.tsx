@@ -42,39 +42,18 @@ export function headingId(sectionId: string) {
   return `${sectionId}-title`;
 }
 
-type ChapterLabelProps = {
-  /** Chapter number, e.g. "02". */
-  index: string;
-  children: React.ReactNode;
-  className?: string;
-};
-
-/** Small editorial chapter marker: number, hairline, name. */
-export function ChapterLabel({ index, children, className }: ChapterLabelProps) {
-  return (
-    <p className={[styles.chapter, className].filter(Boolean).join(" ")}>
-      <span className={`${styles.chapterIndex} numeric`}>{index}</span>
-      <span className={styles.chapterRule} aria-hidden="true" />
-      <span>{children}</span>
-    </p>
-  );
-}
-
 type SectionHeadingProps = {
   sectionId: string;
-  index: string;
-  eyebrow: string;
   /** Lines of the heading; lines after the first are set in the accent tone. */
   title: readonly string[];
   lead?: string;
   className?: string;
 };
 
-export function SectionHeading({ sectionId, index, eyebrow, title, lead, className }: SectionHeadingProps) {
+export function SectionHeading({ sectionId, title, lead, className }: SectionHeadingProps) {
   const [first, ...rest] = title;
   return (
     <header className={[styles.heading, className].filter(Boolean).join(" ")} data-reveal-stagger="">
-      <ChapterLabel index={index}>{eyebrow}</ChapterLabel>
       <h2 id={headingId(sectionId)} className={styles.title}>
         {first}
         {rest.map((line) => (

@@ -2,7 +2,6 @@ import { DeviceFrame } from "@/components/ui/DeviceFrame";
 import { Section, SectionHeading } from "@/components/ui/Section";
 import { media } from "@/content/media";
 import { app } from "@/content/product";
-import { chapters } from "@/content/site";
 import styles from "./MobileApp.module.css";
 
 const SECTION_ID = "app";
@@ -35,7 +34,7 @@ export function MobileApp() {
 
   return (
     <Section id={SECTION_ID} tone="light">
-      <SectionHeading sectionId={SECTION_ID} index={chapters.app} eyebrow={app.eyebrow} title={app.title} />
+      <SectionHeading sectionId={SECTION_ID} title={app.title} />
 
       <div className={styles.showcase}>
         {featureList(firstPair, 0, styles.left)}
