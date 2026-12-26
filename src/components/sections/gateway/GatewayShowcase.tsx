@@ -54,7 +54,7 @@ export function GatewayShowcase() {
           <span className={`${styles.titleLine} ${styles.titleSoft}`}>{gateway.reach.title[1]}</span>
         </h3>
         <FarmsScene className={styles.reachScene} />
-        {/* Below the scene; beside it, in one column, on large screens. */}
+        {/* Below the scene; on large screens, in the left column beside it. */}
         <SpecTable title="Gateway specifications" specs={gateway.specs} stackOnWide className={styles.specs} />
       </div>
     </section>

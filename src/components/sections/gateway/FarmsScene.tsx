@@ -55,9 +55,9 @@ function farFarm(cx: number): Farm {
 /** A near farm: larger, on the front ground line. */
 function nearFarm(cx: number): Farm {
   return {
-    field: { cx, cy: 888, rx: 236, ry: 44 },
+    field: { cx, cy: 888, rx: 222, ry: 42 },
     rows: grove(cx, [
-      { base: 860, trees: [[-116, 222], [0, 238], [116, 226]] },
+      { base: 860, trees: [[-108, 222], [0, 238], [108, 226]] },
       { base: 908, trees: [[-58, 260], [58, 268]] },
     ]),
     from: { x: cx, y: 604 },
@@ -69,10 +69,10 @@ function nearFarm(cx: number): Farm {
  * evenly spaced across it, the two beyond the tower set well back. The near
  * farms start lower and further out, so the curves nest and never cross.
  */
-const WIDE_CENTRE = 740;
-const WIDE_STEP = 250;
+const WIDE_CENTRE = 690;
+const WIDE_STEP = 232;
 const WIDE: Layout = {
-  box: { w: 1480, h: 980 },
+  box: { w: 1380, h: 980 },
   tower: { x: WIDE_CENTRE, base: 918, height: 960 },
   far: 700,
   farms: [

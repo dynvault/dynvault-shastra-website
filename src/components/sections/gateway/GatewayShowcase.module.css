@@ -417,27 +417,53 @@
   }
 }
 
-/* Large screens: the heading and the scene on the left, taking most of the
-   width; the specifications beside them in one column, centred on the scene. */
+/* Large screens: the heading and the specifications in a column on the
+   left; the scene takes the whole right side, the full height of both, and
+   runs out into the page margin so the tower and the farms stand large. */
 @media (min-width: 1200px) {
   .reach {
-    grid-template-columns: minmax(0, 1fr) clamp(23.5rem, 28vw, 26rem);
-    column-gap: clamp(var(--space-8), 3vw, var(--space-12));
+    grid-template-columns: clamp(20.5rem, 24vw, 22.5rem) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(var(--space-12), 5vw, var(--space-20));
+    row-gap: var(--space-10);
   }
 
-  .reachTitle,
-  .reachScene {
+  /* Each line kept whole; it may run over the open sky of the scene. */
+  .reachTitle {
+    position: relative;
+    z-index: 1;
     grid-column: 1;
+    grid-row: 1;
+    width: max-content;
   }
 
   .specs {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    margin-top: 0;
+    padding: var(--space-6) var(--space-5) var(--space-2);
+  }
+
+  /* A smaller sheet beside the scene: tighter rows, values a step down. */
+  .specs dl > div {
+    grid-template-columns: minmax(4.75rem, 0.32fr) 1fr;
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+  }
+
+  .specs dd {
+    font-size: var(--text-small);
+  }
+
+  .reachScene {
     grid-column: 2;
     grid-row: 1 / span 2;
-    align-self: center;
-    margin-top: 0;
-    padding-inline: var(--space-6);
+    align-self: end;
+    margin-right: calc(var(--page-gutter) * -0.65);
   }
 }
+
 
 /* --- Desktop ------------------------------------------------------------------ */
 
