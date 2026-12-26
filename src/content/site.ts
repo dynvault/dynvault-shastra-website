@@ -16,9 +16,11 @@ export const site = {
    * URLs, absolute social-preview links and the sitemap.
    */
   url: process.env.NEXT_PUBLIC_SITE_URL ?? null,
-  /** Legal entity, recognition and contact details as supplied by the owner (2026-12-26). */
+  /**
+   * Legal entity and contact details as supplied by the owner (2026-12-26).
+   * The DPIIT recognition line was removed at the owner's request.
+   */
   legalName: "DYNVAULT PRIVATE LIMITED",
-  recognition: "DPIIT-recognised startup · Certificate DIPP299930",
   contact: {
     label: "Get in Touch",
     // Every "Get in Touch" lands on the footer, which holds the email and phone.

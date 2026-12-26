@@ -120,7 +120,8 @@ test.describe("whole site", () => {
       "tel:+917899033043",
     ]);
     await expect(page.locator("footer")).toContainText("© 2026 DYNVAULT PRIVATE LIMITED. All rights reserved.");
-    await expect(page.locator("footer")).toContainText("DPIIT-recognised startup · Certificate DIPP299930");
+    // The owner asked for the DPIIT recognition line to be removed.
+    await expect(page.locator("footer")).not.toContainText("DIPP299930");
   });
 
   test("reduced motion: no pinned chapters", async ({ page }) => {

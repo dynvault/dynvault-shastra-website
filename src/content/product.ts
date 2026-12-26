@@ -18,7 +18,9 @@ export type IconName =
   | "grid"
   | "map"
   | "tower"
-  | "ruler";
+  | "ruler"
+  | "mail"
+  | "phone";
 
 export type Feature = { icon: IconName; title: string; text: string };
 

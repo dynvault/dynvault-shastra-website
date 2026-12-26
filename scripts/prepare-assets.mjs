@@ -46,6 +46,8 @@ const logos = [
   ["SHASTRA_Horizontal_White.svg", "logos/shastra-horizontal-white.svg"],
   ["SHASTRA_Horizontal_Orange_Arrow.svg", "logos/shastra-horizontal-tangerine-arrow.svg"],
   ["SHASTRA_Mark_Dark_Green.svg", "logos/shastra-mark-emerald.svg"],
+  ["SHASTRA_Mark_Orange.svg", "logos/shastra-mark-tangerine.svg"],
+  ["SHASTRA_Mark_Mint.svg", "logos/shastra-mark-mint.svg"],
 ];
 
 async function prepareRender([file, dest, maxEdge]) {

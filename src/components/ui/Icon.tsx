@@ -72,6 +72,15 @@ const paths: Record<IconName, React.ReactNode> = {
       <path d="M6.5 8v3M10 8v4M13.5 8v3M17 8v4" />
     </>
   ),
+  mail: (
+    <>
+      <rect x="3" y="5.5" width="18" height="13" rx="2" />
+      <path d="m3.5 7 8.5 6 8.5-6" />
+    </>
+  ),
+  phone: (
+    <path d="M5 4h3.5l1.5 4-2.2 1.4a11 11 0 0 0 5 5L14.2 12l4 1.5V17a2 2 0 0 1-2 2A13 13 0 0 1 3 6a2 2 0 0 1 2-2z" />
+  ),
 };
 
 type IconProps = { name: IconName; size?: number; className?: string };

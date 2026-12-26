@@ -61,7 +61,8 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  height: var(--size);
+  /* Never wider than the screen allows (it is 0.94 × its height). */
+  height: min(var(--size), 96vw);
   aspect-ratio: 768.82 / 820.28;
   background: color-mix(in srgb, var(--color-mint) 32%, var(--color-white));
   mask: url("/assets/logos/shastra-mark-emerald.svg") center / contain no-repeat;

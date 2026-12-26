@@ -13,6 +13,8 @@ export const logos = {
   horizontalEmerald: "/assets/logos/shastra-horizontal-emerald.svg",
   horizontalWhite: "/assets/logos/shastra-horizontal-white.svg",
   horizontalTangerineArrow: "/assets/logos/shastra-horizontal-tangerine-arrow.svg",
+  markTangerine: "/assets/logos/shastra-mark-tangerine.svg",
+  markMint: "/assets/logos/shastra-mark-mint.svg",
   /** width ÷ height of the horizontal logo viewBox */
   horizontalAspect: 4116.39 / 820.28,
 } as const;
