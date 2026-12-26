@@ -36,6 +36,13 @@ export const media = {
     height: 1200,
     alt: "Top view of the bark-tone cap, the only part of the tracker visible on the tree.",
   },
+  /** The exploded render stood upright (cap on top) for narrow screens. */
+  trackerExplodedUpright: {
+    src: "/assets/tracker/tracker-exploded-upright.webp",
+    width: 640,
+    height: 1639,
+    alt: "Exploded view of the SHASTRA tracker standing upright: the bark-tone cap at the top, then the antenna, cap mount, circuit board, battery and threaded body.",
+  },
   trackerExploded: {
     src: "/assets/tracker/tracker-exploded.webp",
     width: 2400,

@@ -54,6 +54,21 @@
   height: min(70svh, 36rem);
 }
 
+/* The official mark (as in the footer): its exact outline used as a mask,
+   in one flat mint shade on the white stage, centred on the product. */
+.mark {
+  --size: min(86%, 24rem);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: var(--size);
+  aspect-ratio: 768.82 / 820.28;
+  background: color-mix(in srgb, var(--color-mint) 32%, var(--color-white));
+  mask: url("/assets/logos/shastra-mark-emerald.svg") center / contain no-repeat;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
 .fallback {
   position: absolute;
   inset: 0;
@@ -121,17 +136,6 @@
   align-content: center;
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-label);
-  font-weight: 600;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--color-text-secondary);
-}
-
 /* v2 type values, pinned here so the v4 scale elsewhere does not alter it. */
 .title {
   max-width: 11ch;
@@ -142,21 +146,9 @@
 }
 
 .titleLine {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.18em;
+  display: block;
   white-space: nowrap;
   color: var(--color-text-secondary);
-}
-
-/* The heartbeat keeps the headline's one tangerine signal. */
-.pulse {
-  --pulse-light: var(--color-tangerine);
-  --pulse-halo: var(--color-tangerine);
-  width: 2em;
-  height: 0.58em;
-  color: color-mix(in oklab, var(--color-emerald) 40%, var(--color-white));
-  flex-shrink: 0;
 }
 
 .lead {
@@ -165,31 +157,42 @@
   color: var(--color-text-secondary);
 }
 
-.lead strong {
-  font-weight: 600;
-  color: var(--color-emerald);
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-3) var(--space-4);
 }
 
+/* Three facts: rows on a phone, three columns with fine dividers wider up. */
 .facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4) var(--space-8);
-  margin-top: var(--space-4);
-  padding-top: var(--space-5);
+  display: grid;
+  max-width: 38rem;
+  margin: var(--space-2) 0 0;
   border-top: 1px solid var(--color-border);
-  max-width: 36rem;
 }
 
 .fact {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: var(--space-1);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.factIcon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-sm);
+  background: var(--mint-tile);
+  color: var(--color-emerald);
+}
+
+.factText {
+  display: grid;
+  gap: 0.125rem;
 }
 
 .factValue {
@@ -201,8 +204,39 @@
 }
 
 .factLabel {
-  font-size: var(--text-label);
+  font-size: var(--text-small);
+  line-height: 1.35;
   color: var(--color-text-secondary);
+}
+
+/* Phones: the two actions stacked full width, clearly apart. */
+@media (max-width: 639px) {
+  .actions {
+    display: grid;
+    gap: var(--space-3);
+  }
+}
+
+@media (min-width: 640px) {
+  .facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: var(--space-4);
+  }
+
+  .fact {
+    grid-template-columns: 1fr;
+    align-items: start;
+    align-content: start;
+    gap: var(--space-3);
+    padding: var(--space-6) var(--space-5) 0;
+    border-bottom: 0;
+    border-left: 1px solid var(--color-border);
+  }
+
+  .fact:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
 }
 
 /* --- Inside copy ---------------------------------------------------------- */
@@ -224,39 +258,17 @@
   color: var(--color-text-secondary);
 }
 
-/* Narrow screens: the exploded render in the flow under "Inside the tracker". */
+/* Narrow screens: the exploded render in the flow under its heading. */
 .insideFigure {
   display: none;
 }
 
 /* Part callouts: PartCallouts (v4 placement engine) in its emerald tone. */
 
-/* --- Cue + tagline -------------------------------------------------------- */
-
-.cue {
-  display: none;
-}
-
-/* How to inspect the exploded tracker: only with the live model and its labels. */
-.hint {
-  display: none;
-}
-
-.tagline {
-  order: 4;
-  justify-self: center;
-  padding: var(--space-2) var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-small);
-  font-style: italic;
-  color: var(--color-text-secondary);
-}
-
 /* ==========================================================================
    Narrow screens (< 960 px): a composed page, not a pinned stage
-   Headline, then the product, then the lead, actions and facts; "Inside the
-   tracker" follows with the exploded render. Official renders only: no 3D.
+   Headline, lead and actions, then the product and the facts; the
+   tracker's parts follow with the exploded render. Official renders only: no 3D.
    ========================================================================== */
 
 @media (max-width: 959px) {
@@ -275,33 +287,30 @@
     margin-inline: var(--page-gutter);
   }
 
-  .intro .eyebrow {
-    order: 1;
-    margin-bottom: var(--space-4);
-  }
-
+  /* Phones and tablets: the words and the actions first, then the product
+     on its disc, then the facts. */
   .title {
     order: 2;
   }
 
-  .visual {
-    order: 3;
-    height: min(60svh, 34rem);
-    margin-block: var(--space-4) var(--space-6);
-  }
-
   .lead {
-    order: 4;
+    order: 3;
+    margin-top: var(--space-5);
   }
 
   .actions {
+    order: 4;
+    margin-top: var(--space-8);
+  }
+
+  .visual {
     order: 5;
-    margin-top: var(--space-6);
+    height: min(56svh, 28rem);
+    margin-block: var(--space-10) var(--space-8);
   }
 
   .facts {
     order: 6;
-    margin-top: var(--space-8);
   }
 
   .inside {
@@ -311,19 +320,63 @@
     border-top: 1px solid var(--color-border);
   }
 
+  /* The exploded render stood upright, large, with each part named in the
+     space beside it: upper parts to the left, lower parts to the right. */
   .insideFigure {
     display: block;
-    margin: var(--space-4) calc(var(--page-gutter) * -1) 0;
+    margin: var(--space-8) 0 0;
   }
 
-  .insideFigure img {
+  .upright {
+    position: relative;
+    width: min(72%, 17rem);
+    margin-inline: auto;
+  }
+
+  .upright img {
+    display: block;
     width: 100%;
     height: auto;
   }
 
-  .tagline {
-    order: 8;
-    margin-top: var(--space-12);
+  .uprightLabels {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+  }
+
+  /* A name and a short leader to the part's edge (u), at its height (v). */
+  .uprightLabel {
+    position: absolute;
+    top: calc(var(--v) * 100%);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: max-content;
+    max-width: 9.5rem;
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--color-emerald);
+    transform: translateY(-50%);
+  }
+
+  .uprightLabel::after {
+    content: "";
+    flex: none;
+    width: 1.25rem;
+    height: 1px;
+    background: color-mix(in srgb, var(--color-emerald) 40%, transparent);
+  }
+
+  .uprightLabel[data-side="start"] {
+    right: calc((1 - var(--u)) * 100% + var(--space-2));
+    text-align: right;
+  }
+
+  .uprightLabel[data-side="end"] {
+    left: calc(var(--u) * 100% + var(--space-2));
+    flex-direction: row-reverse;
   }
 }
 
@@ -349,6 +402,13 @@
   /* Poster sits where the 3D model first appears. */
   :global(html.js) .poster {
     padding: 22svh 8% 6svh 52%;
+  }
+
+  /* The mark stands where the upright tracker turns (right half). */
+  :global(html.js) .mark {
+    --size: min(74svh, 44vw);
+    left: 71%;
+    top: 53%;
   }
 
   :global(html.js) .fallbackExploded {
@@ -381,77 +441,28 @@
     visibility: hidden;
   }
 
-  :global(html.js) .cue {
-    position: absolute;
-    left: 50%;
-    bottom: var(--space-6);
-    display: grid;
-    justify-items: center;
-    gap: var(--space-2);
-    font-size: var(--text-label);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-text-secondary);
-    transform: translateX(-50%);
+}
+
+/* The copy keeps to its half of the stage, clear of the turning tracker. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 960px) {
+  :global(html.js) .facts {
+    max-width: min(38rem, 44vw);
+  }
+}
+
+/* Short laptop screens: the facts drop their icons and the intro tightens so
+   everything clears the bottom edge. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 960px) and (max-height: 860px) {
+  :global(html.js) .intro {
+    gap: var(--space-5);
   }
 
-  :global(html.js) .hint[data-ready] {
-    position: absolute;
-    left: 50%;
-    bottom: var(--space-6);
-    display: block;
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-pill);
-    background: color-mix(in srgb, var(--color-white) 86%, transparent);
-    font-size: var(--text-small);
-    color: var(--color-text-secondary);
-    white-space: nowrap;
-    visibility: hidden;
-    transform: translateX(-50%);
-    pointer-events: none;
-  }
-
-  .hintTouch {
+  :global(html.js) .factIcon {
     display: none;
   }
 
-  @media (hover: none) {
-    .hintPointer {
-      display: none;
-    }
-
-    .hintTouch {
-      display: inline;
-    }
-  }
-
-  :global(html.js) .cueLine {
-    width: 1px;
-    height: 2.5rem;
-    background: linear-gradient(var(--color-tangerine), transparent);
-    transform-origin: top;
-    animation: cue 2.2s var(--ease-out) infinite;
-  }
-
-  :global(html.js) .tagline {
-    display: none;
-  }
-
-  @keyframes cue {
-    0% {
-      transform: scaleY(0);
-    }
-    50% {
-      transform: scaleY(1);
-      transform-origin: top;
-    }
-    51% {
-      transform-origin: bottom;
-    }
-    100% {
-      transform: scaleY(0);
-      transform-origin: bottom;
-    }
+  :global(html.js) .fact {
+    padding-top: var(--space-4);
   }
 }
 
@@ -470,6 +481,12 @@
 
   :global(html.js) .poster {
     padding: 48svh 15% 6svh;
+  }
+
+  :global(html.js) .mark {
+    --size: min(44svh, 70vw);
+    left: 50%;
+    top: 72%;
   }
 
   :global(html.js) .posterExploded {
@@ -498,7 +515,4 @@
     grid-column: 1;
   }
 
-  .tagline {
-    grid-column: 1 / -1;
-  }
 }

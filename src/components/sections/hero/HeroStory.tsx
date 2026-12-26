@@ -1,14 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { preload } from "react-dom";
 import { clearSceneCaches, ModelBoundary } from "@/components/three/ModelBoundary";
 import type { CalloutListener } from "@/components/three/TrackerModel";
 import { markHeroSettled } from "@/components/three/sceneQueue";
 import { BARK_TEXTURE_URL, createStory, TRACKER_MODEL_URL, type TrackerPart } from "@/components/three/tracker.config";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { HeartbeatLine } from "@/components/ui/HeartbeatLine";
+import { Icon } from "@/components/ui/Icon";
 import { media } from "@/content/media";
 import { hero, trackerStory } from "@/content/product";
 import { site } from "@/content/site";
@@ -59,12 +59,28 @@ const ENTRANCE_WINDOW_MS = 1000;
 /** Which product visual the hero is showing. */
 type VisualState = "pending" | "model" | "fallback";
 
+/**
+ * The parts on the upright exploded render (narrow screens), measured on
+ * tracker-exploded-upright.webp: v is the part's centre down the image, u
+ * the edge its label meets (fractions). The upper parts are labelled on the
+ * left, in the space the diagonal layout leaves there; the lower on the right.
+ */
+const UPRIGHT_AT: Record<TrackerPart, { u: number; v: number; side: "start" | "end" } | undefined> = {
+  cap: { u: 0.43, v: 0.05, side: "start" },
+  antenna: { u: 0.47, v: 0.135, side: "start" },
+  mount: { u: 0.33, v: 0.225, side: "start" },
+  electronics: { u: 0.35, v: 0.415, side: "start" },
+  battery: { u: 0.44, v: 0.625, side: "end" },
+  body: { u: 0.4, v: 0.855, side: "end" },
+  seal: undefined,
+};
+
 /** Parts the visitor can inspect: the ones with a name to show. */
 const PICKABLE_PARTS: ReadonlySet<TrackerPart> = new Set(trackerStory.parts.map(({ part }) => part));
 
 /**
  * The v2 hero (1cc886c): an emerald stage where the real tracker turns, then
- * separates into its parts under "Inside the tracker". Loading, fallback and
+ * separates into its parts under its heading. Loading, fallback and
  * callout placement are the v4 implementations.
  */
 export function HeroStory() {
@@ -150,21 +166,21 @@ export function HeroStory() {
         });
         timeline
           .to(q("[data-intro]"), { autoAlpha: 0, y: -60, duration: 0.18 }, 0)
-          .to(q("[data-cue]"), { autoAlpha: 0, duration: 0.08 }, 0)
+          // The mark stands behind the upright tracker; it gives way as the parts open.
+          .to(q("[data-mark]"), { autoAlpha: 0, scale: 0.92, duration: 0.2 }, 0.2)
           .to(story.current, { turn: 1, duration: 0.3 }, 0.04)
           .to(story.current, { explode: 1, duration: 0.42 }, 0.26)
           .fromTo(q("[data-inside]"), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.16 }, 0.34)
           .to(q('[data-fallback="intro"]'), { autoAlpha: 0, duration: 0.14 }, 0.22)
           .fromTo(q('[data-fallback="inside"]'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.16 }, 0.34)
           .fromTo(q("[data-label]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08, stagger: 0.03 }, 0.52)
-          .fromTo(q("[data-hint]"), { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.1 }, 0.7)
           .to({}, { duration: 0.2 });
 
         // The callouts belong to the pinned exploded view only. They fade out
         // over the first stretch after the pin releases, before the canvas
         // stops repositioning them, and come back when scrolling up into the
         // pin. Scrubbed, so it reverses.
-        gsap.to(q("[data-callouts], [data-hint]"), {
+        gsap.to(q("[data-callouts]"), {
           autoAlpha: 0,
           ease: "none",
           scrollTrigger: { trigger: root.current, start: "bottom bottom", end: "bottom 90%", scrub: true },
@@ -195,6 +211,9 @@ export function HeroStory() {
         <div className={styles.stageInner} data-stage-inner="">
 
           <div className={styles.visual} data-state={visualState}>
+            {/* The official SHASTRA mark behind the product, as in the footer:
+                its exact outline as one flat shape, a shade off the ground. */}
+            <div className={styles.mark} data-mark="" aria-hidden="true" />
             {/* Official renders: the complete fallback when the 3D model can't
                 be shown (no JS, no WebGL, load error or timeout), upright then
                 exploded. Hidden while the model is initialising. */}
@@ -245,18 +264,11 @@ export function HeroStory() {
           </div>
 
           <div className={`container ${styles.intro}`} data-intro="">
-            <p className={styles.eyebrow} data-intro-item="">
-              {hero.eyebrow}
-            </p>
             <h1 id="hero-title" className={styles.title} data-intro-item="">
-              {titleFirst}{" "}
-              <span className={styles.titleLine}>
-                {titleSecond}
-                <HeartbeatLine className={styles.pulse} animated />
-              </span>
+              {titleFirst} <span className={styles.titleLine}>{titleSecond}</span>
             </h1>
             <p className={styles.lead} data-intro-item="">
-              {hero.lead} <strong>{hero.emphasis}</strong>
+              {hero.lead}
             </p>
             <div className={styles.actions} data-intro-item="">
               <ButtonLink href={site.contact.href}>{site.contact.label}</ButtonLink>
@@ -264,49 +276,60 @@ export function HeroStory() {
                 See how it works
               </ButtonLink>
             </div>
-            <dl className={styles.facts} data-intro-item="">
+            <ul role="list" className={styles.facts} data-intro-item="">
               {hero.facts.map((fact) => (
-                <div key={fact.label} className={styles.fact}>
-                  <dt className={styles.factLabel}>{fact.label}</dt>
-                  <dd className={`${styles.factValue} numeric`}>{fact.value}</dd>
-                </div>
+                <li key={fact.label} className={styles.fact}>
+                  <span className={styles.factIcon} aria-hidden="true">
+                    <Icon name={fact.icon} size={18} />
+                  </span>
+                  <span className={styles.factText}>
+                    <strong className={`${styles.factValue} numeric`}>{fact.value}</strong>
+                    <span className={styles.factLabel}>{fact.label}</span>
+                  </span>
+                </li>
               ))}
-            </dl>
+            </ul>
           </div>
 
           <div className={`container ${styles.inside}`} data-inside="">
-            <p className={styles.eyebrow}>{trackerStory.eyebrow}</p>
             <h2 className={styles.insideTitle}>
               {insideFirst} <span className={styles.accent}>{insideSecond}</span>
             </h2>
-            {/* Narrow screens: the official exploded render, in the flow under its heading. */}
-            <div className={styles.insideFigure}>
-              <Image
-                src={media.trackerExploded.src}
-                width={media.trackerExploded.width}
-                height={media.trackerExploded.height}
-                alt={media.trackerExploded.alt}
-                sizes="100vw"
-              />
-            </div>
+            {/* Narrow screens: the official exploded render stood upright, each
+                part named beside it. */}
+            <figure className={styles.insideFigure}>
+              <div className={styles.upright}>
+                <Image
+                  src={media.trackerExplodedUpright.src}
+                  width={media.trackerExplodedUpright.width}
+                  height={media.trackerExplodedUpright.height}
+                  alt={media.trackerExplodedUpright.alt}
+                  sizes="(max-width: 959px) 75vw, 1px"
+                />
+                <ul role="list" className={styles.uprightLabels} aria-hidden="true">
+                  {trackerStory.parts.map(({ part, label }) => {
+                    const at = UPRIGHT_AT[part];
+                    if (!at) return null;
+                    return (
+                      <li
+                        key={part}
+                        className={styles.uprightLabel}
+                        data-side={at.side}
+                        style={{ "--u": at.u, "--v": at.v } as CSSProperties}
+                      >
+                        {label}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </figure>
           </div>
 
           {/* Always rendered so the scroll timeline can target them; shown only
               once the 3D model is positioning them. */}
           <PartCallouts parts={trackerStory.parts} listenerRef={callouts} ready={modelReady && animate} />
 
-          {/* How to inspect the exploded tracker; shown with its labels. */}
-          <p className={styles.hint} data-hint="" data-ready={(modelReady && animate) || undefined} aria-hidden="true">
-            <span className={styles.hintPointer}>{trackerStory.hint.pointer}</span>
-            <span className={styles.hintTouch}>{trackerStory.hint.touch}</span>
-          </p>
-
-          <p className={styles.cue} data-cue="" aria-hidden="true">
-            <span>Scroll to look inside</span>
-            <span className={styles.cueLine} />
-          </p>
-
-          <p className={styles.tagline}>{hero.tagline}</p>
         </div>
       </div>
     </section>

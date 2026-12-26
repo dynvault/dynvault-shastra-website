@@ -17,24 +17,22 @@ export type IconName =
   | "share"
   | "grid"
   | "map"
-  | "tower";
+  | "tower"
+  | "ruler";
 
 export type Feature = { icon: IconName; title: string; text: string };
 
 export type Spec = { label: string; value: string; note?: string };
 
 export const hero = {
-  eyebrow: "Tree protection by DynVault",
   // Owner direction (v2): no full stop after the headline.
   title: ["A Heartbeat for", "Every Tree"],
   lead: "A tracker that screws into a high-value tree and alerts your phone when the tree is tilted, tampered with or goes silent.",
-  emphasis: "No phone signal needed at the tree.",
-  tagline: "Protecting what takes decades to grow.",
   facts: [
-    { value: "1 min", label: "Heartbeat over LoRa" },
-    { value: "62 mm", label: "Tracker body, hidden in the trunk" },
-    { value: "No phone signal", label: "needed at the tree" },
-  ],
+    { icon: "pulse", value: "1 min", label: "Heartbeat over LoRa" },
+    { icon: "ruler", value: "62 mm", label: "Tracker body, hidden in the trunk" },
+    { icon: "signal-off", value: "None", label: "Phone signal needed at the tree" },
+  ] satisfies { icon: IconName; value: string; label: string }[],
 };
 
 /**
@@ -43,7 +41,6 @@ export const hero = {
  * small seal ring is not labelled there, so it is not labelled here either.
  */
 export const trackerStory = {
-  eyebrow: "Inside the tracker",
   title: ["Everything it needs,", "in 62 millimetres."],
   parts: [
     { part: "body", label: "Threaded body" },
@@ -53,15 +50,15 @@ export const trackerStory = {
     { part: "antenna", label: "LoRa + GPS antenna" },
     { part: "cap", label: "Bark-tone cap" },
   ],
-  hint: {
-    pointer: "Drag to turn it · Point at a part to name it",
-    touch: "Swipe to turn it · Tap a part to name it",
-  },
 } as const;
 
 export const problem = {
   title: ["Fifteen years to grow.", "One night to lose."],
   lead: "High-value trees are prime targets, and today’s protection can’t keep up.",
+  /** The headline drawn as a line: the years of growth, and the night at its end. */
+  timeline: { start: "Planted", end: "Ready to harvest", night: "One night" },
+  /** The deck marks the final point (late discovery) as SHASTRA's focus. */
+  focusLabel: "Our focus",
   points: [
     {
       title: "Trees are stolen every year",
@@ -160,7 +157,7 @@ export const gateway = {
     },
   ],
   /** One tower, many farms (deck: can serve nearby farms through a shared gateway). */
-  reach: { title: "Shared by nearby farms" },
+  reach: { title: ["One gateway.", "Multiple farms."] },
   specs: [
     { label: "Height", value: "About 35 ft up" },
     { label: "Radio", value: "LoRa" },

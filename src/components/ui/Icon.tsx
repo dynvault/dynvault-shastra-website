@@ -66,6 +66,12 @@ const paths: Record<IconName, React.ReactNode> = {
       <path d="M5.5 2a9 9 0 0 0 0 12M18.5 2a9 9 0 0 1 0 12" />
     </>
   ),
+  ruler: (
+    <>
+      <rect x="2.5" y="8" width="19" height="8" rx="1.5" />
+      <path d="M6.5 8v3M10 8v4M13.5 8v3M17 8v4" />
+    </>
+  ),
 };
 
 type IconProps = { name: IconName; size?: number; className?: string };

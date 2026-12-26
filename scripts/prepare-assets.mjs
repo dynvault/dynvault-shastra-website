@@ -106,16 +106,77 @@ async function prepareCrop([file, dest, crop, width, height]) {
   console.log(`${dest}  ${width}×${height}`);
 }
 
+/**
+ * The exploded tracker stood upright for narrow screens: the web copy of the
+ * T6 render, trimmed to its parts, with the empty space between the parts
+ * shortened (each part keeps its own position across the render), then
+ * turned a quarter anticlockwise so the cap is at the top and the tip at the
+ * bottom.
+ */
+const UPRIGHT_GAP_SCALE = 0.4;
+
+async function prepareUpright() {
+  const source = path.join(out, "tracker/tracker-exploded.webp");
+  const target = path.join(out, "tracker/tracker-exploded-upright.webp");
+  const trimmed = sharp(await sharp(source).trim({ threshold: 1 }).toBuffer());
+  const { data, info } = await trimmed.clone().raw().toBuffer({ resolveWithObject: true });
+  const { width, height, channels } = info;
+
+  // Columns holding any visible pixel; parts are runs of them.
+  const filled = (x) => {
+    for (let y = 0; y < height; y++) if (data[(y * width + x) * channels + 3] > 30) return true;
+    return false;
+  };
+  const runs = [];
+  for (let x = 0, start = -1; x <= width; x++) {
+    const on = x < width && filled(x);
+    if (on && start < 0) start = x;
+    if (!on && start >= 0) {
+      runs.push([start, x]);
+      start = -1;
+    }
+  }
+
+  // Lay the runs out again with shorter gaps.
+  const pieces = [];
+  let left = 0;
+  runs.forEach(([start, end], i) => {
+    if (i > 0) left += Math.round((start - runs[i - 1][1]) * UPRIGHT_GAP_SCALE);
+    pieces.push({ start, end, left });
+    left += end - start;
+  });
+  const parts = await Promise.all(
+    pieces.map(async ({ start, end, left: at }) => ({
+      input: await trimmed.clone().extract({ left: start, top: 0, width: end - start, height }).toBuffer(),
+      left: at,
+      top: 0,
+    })),
+  );
+  const packed = await sharp({ create: { width: left, height, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite(parts)
+    .png()
+    .toBuffer();
+
+  const result = await sharp(packed)
+    .rotate(-90)
+    .resize({ width: 640 })
+    .webp({ quality: 86, alphaQuality: 90, effort: 6 })
+    .toFile(target);
+  console.log(`tracker/tracker-exploded-upright.webp  ${result.width}×${result.height}`);
+}
+
 async function main() {
   const only = process.argv[2];
   if (only) {
     for (const render of renders.filter(([, dest]) => dest.includes(only))) await prepareRender(render);
     for (const crop of crops.filter(([, dest]) => dest.includes(only))) await prepareCrop(crop);
+    if ("tracker/tracker-exploded-upright.webp".includes(only)) await prepareUpright();
     return;
   }
 
   for (const render of renders) await prepareRender(render);
   for (const crop of crops) await prepareCrop(crop);
+  await prepareUpright();
   await prepareBarkTexture();
 
   for (const [file, dest] of logos) {

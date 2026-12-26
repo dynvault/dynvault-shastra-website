@@ -1,6 +1,6 @@
 /* ==========================================================================
    The gateway, as a measured drawing on the mint-tinted ground: the tower
-   with its ~35 ft dimension, a detail view of its head in a white disc
+   with its ~35 ft dimension, its head framed and led out to a white detail card
    keyed to the named parts, then the reach and the specs.
    Palette: emerald line work at measured strengths, white for the detail
    view, tangerine only for the gateway's point on the dimension (decorative,
@@ -43,11 +43,11 @@
   color: var(--ink-soft);
 }
 
-/* The drawing: one coordinate box (1000 × 640); the SVG line work and the
+/* The drawing: one coordinate box (920 × 800); the SVG line work and the
    positioned images share it, so everything scales together. */
 .drawing {
   position: relative;
-  aspect-ratio: 1000 / 640;
+  aspect-ratio: 920 / 800;
   margin: 0;
 }
 
@@ -81,19 +81,6 @@
   fill: var(--color-tangerine);
 }
 
-.tangent {
-  stroke: color-mix(in srgb, var(--color-emerald) 32%, transparent);
-  stroke-width: 1.25;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-}
-
-.markCircle {
-  fill: none;
-  stroke: var(--color-emerald);
-  stroke-width: 1.5;
-}
-
 .tower {
   position: absolute;
 }
@@ -102,23 +89,43 @@
   object-fit: contain;
 }
 
-/* The detail view: the head, close up, in a white disc. */
-.disc {
+/* The head, framed: four corner brackets, a viewfinder rather than a lens. */
+.brackets {
+  fill: none;
+  stroke: var(--color-emerald);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* One level hairline from the brackets to the card, a point at its start. */
+.leader {
+  stroke: color-mix(in srgb, var(--color-emerald) 55%, transparent);
+  stroke-width: 1.25;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.leaderEnd {
+  fill: var(--color-emerald);
+}
+
+/* The detail view: the head, close up, on a white card. */
+.card {
   position: absolute;
   overflow: hidden;
-  border-radius: 50%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
   background: var(--color-white);
-  box-shadow: 0 0 0 1.5px var(--color-emerald);
+  box-shadow: 0 1.5rem 3rem -2rem color-mix(in srgb, var(--color-emerald) 35%, transparent);
 }
 
-/* The whole head, contained in the disc's middle 92% (see onDisc in the
-   drawing); the disc clips it to the circle. */
-.discImage {
+/* The whole head, contained in the card's inner area (see PAD in the drawing). */
+.cardImage {
   position: absolute;
-  inset: 4%;
 }
 
-.discImage img {
+.cardImage img {
   object-fit: contain;
 }
 
@@ -138,21 +145,21 @@
   color: var(--color-white);
 }
 
-/* The one moment: as the drawing arrives, the tangents run out from the
-   tower's head, the detail view opens and its keys follow. Armed by JS, so
+/* The one moment: as the drawing arrives, the line runs out from the
+   tower's head, the detail card rises in and its keys follow. Armed by JS, so
    without it (or with reduced motion) the drawing is simply complete. */
 @media (prefers-reduced-motion: no-preference) {
-  .drawing[data-armed] .tangent {
+  .drawing[data-armed] .leader {
     stroke-dashoffset: 1;
-    transition: stroke-dashoffset 900ms var(--ease-out);
+    transition: stroke-dashoffset 700ms var(--ease-out) 150ms;
   }
 
-  .drawing[data-armed] .disc {
+  .drawing[data-armed] .card {
     opacity: 0;
-    transform: scale(0.94);
+    transform: translateY(1rem);
     transition:
-      opacity 700ms var(--ease-out) 450ms,
-      transform 900ms var(--ease-out) 450ms;
+      opacity 700ms var(--ease-out) 500ms,
+      transform 900ms var(--ease-out) 500ms;
   }
 
   .drawing[data-armed] .marker {
@@ -164,11 +171,11 @@
     transition-delay: calc(1000ms + var(--i) * 120ms);
   }
 
-  .drawing[data-shown] .tangent {
+  .drawing[data-shown] .leader {
     stroke-dashoffset: 0;
   }
 
-  .drawing[data-shown] .disc,
+  .drawing[data-shown] .card,
   .drawing[data-shown] .marker {
     opacity: 1;
     transform: none;
@@ -244,6 +251,12 @@
   .dimensionLabel {
     display: none;
   }
+
+  /* Phones: the drawing runs edge to edge, so the tower and its detail view
+     are as large as the screen allows. */
+  .drawing {
+    margin-inline: calc(var(--page-gutter) * -0.75);
+  }
 }
 
 @media (min-width: 640px) {
@@ -260,28 +273,37 @@
   margin-top: clamp(var(--space-24), 12vw, var(--space-32));
 }
 
-/* Centred over the scene, which is symmetrical about the tower. */
+/* The heading takes .title (as the section's own); left-aligned like the rest. */
 .reachTitle {
-  justify-self: center;
-  max-width: 14ch;
-  font-size: var(--text-h2);
-  text-align: center;
-  text-wrap: balance;
+  justify-self: start;
 }
 
-/* The scene: one coordinate box (1600 × 640) shared by the ground, the
-   positioned renders and the heartbeat lines. On a phone it is shown wider
-   than the screen, centred on the tower, so the trees keep a readable size. */
-/* Clips the phone's wider-than-screen scene, so it never widens the column. */
+/* The scene: one coordinate box shared by the ground, the positioned
+   renders and the heartbeat lines (its aspect set inline). A landscape on
+   wider screens, a portrait on phones; each fits the column whole. */
 .sceneWrap {
   min-width: 0;
-  overflow: clip;
-  overflow-clip-margin: 2rem;
 }
 
 .scene {
   position: relative;
-  aspect-ratio: 1600 / 640;
+  width: 100%;
+}
+
+.sceneNarrow {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .sceneWide {
+    display: none;
+  }
+
+  .sceneNarrow {
+    display: block;
+    max-width: 30rem;
+    margin-inline: auto;
+  }
 }
 
 .sceneGround,
@@ -343,33 +365,11 @@
   opacity: 0;
 }
 
-.source {
-  fill: var(--color-white);
-  stroke: var(--color-emerald);
-  stroke-width: 1.5;
-}
-
-.head {
-  fill: var(--color-tangerine);
-}
-
-.headRing {
-  fill: none;
-  stroke: color-mix(in srgb, var(--color-tangerine) 45%, transparent);
-  stroke-width: 1.5;
-}
-
-/* The beats travel in turn, farm by farm, and the gateway acknowledges. */
+/* The beats travel in turn, farm by farm. */
 @media (prefers-reduced-motion: no-preference) {
   .beat {
     animation: beat 4.8s var(--ease-out) infinite;
     animation-delay: calc(var(--i) * 1.2s);
-  }
-
-  .headRing {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: ack 1.2s ease-out infinite;
   }
 }
 
@@ -389,38 +389,54 @@
   }
 }
 
-@keyframes ack {
-  0% {
-    transform: scale(0.6);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1.6);
-    opacity: 0;
-  }
+/* --- Specifications ----------------------------------------------------------- */
+
+/* The specifications on a raised white sheet, the last row without a rule. */
+.specs {
+  margin-top: clamp(var(--space-12), 6vw, var(--space-16));
+  padding: var(--space-8) var(--space-8) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  box-shadow: 0 1.75rem 3.5rem -2.5rem color-mix(in srgb, var(--color-emerald) 40%, transparent);
 }
 
-/* Narrower screens: the scene runs wider than the screen, centred on the
-   tower, so the trees keep a readable size; the outer farms fall off the
-   edges rather than shrinking. */
-@media (max-width: 959px) {
-  .scene {
-    width: 130%;
-    margin-left: -15%;
-  }
+/* Compact rows on the sheet, so its nine specifications sit level with the scene. */
+.specs dl > div {
+  grid-template-columns: minmax(5.25rem, 0.34fr) 1fr;
+  padding-block: var(--space-4);
+}
+
+.specs dl > div:last-child {
+  border-bottom: 0;
 }
 
 @media (max-width: 639px) {
-  .scene {
-    width: 175%;
-    margin-left: -37.5%;
+  .specs {
+    padding: var(--space-6) var(--space-5) var(--space-2);
   }
 }
 
-/* --- Specifications ----------------------------------------------------------- */
+/* Large screens: the heading and the scene on the left, taking most of the
+   width; the specifications beside them in one column, centred on the scene. */
+@media (min-width: 1200px) {
+  .reach {
+    grid-template-columns: minmax(0, 1fr) clamp(23.5rem, 28vw, 26rem);
+    column-gap: clamp(var(--space-8), 3vw, var(--space-12));
+  }
 
-.specs {
-  margin-top: clamp(var(--space-20), 9vw, var(--space-24));
+  .reachTitle,
+  .reachScene {
+    grid-column: 1;
+  }
+
+  .specs {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    margin-top: 0;
+    padding-inline: var(--space-6);
+  }
 }
 
 /* --- Desktop ------------------------------------------------------------------ */

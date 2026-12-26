@@ -3,25 +3,12 @@ import type { CSSProperties } from "react";
 import { media } from "@/content/media";
 import styles from "./GatewayShowcase.module.css";
 
-/** The scene's coordinate box; everything below is placed in it. */
-const BOX = { w: 1600, h: 640 } as const;
-
-/**
- * The gateway tower (gateway-tower.webp, 411 × 2400), standing at the centre:
- * the image's height, with the plinth's foot (91.7% down; the cable hangs
- * below it) on the ground line.
- */
-const TOWER = { x: 800, base: 560, height: 600, aspect: 411 / 2400 } as const;
-const TOWER_W = TOWER.height * TOWER.aspect;
-const TOWER_TOP = TOWER.base - 0.917 * TOWER.height;
-/** Rows standing further back than this are the far farms (see data-far). */
-const FAR = 450;
-/** The gateway on the tower's head, where every farm's heartbeat arrives. */
-const HEAD = { x: TOWER.x - TOWER_W / 2 + 0.33 * TOWER_W, y: TOWER_TOP + 0.09 * TOWER.height };
-
 /** The tree render (solution-tree.webp, 1200 × 1524): its trunk meets the soil at 95% down. */
 const TREE = { aspect: 1200 / 1524, foot: 0.95 } as const;
+/** The tower render (gateway-tower.webp, 411 × 2400): the plinth's foot is 91.7% down. */
+const TOWER_RENDER = { aspect: 411 / 2400, foot: 0.917, head: 0.09, headX: 0.33 } as const;
 
+type Point = { x: number; y: number };
 type Tree = { x: number; h: number; flip?: boolean };
 type Farm = {
   /** The field: an ellipse on the ground, seen in perspective. */
@@ -29,124 +16,176 @@ type Farm = {
   /** Rows from back to front, each at its own ground line. */
   rows: { base: number; trees: Tree[] }[];
   /** Where the farm's heartbeats leave, above its canopy. */
-  from: { x: number; y: number };
+  from: Point;
+};
+type Layout = {
+  /** The coordinate box; everything else is placed in it. */
+  box: { w: number; h: number };
+  /** The tower: its centre, the ground line under its plinth, and its height. */
+  tower: { x: number; base: number; height: number };
+  /** Rows standing further back than this are the far farms (see data-far). */
+  far: number;
+  farms: Farm[];
+};
+
+/** A grove: trees placed about its centre, back row first. */
+function grove(cx: number, rows: { base: number; trees: [dx: number, h: number][] }[]): Farm["rows"] {
+  let flip = false;
+  return rows.map(({ base, trees }) => ({
+    base,
+    trees: trees.map(([dx, h]) => {
+      flip = !flip;
+      return { x: cx + dx, h, flip };
+    }),
+  }));
+}
+
+/** A farm further back: smaller, higher on the page. */
+function farFarm(cx: number): Farm {
+  return {
+    field: { cx, cy: 574, rx: 148, ry: 24 },
+    rows: grove(cx, [
+      { base: 560, trees: [[-69, 126], [0, 137], [69, 124]] },
+      { base: 584, trees: [[-35, 144], [35, 148]] },
+    ]),
+    from: { x: cx, y: 404 },
+  };
+}
+
+/** A near farm: larger, on the front ground line. */
+function nearFarm(cx: number): Farm {
+  return {
+    field: { cx, cy: 888, rx: 236, ry: 44 },
+    rows: grove(cx, [
+      { base: 860, trees: [[-116, 222], [0, 238], [116, 226]] },
+      { base: 908, trees: [[-58, 260], [58, 268]] },
+    ]),
+    from: { x: cx, y: 604 },
+  };
+}
+
+/**
+ * Wide screens: a landscape, the tower tall at the centre and four farms
+ * evenly spaced across it, the two beyond the tower set well back. The near
+ * farms start lower and further out, so the curves nest and never cross.
+ */
+const WIDE_CENTRE = 740;
+const WIDE_STEP = 250;
+const WIDE: Layout = {
+  box: { w: 1480, h: 980 },
+  tower: { x: WIDE_CENTRE, base: 918, height: 960 },
+  far: 700,
+  farms: [
+    farFarm(WIDE_CENTRE - WIDE_STEP),
+    farFarm(WIDE_CENTRE + WIDE_STEP),
+    nearFarm(WIDE_CENTRE - 2 * WIDE_STEP),
+    nearFarm(WIDE_CENTRE + 2 * WIDE_STEP),
+  ],
 };
 
 /**
- * Four neighbouring farms in depth: two near, two beyond the tower. Each is
- * its own field of the site's rendered sandalwood trees; sizes fall away
- * with distance and every other tree is mirrored so the groves read as
- * growing, not repeated.
+ * Phones: one calm ground line, the tower at the left and three farms
+ * beside it, each a small grove on its own field. Every heartbeat leaves at
+ * the same height, so the curves nest one inside the other.
  */
-const FARMS: Farm[] = [
-  {
-    field: { cx: 470, cy: 402, rx: 150, ry: 26 },
-    rows: [
-      { base: 392, trees: [{ x: 382, h: 112 }, { x: 448, h: 120, flip: true }, { x: 516, h: 108 }] },
-      { base: 414, trees: [{ x: 414, h: 126, flip: true }, { x: 486, h: 132 }, { x: 556, h: 118, flip: true }] },
-    ],
-    from: { x: 470, y: 280 },
-  },
-  {
-    field: { cx: 1140, cy: 402, rx: 150, ry: 26 },
-    rows: [
-      { base: 392, trees: [{ x: 1080, h: 110, flip: true }, { x: 1148, h: 120 }, { x: 1214, h: 112, flip: true }] },
-      { base: 414, trees: [{ x: 1046, h: 122 }, { x: 1118, h: 132, flip: true }, { x: 1190, h: 124 }] },
-    ],
-    from: { x: 1140, y: 280 },
-  },
-  {
-    field: { cx: 250, cy: 566, rx: 240, ry: 44 },
-    rows: [
-      { base: 548, trees: [{ x: 108, h: 178, flip: true }, { x: 214, h: 192 }, { x: 322, h: 184, flip: true }] },
-      { base: 590, trees: [{ x: 160, h: 214 }, { x: 274, h: 226, flip: true }, { x: 392, h: 208 }] },
-    ],
-    from: { x: 260, y: 372 },
-  },
-  {
-    field: { cx: 1350, cy: 566, rx: 240, ry: 44 },
-    rows: [
-      { base: 548, trees: [{ x: 1278, h: 184 }, { x: 1386, h: 192, flip: true }, { x: 1492, h: 178 }] },
-      { base: 590, trees: [{ x: 1208, h: 208, flip: true }, { x: 1326, h: 226 }, { x: 1440, h: 214, flip: true }] },
-    ],
-    from: { x: 1340, y: 372 },
-  },
-];
+const NARROW_BASE = 680;
+const narrowFarm = (cx: number): Farm => ({
+  field: { cx, cy: NARROW_BASE + 6, rx: 76, ry: 14 },
+  rows: grove(cx, [{ base: NARROW_BASE, trees: [[-23, 144], [23, 154]] }]),
+  from: { x: cx, y: 510 },
+});
+const NARROW: Layout = {
+  box: { w: 700, h: 730 },
+  tower: { x: 100, base: 700, height: 690 },
+  far: 0,
+  farms: [narrowFarm(276), narrowFarm(446), narrowFarm(616)],
+};
 
 const pct = (value: number, of: number) => `${(value / of) * 100}%`;
 
-/** A tree standing with its trunk's foot at (x, base). */
-function treeBox({ x, h }: Tree, base: number): CSSProperties {
-  const w = h * TREE.aspect;
-  const top = base - h * TREE.foot;
-  return { left: pct(x - w / 2, BOX.w), top: pct(top, BOX.h), width: pct(w, BOX.w), height: pct(h, BOX.h) };
-}
+/**
+ * One composition of the scene: the ground, the tower, the trees (far rows
+ * first, so nearer trees overlap them) and the heartbeat lines on top.
+ */
+function Scene({ layout, className, sizes }: { layout: Layout; className: string; sizes: { tower: string; tree: string } }) {
+  const { box, tower } = layout;
+  const towerW = tower.height * TOWER_RENDER.aspect;
+  const towerTop = tower.base - TOWER_RENDER.foot * tower.height;
+  /** The gateway on the tower's head, where every farm's heartbeat arrives. */
+  const head = { x: tower.x - towerW / 2 + TOWER_RENDER.headX * towerW, y: towerTop + TOWER_RENDER.head * tower.height };
+  const link = ({ x, y }: Point) => `M ${x} ${y} Q ${x} ${head.y} ${head.x} ${head.y}`;
+  const rows = layout.farms.flatMap((farm) => farm.rows).sort((a, b) => a.base - b.base);
 
-/** A heartbeat's path: rising from the farm, arriving level at the gateway. */
-function link({ x, y }: { x: number; y: number }) {
-  return `M ${x} ${y} Q ${x} ${HEAD.y} ${HEAD.x} ${HEAD.y}`;
+  const treeBox = ({ x, h }: Tree, base: number): CSSProperties => {
+    const w = h * TREE.aspect;
+    return {
+      left: pct(x - w / 2, box.w),
+      top: pct(base - h * TREE.foot, box.h),
+      width: pct(w, box.w),
+      height: pct(h, box.h),
+      zIndex: base,
+    };
+  };
+
+  return (
+    <div className={`${styles.scene} ${className}`} style={{ aspectRatio: `${box.w} / ${box.h}` }}>
+      <svg className={styles.sceneGround} viewBox={`0 0 ${box.w} ${box.h}`} focusable="false">
+        {layout.farms.map(({ field }, index) => (
+          <ellipse key={index} className={styles.field} {...field} />
+        ))}
+        <ellipse className={styles.towerShadow} cx={tower.x} cy={tower.base} rx={towerW * 0.42} ry={towerW * 0.07} />
+      </svg>
+
+      <div
+        className={styles.sceneItem}
+        style={{
+          left: pct(tower.x - towerW / 2, box.w),
+          top: pct(towerTop, box.h),
+          width: pct(towerW, box.w),
+          height: pct(tower.height, box.h),
+          zIndex: tower.base,
+        }}
+      >
+        <Image src={media.gatewayTower.src} alt="" fill sizes={sizes.tower} />
+      </div>
+
+      {rows.flatMap(({ base, trees }) =>
+        trees.map((item) => (
+          <div
+            key={`${base}-${item.x}`}
+            className={styles.sceneItem}
+            data-flip={item.flip ? "" : undefined}
+            data-far={base < layout.far ? "" : undefined}
+            style={treeBox(item, base)}
+          >
+            <Image src={media.solutionTree.src} alt="" fill sizes={sizes.tree} />
+          </div>
+        )),
+      )}
+
+      <svg className={styles.sceneLinks} viewBox={`0 0 ${box.w} ${box.h}`} focusable="false">
+        {layout.farms.map(({ from }, index) => (
+          <g key={index} style={{ "--i": index } as CSSProperties}>
+            <path className={styles.link} d={link(from)} />
+            <path className={styles.beat} d={link(from)} pathLength={100} />
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
 }
 
 /**
- * Shared by nearby farms, as a scene: the real gateway tower at the centre
+ * One gateway, multiple farms, as a scene: the real gateway tower at the centre
  * and the farms around it, each farm's heartbeats travelling to the one
- * gateway. Decorative; the copy beside it says the same in words.
+ * gateway. A landscape on wider screens, a portrait on phones (only the one
+ * shown loads its images). Decorative; the heading says the same in words.
  */
 export function FarmsScene({ className }: { className?: string }) {
-  const tree = media.solutionTree;
-  const tower = media.gatewayTower;
-  // Far farms first, so nearer trees overlap them.
-  const rows = FARMS.flatMap((farm) => farm.rows).sort((a, b) => a.base - b.base);
-
   return (
     <div className={[styles.sceneWrap, className].filter(Boolean).join(" ")} aria-hidden="true">
-      <div className={styles.scene}>
-        <svg className={styles.sceneGround} viewBox={`0 0 ${BOX.w} ${BOX.h}`} focusable="false">
-          {FARMS.map(({ field }, index) => (
-            <ellipse key={index} className={styles.field} {...field} />
-          ))}
-          <ellipse className={styles.towerShadow} cx={TOWER.x} cy={TOWER.base} rx={46} ry={8} />
-        </svg>
-
-        <div
-          className={styles.sceneItem}
-          style={{
-            left: pct(TOWER.x - TOWER_W / 2, BOX.w),
-            top: pct(TOWER_TOP, BOX.h),
-            width: pct(TOWER_W, BOX.w),
-            height: pct(TOWER.height, BOX.h),
-            zIndex: TOWER.base,
-          }}
-        >
-          <Image src={tower.src} alt="" fill sizes="(min-width: 960px) 6vw, 12vw" />
-        </div>
-
-        {rows.flatMap(({ base, trees }) =>
-          trees.map((item) => (
-            <div
-              key={`${base}-${item.x}`}
-              className={styles.sceneItem}
-              data-flip={item.flip ? "" : undefined}
-            data-far={base < FAR ? "" : undefined}
-              style={{ ...treeBox(item, base), zIndex: base }}
-            >
-              <Image src={tree.src} alt="" fill sizes="(min-width: 960px) 12vw, 30vw" />
-            </div>
-          )),
-        )}
-
-        <svg className={styles.sceneLinks} viewBox={`0 0 ${BOX.w} ${BOX.h}`} focusable="false">
-          {FARMS.map(({ from }, index) => (
-            <g key={index} style={{ "--i": index } as CSSProperties}>
-              <path className={styles.link} d={link(from)} />
-              <path className={styles.beat} d={link(from)} pathLength={100} />
-              <circle className={styles.source} cx={from.x} cy={from.y} r={5} />
-            </g>
-          ))}
-          <circle className={styles.headRing} cx={HEAD.x} cy={HEAD.y} r={14} />
-          <circle className={styles.head} cx={HEAD.x} cy={HEAD.y} r={5} />
-        </svg>
-      </div>
+      <Scene layout={WIDE} className={styles.sceneWide} sizes={{ tower: "7vw", tree: "12vw" }} />
+      <Scene layout={NARROW} className={styles.sceneNarrow} sizes={{ tower: "16vw", tree: "24vw" }} />
     </div>
   );
 }

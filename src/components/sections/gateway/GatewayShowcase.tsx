@@ -48,14 +48,14 @@ export function GatewayShowcase() {
 
       {/* --- Reach: one tower, many farms ----------------------------------- */}
       <div className={`container ${styles.reach}`}>
-        <h3 className={styles.reachTitle} data-reveal="">
-          {gateway.reach.title}
+        {/* Set as the section's other headings are: two lines, the second softer. */}
+        <h3 className={`${styles.title} ${styles.reachTitle}`} data-reveal="">
+          <span className={styles.titleLine}>{gateway.reach.title[0]}</span>{" "}
+          <span className={`${styles.titleLine} ${styles.titleSoft}`}>{gateway.reach.title[1]}</span>
         </h3>
-        <FarmsScene />
-      </div>
-
-      <div className={`container ${styles.specs}`}>
-        <SpecTable title="Gateway specifications" specs={gateway.specs} />
+        <FarmsScene className={styles.reachScene} />
+        {/* Below the scene; beside it, in one column, on large screens. */}
+        <SpecTable title="Gateway specifications" specs={gateway.specs} stackOnWide className={styles.specs} />
       </div>
     </section>
   );
