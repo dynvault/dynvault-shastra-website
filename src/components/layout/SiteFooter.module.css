@@ -2,11 +2,10 @@
    Footer — the close, and the page's contact destination (#contact).
    One compact emerald band: the closing line, large, and the two ways to
    reach the team, with the official SHASTRA mark (the mint file itself)
-   beside it on desktop and large in the centre behind it on phones. On desktop the mark
-   rests in light grey and comes up to its own mint, the colour of
-   "decades to grow.", when pointed at; on phones it is simply mint. Then
-   the page index and back to top; then the legal line. Static; only hover
-   and focus respond.
+   in its own mint, the colour of "decades to grow.": large at the right
+   on desktop, large in the centre behind the message on phones. Then the
+   page index and back to top; then the legal line. Static; only the links
+   and buttons respond to hover and focus.
    Contrast on Emerald: White 12.3:1, Mint 9.0:1, on-emerald-secondary
    7.8:1 (the mark is decorative).
    ========================================================================== */
@@ -212,42 +211,28 @@
 
 /* Desktop: the message on the left; the mark stands large at the right,
    its foot level with the message's last line. */
+/* Desktop: the mark is a background at the right, out of the layout, so
+   it never moves the message. The band keeps the height it had when the
+   mark (then 16–23rem wide, 820/769 tall) sat in the layout, with the
+   message on its foot as before. */
 @media (min-width: 1024px) {
   .top {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    column-gap: var(--space-16);
+    align-content: end;
+    min-height: calc(clamp(16rem, 25vw, 23rem) * 820.28 / 768.82);
   }
 
-  /* Desktop: the mark stands large at the right in light grey (the mint
-     file through a grayscale filter); pointed at, it comes up to its own
-     mint, the colour of "decades to grow.", and moves along its arrow. */
+  /* Large, in its own mint, the colour of "decades to grow."; static. */
   .mark {
-    position: static;
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
-    width: clamp(16rem, 25vw, 23rem);
-    translate: none;
+    top: 50%;
+    right: 0;
+    left: auto;
+    width: clamp(19rem, 30vw, 28rem);
+    translate: 0 -50%;
     opacity: 1;
-    pointer-events: auto;
-  }
-
-  .mark img {
-    filter: grayscale(1) brightness(1.05);
-    transition:
-      filter 500ms var(--ease-out),
-      translate 700ms var(--ease-out);
-  }
-
-  .top:hover .mark img {
-    filter: none;
-    translate: 0.5rem -0.5rem;
   }
 
   .message {
-    grid-column: 1;
-    grid-row: 1;
+    max-width: 44rem;
   }
 }
 
@@ -263,14 +248,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mark img,
   .action,
   .link,
   .arrow {
     transition: none;
   }
 
-  .top:hover .mark img {
-    translate: none;
-  }
 }
