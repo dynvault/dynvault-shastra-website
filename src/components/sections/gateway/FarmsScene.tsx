@@ -25,6 +25,8 @@ type Layout = {
   tower: { x: number; base: number; height: number };
   /** Rows standing further back than this are the far farms (see data-far). */
   far: number;
+  /** Radius of the connection points, in box units (about 3px as drawn). */
+  dot: number;
   farms: Farm[];
 };
 
@@ -75,6 +77,7 @@ const WIDE: Layout = {
   box: { w: 1380, h: 980 },
   tower: { x: WIDE_CENTRE, base: 918, height: 960 },
   far: 700,
+  dot: 4.5,
   farms: [
     farFarm(WIDE_CENTRE - WIDE_STEP),
     farFarm(WIDE_CENTRE + WIDE_STEP),
@@ -98,6 +101,7 @@ const NARROW: Layout = {
   box: { w: 700, h: 730 },
   tower: { x: 100, base: 700, height: 690 },
   far: 0,
+  dot: 6,
   farms: [narrowFarm(276), narrowFarm(446), narrowFarm(616)],
 };
 
@@ -107,7 +111,19 @@ const pct = (value: number, of: number) => `${(value / of) * 100}%`;
  * One composition of the scene: the ground, the tower, the trees (far rows
  * first, so nearer trees overlap them) and the heartbeat lines on top.
  */
-function Scene({ layout, className, sizes }: { layout: Layout; className: string; sizes: { tower: string; tree: string } }) {
+function Scene({
+  layout,
+  className,
+  sizes,
+  name,
+}: {
+  layout: Layout;
+  className: string;
+  sizes: { tower: string; tree: string };
+  /** Distinguishes this composition's SVG filter id on the page. */
+  name: string;
+}) {
+  const glowFilter = `farms-glow-${name}`;
   const { box, tower } = layout;
   const towerW = tower.height * TOWER_RENDER.aspect;
   const towerTop = tower.base - TOWER_RENDER.foot * tower.height;
@@ -163,13 +179,33 @@ function Scene({ layout, className, sizes }: { layout: Layout; className: string
         )),
       )}
 
+      {/* Each farm's link: a light grey track that green fills to the
+          gateway, farm by farm, with a soft glow only at its moving tip (an
+          SVG filter, since browsers do not all blur SVG shapes from CSS). */}
       <svg className={styles.sceneLinks} viewBox={`0 0 ${box.w} ${box.h}`} focusable="false">
+        <defs>
+          <filter id={glowFilter} filterUnits="userSpaceOnUse" x="0" y="0" width={box.w} height={box.h}>
+            <feGaussianBlur stdDeviation="3" />
+          </filter>
+        </defs>
         {layout.farms.map(({ from }, index) => (
           <g key={index} style={{ "--i": index } as CSSProperties}>
             <path className={styles.link} d={link(from)} />
-            <path className={styles.beat} d={link(from)} pathLength={100} />
+            <path
+              className={`${styles.flow} ${styles.glow}`}
+              d={link(from)}
+              pathLength={1}
+              filter={`url(#${glowFilter})`}
+            />
+            <path className={styles.flow} d={link(from)} pathLength={1} />
           </g>
         ))}
+        {/* Connection points, as in How it works: one where each farm's link
+            leaves, and one at the gateway, where every link arrives. */}
+        {layout.farms.map(({ from }, index) => (
+          <circle key={index} className={styles.end} cx={from.x} cy={from.y} r={layout.dot} />
+        ))}
+        <circle className={styles.end} cx={head.x} cy={head.y} r={layout.dot} />
       </svg>
     </div>
   );
@@ -184,8 +220,8 @@ function Scene({ layout, className, sizes }: { layout: Layout; className: string
 export function FarmsScene({ className }: { className?: string }) {
   return (
     <div className={[styles.sceneWrap, className].filter(Boolean).join(" ")} aria-hidden="true">
-      <Scene layout={WIDE} className={styles.sceneWide} sizes={{ tower: "7vw", tree: "12vw" }} />
-      <Scene layout={NARROW} className={styles.sceneNarrow} sizes={{ tower: "16vw", tree: "24vw" }} />
+      <Scene layout={WIDE} name="wide" className={styles.sceneWide} sizes={{ tower: "7vw", tree: "12vw" }} />
+      <Scene layout={NARROW} name="narrow" className={styles.sceneNarrow} sizes={{ tower: "16vw", tree: "24vw" }} />
     </div>
   );
 }

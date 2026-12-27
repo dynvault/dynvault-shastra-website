@@ -218,11 +218,80 @@
   pointer-events: none;
 }
 
+/* The track: a clean light grey curve. */
 .link {
   fill: none;
-  stroke: color-mix(in oklab, var(--color-emerald) 45%, var(--color-white));
-  stroke-width: 1.25;
+  stroke: color-mix(in oklab, var(--color-emerald) 12%, var(--color-white));
+  stroke-width: 2;
   stroke-linecap: round;
+}
+
+/* The flow: green filling the track from end to end (pathLength 1),
+   one link after the next at a steady pace, so the flow runs on without
+   pausing at each visual; all three hold, then drain in the same order.
+   Every link runs the same 7.5s cycle, offset by its delay (1.5s each). */
+.flow {
+  fill: none;
+  /* Emerald eased towards mint: a fresher green, still clear on white. */
+  stroke: color-mix(in oklab, var(--color-emerald) 62%, var(--color-mint));
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: flow 7.5s linear infinite both;
+}
+
+/* The glow: only at the leading tip of the flow. A short (3.5% of the link)
+   wider stroke, softly blurred by an SVG filter (see NetworkStory), in
+   a lighter emerald–mint so it reads as light. It rides the tip at the
+   same pace as the fill (dash offset 0.035 → −0.965 over the same 20%), then
+   fades as the flow arrives. */
+.glow {
+  stroke: color-mix(in oklab, var(--color-emerald) 40%, var(--color-mint));
+  stroke-width: 6;
+  stroke-dasharray: 0.035 2;
+  stroke-dashoffset: 0.035;
+  opacity: 0;
+  animation-name: glow-tip;
+}
+
+@keyframes glow-tip {
+  0% {
+    stroke-dashoffset: 0.035;
+    opacity: 0.9;
+  }
+  20% {
+    stroke-dashoffset: -0.965;
+    opacity: 0.9;
+  }
+  25%,
+  100% {
+    stroke-dashoffset: -0.965;
+    opacity: 0;
+  }
+}
+
+@keyframes flow {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  20% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  78% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  92% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
 }
 
 /* Connection points: small rings where each link meets its visual. */
@@ -232,59 +301,19 @@
   stroke-width: 1.5;
 }
 
-/* The installation spot on the trunk: a fine tangerine ring around the end. */
-.marker {
-  fill: none;
-  stroke: var(--color-tangerine);
-  stroke-width: 1.5;
-}
-
-/* A signal travelling each link in turn: CSS only, along the same path. */
-.signal {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 2;
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
-  border-radius: 50%;
-  background: var(--color-tangerine);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-tangerine) 16%, transparent);
-  offset-rotate: 0deg;
-  offset-distance: 0%;
-  opacity: 0;
-  pointer-events: none;
-  animation: travel 3.6s var(--ease-in-out) infinite;
-}
-
 /* Lines are drawn only once measured, so nothing shows in a wrong place. */
-.board:not([data-ready]) .links,
-.board:not([data-ready]) .signal {
+.board:not([data-ready]) .links {
   visibility: hidden;
 }
 
-@keyframes travel {
-  0% {
-    offset-distance: 0%;
-    opacity: 0;
-  }
-  6% {
-    opacity: 1;
-  }
-  30% {
-    offset-distance: 100%;
-    opacity: 1;
-  }
-  36%,
-  100% {
-    offset-distance: 100%;
-    opacity: 0;
-  }
-}
-
+/* Without motion the links are simply connected: solid green. */
 @media (prefers-reduced-motion: reduce) {
-  .signal {
+  .flow {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+
+  .glow {
     display: none;
   }
 }
@@ -362,11 +391,6 @@
     left: 30%;
     width: 47%;
     gap: 2.2cqh;
-  }
-
-  .title {
-    /* The diagram fits one screen: the headline scales with it, never past h2. */
-    font-size: clamp(2rem, 3.7cqw, 4rem);
   }
 
   .note {

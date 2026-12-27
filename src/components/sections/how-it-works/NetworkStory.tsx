@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { DeviceFrame } from "@/components/ui/DeviceFrame";
 import { media } from "@/content/media";
 import styles from "./HowItWorks.module.css";
@@ -21,11 +21,17 @@ type Point = { x: number; y: number };
  * Where a link meets a visual. `box`: a point of the visual's rendered box
  * (fractions), leaving in direction `dx, dy`. `lens`: the point on the
  * magnifier's rim that faces the other end of the link, leaving outwards.
+ * `rim`: a fixed point on the magnifier's rim, at `angle` degrees (0 is
+ * right, 90 is down), leaving outwards.
  */
-type Anchor = { kind: "box"; x: number; y: number; dx: number; dy: number } | { kind: "lens" };
+type Anchor =
+  | { kind: "box"; x: number; y: number; dx: number; dy: number }
+  | { kind: "lens" }
+  | { kind: "rim"; angle: number };
 
 const box = (x: number, y: number, dx: number, dy: number): Anchor => ({ kind: "box", x, y, dx, dy });
 const LENS: Anchor = { kind: "lens" };
+const rim = (angle: number): Anchor => ({ kind: "rim", angle });
 
 /**
  * Where the links meet the visuals: the tracker's cap on the trunk (the
@@ -46,7 +52,9 @@ type Layout = "stage" | "zigzag" | "column";
 const LINKS: Record<Layout, readonly [Anchor, Anchor][]> = {
   // Desktop: one rising diagonal, left to right.
   stage: [
-    [box(TRUNK.x, TRUNK.y, 1, 0), LENS],
+    // The trunk and the lens sit level, so the link enters the lens at its
+    // lower left: a curve like the others rather than a straight line.
+    [box(TRUNK.x, TRUNK.y, 1, 0), rim(140)],
     [LENS, box(ENCLOSURE.x, ENCLOSURE.y, -1, 0)],
     [box(ANTENNA_SIDE.x, ANTENNA_SIDE.y, 1, -0.4), box(0, 0.45, -1, 0)],
   ],
@@ -76,6 +84,11 @@ function resolve(anchor: Anchor, rect: DOMRect, origin: DOMRect, toward: Point):
   }
   const radius = rect.width / 2;
   const center = { x: rect.left - origin.left + radius, y: rect.top - origin.top + rect.height / 2 };
+  if (anchor.kind === "rim") {
+    const angle = (anchor.angle * Math.PI) / 180;
+    const out = { x: Math.cos(angle), y: Math.sin(angle) };
+    return { point: { x: center.x + out.x * radius, y: center.y + out.y * radius }, out };
+  }
   const length = Math.hypot(toward.x - center.x, toward.y - center.y) || 1;
   const out = { x: (toward.x - center.x) / length, y: (toward.y - center.y) / length };
   return { point: { x: center.x + out.x * radius, y: center.y + out.y * radius }, out };
@@ -98,29 +111,35 @@ function curve(a: End, b: End) {
 
 /** The fixed end of a link, used to aim a lens end at it. */
 function aim(anchor: Anchor, rect: DOMRect, origin: DOMRect): Point {
-  return anchor.kind === "box" ? resolve(anchor, rect, origin, { x: 0, y: 0 }).point : centerOf(rect, origin);
+  return anchor.kind === "lens" ? centerOf(rect, origin) : resolve(anchor, rect, origin, { x: 0, y: 0 }).point;
 }
+
+/** Seconds for the green to fill one link; the next starts as it arrives. */
+const FLOW_SECONDS = 1.5;
 
 /**
  * The network as one visual story: tree → tracker in its trunk (shown in a
  * magnifier) → gateway → phone. Geometry is computed only when the layout
  * changes: each link is drawn between the real positions of its two
  * visuals, so the lines end exactly on them at every size. Motion is CSS:
- * a signal travels each link along the same path, paused under reduced motion.
+ * each link is a light grey track that green fills from end to end,
+ * one link after the next like water through a pipe; under reduced motion
+ * the links are simply green.
  */
 export function NetworkStory({ steps, heading }: NetworkStoryProps) {
   const board = useRef<HTMLDivElement>(null);
+  const glowFilter = `${useId()}-glow`;
 
   useEffect(() => {
     const root = board.current;
     if (!root) return;
     const nodes = [...root.querySelectorAll<HTMLElement>("[data-node]")];
     const paths = [...root.querySelectorAll<SVGPathElement>("[data-link]")];
+    const flows = [...root.querySelectorAll<SVGPathElement>("[data-flow]")];
+    const glows = [...root.querySelectorAll<SVGPathElement>("[data-glow]")];
     const ends = [...root.querySelectorAll<SVGCircleElement>("[data-end]")];
-    const signals = [...root.querySelectorAll<HTMLElement>("[data-signal]")];
     const origin = root.querySelector<HTMLElement>("[data-stage]")!;
     const svg = root.querySelector<SVGSVGElement>("[data-links]")!;
-    const marker = root.querySelector<SVGCircleElement>("[data-marker]")!;
 
     const layout = () => {
       const frame = origin.getBoundingClientRect();
@@ -137,17 +156,14 @@ export function NetworkStory({ steps, heading }: NetworkStoryProps) {
         const b = resolve(toAnchor, toRect, frame, aim(fromAnchor, fromRect, frame));
         const d = curve(a, b);
         path.setAttribute("d", d);
+        flows[index].setAttribute("d", d);
+        glows[index].setAttribute("d", d);
         for (const [end, at] of [
           [ends[index * 2], a.point],
           [ends[index * 2 + 1], b.point],
         ] as const) {
           end.setAttribute("cx", fixed(at.x));
           end.setAttribute("cy", fixed(at.y));
-        }
-        signals[index].style.offsetPath = `path("${d}")`;
-        if (index === 0) {
-          marker.setAttribute("cx", fixed(a.point.x));
-          marker.setAttribute("cy", fixed(a.point.y));
         }
       });
       root.dataset.ready = "";
@@ -213,27 +229,43 @@ export function NetworkStory({ steps, heading }: NetworkStoryProps) {
           ))}
         </ol>
 
-        {/* The links: fine lines with small connection points, measured to the visuals. */}
+        {/* The links: light grey tracks that green flows along, with
+            small connection points, measured to the visuals. */}
         <svg className={styles.links} data-links="" aria-hidden="true" focusable="false">
           {links.map((step) => (
             <path key={step.name} className={styles.link} data-link="" />
           ))}
-          {/* Marks the spot on the trunk that the magnifier shows. */}
-          <circle className={styles.marker} data-marker="" r="9" />
+          {/* A soft glow under each flow, filling in step with it. An SVG
+              filter, since browsers do not all blur SVG shapes from CSS. */}
+          <defs>
+            <filter id={glowFilter} filterUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+              <feGaussianBlur stdDeviation="3" />
+            </filter>
+          </defs>
+          {links.map((step, index) => (
+            <path
+              key={`${step.name}-glow`}
+              className={`${styles.flow} ${styles.glow}`}
+              data-glow=""
+              filter={`url(#${glowFilter})`}
+              pathLength={1}
+              style={{ animationDelay: `${index * FLOW_SECONDS}s` }}
+            />
+          ))}
+          {links.map((step, index) => (
+            <path
+              key={`${step.name}-flow`}
+              className={styles.flow}
+              data-flow=""
+              pathLength={1}
+              style={{ animationDelay: `${index * FLOW_SECONDS}s` }}
+            />
+          ))}
           {links.flatMap((step) => [
             <circle key={`${step.name}-a`} className={styles.end} data-end="" r="3" />,
             <circle key={`${step.name}-b`} className={styles.end} data-end="" r="3" />,
           ])}
         </svg>
-        {links.map((step, index) => (
-          <span
-            key={step.name}
-            className={styles.signal}
-            data-signal=""
-            style={{ animationDelay: `${index * 1.2}s` }}
-            aria-hidden="true"
-          />
-        ))}
       </div>
     </div>
   );

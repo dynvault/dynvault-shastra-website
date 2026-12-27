@@ -12,11 +12,10 @@
   gap: var(--space-8);
 }
 
+/* The same size and setting as every section heading (h2). */
 .statement {
   max-width: 16ch;
-  font-size: var(--text-statement);
-  line-height: 0.98;
-  letter-spacing: -0.035em;
+  font-size: var(--text-h2);
 }
 
 .line {

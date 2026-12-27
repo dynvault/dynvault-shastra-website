@@ -348,44 +348,98 @@
   filter: saturate(0.82) brightness(1.06) contrast(0.92);
 }
 
-/* A heartbeat's route from a farm to the gateway, and the beat along it. */
+/* The track: a clean light grey curve from the farm to the gateway. */
 .link {
   fill: none;
-  stroke: color-mix(in srgb, var(--color-emerald) 30%, transparent);
-  stroke-width: 1.25;
-}
-
-.beat {
-  fill: none;
-  stroke: var(--color-tangerine);
-  stroke-width: 2.5;
+  stroke: color-mix(in oklab, var(--color-emerald) 12%, var(--color-white));
+  stroke-width: 2;
   stroke-linecap: round;
-  stroke-dasharray: 6 94;
-  stroke-dashoffset: 100;
+}
+
+/* Connection points: small white rings in emerald where each link meets
+   its farm and the gateway, as in How it works. The ring keeps its drawn
+   width at any scale of the scene. */
+.end {
+  fill: var(--color-white);
+  stroke: var(--color-emerald);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The flow: green (emerald eased towards mint) filling the track to the
+   gateway (pathLength 1), farm by farm at a steady pace; it holds, then
+   drains. Every farm runs the same 4.8s cycle, offset 1.2s apart, as in
+   How it works. */
+.flow {
+  fill: none;
+  stroke: color-mix(in oklab, var(--color-emerald) 62%, var(--color-mint));
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: farm-flow 4.8s linear infinite both;
+  animation-delay: calc(var(--i) * 1.2s);
+}
+
+/* The glow: only at the flow's moving tip, a short (3.5%) wider stroke,
+   blurred by the SVG filter, that rides the tip and fades on arrival. */
+.glow {
+  stroke: color-mix(in oklab, var(--color-emerald) 40%, var(--color-mint));
+  stroke-width: 6;
+  stroke-dasharray: 0.035 2;
+  stroke-dashoffset: 0.035;
   opacity: 0;
+  animation-name: farm-glow-tip;
 }
 
-/* The beats travel in turn, farm by farm. */
-@media (prefers-reduced-motion: no-preference) {
-  .beat {
-    animation: beat 4.8s var(--ease-out) infinite;
-    animation-delay: calc(var(--i) * 1.2s);
-  }
-}
-
-@keyframes beat {
+@keyframes farm-flow {
   0% {
-    stroke-dashoffset: 100;
+    stroke-dashoffset: 1;
     opacity: 1;
   }
-  22% {
-    stroke-dashoffset: 6;
+  20% {
+    stroke-dashoffset: 0;
     opacity: 1;
+  }
+  78% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  92% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+}
+
+@keyframes farm-glow-tip {
+  0% {
+    stroke-dashoffset: 0.035;
+    opacity: 0.9;
+  }
+  20% {
+    stroke-dashoffset: -0.965;
+    opacity: 0.9;
   }
   25%,
   100% {
-    stroke-dashoffset: 6;
+    stroke-dashoffset: -0.965;
     opacity: 0;
+  }
+}
+
+/* Without motion every farm is simply connected: solid green, no glow. */
+@media (prefers-reduced-motion: reduce) {
+  .flow {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+
+  .glow {
+    display: none;
   }
 }
 

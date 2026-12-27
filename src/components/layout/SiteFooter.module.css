@@ -59,13 +59,10 @@
   justify-items: start;
 }
 
+/* The same size and setting as every section heading (h2). */
 .title {
   max-width: 16ch;
-  font-size: clamp(2.25rem, 1.3rem + 3.6vw, 4.25rem);
-  font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: -0.04em;
-  text-wrap: balance;
+  font-size: var(--text-h2);
 }
 
 .titleSoft {
