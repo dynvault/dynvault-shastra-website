@@ -30,8 +30,7 @@ export const stories = {
       id: "kavita-mishra",
       name: "Kavita Mishra",
       role: "Sandalwood grower · 2,580 trees",
-      summary:
-        "Why protecting sandalwood is the hardest part of growing it, and a tracker that sits inside the tree.",
+      summary: "Why protecting sandalwood is the hardest part of growing it, and a tracker that sits inside the tree.",
       video: {
         src: "/assets/testimonials/kavita-mishra.mp4",
         poster: "/assets/testimonials/kavita-mishra-poster.webp",

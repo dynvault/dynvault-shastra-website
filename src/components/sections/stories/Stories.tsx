@@ -15,11 +15,7 @@ export function Stories() {
   return (
     <Section id={SECTION_ID} tone="light" className={styles.section}>
       <div className={styles.layout}>
-        <SectionHeading
-          sectionId={SECTION_ID}
-          title={stories.title}
-          className={styles.heading}
-        />
+        <SectionHeading sectionId={SECTION_ID} title={stories.title} className={styles.heading} />
         <div data-reveal="">
           <StoryPlayer items={stories.items} />
         </div>

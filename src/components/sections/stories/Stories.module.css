@@ -43,8 +43,7 @@ section.section {
   aspect-ratio: 4 / 5;
   border-radius: clamp(1.25rem, 2vw, 1.75rem);
   background: color-mix(in srgb, var(--color-emerald) 80%, black);
-  box-shadow: 0 30px 60px -36px
-    color-mix(in srgb, var(--color-emerald) 60%, transparent);
+  box-shadow: 0 30px 60px -36px color-mix(in srgb, var(--color-emerald) 60%, transparent);
 }
 
 /* Phones: a landscape video gets a landscape frame. */

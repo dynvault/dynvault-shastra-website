@@ -3,13 +3,14 @@ import type { CSSProperties } from "react";
 import { media } from "@/content/media";
 import styles from "./GatewayShowcase.module.css";
 
-/** The tree render (solution-tree.webp, 1200 × 1524): its trunk meets the soil at 95% down. */
+/** The tree render (farm-tree.webp, 1200 × 1524): its trunk meets the soil at 95% down. */
 const TREE = { aspect: 1200 / 1524, foot: 0.95 } as const;
-/** The tower render (gateway-tower.webp, 411 × 2400): the plinth's foot is 91.7% down. */
+/** The tower render (gateway-tower-scene.webp, 411 × 2400): the plinth's foot is 91.7% down. */
 const TOWER_RENDER = { aspect: 411 / 2400, foot: 0.917, head: 0.09, headX: 0.33 } as const;
 
 type Point = { x: number; y: number };
-type Tree = { x: number; h: number; flip?: boolean };
+/** tone: one of a few slight shade variations, so a grove is not one tree repeated. */
+type Tree = { x: number; h: number; flip?: boolean; tone: number };
 type Farm = {
   /** The field: an ellipse on the ground, seen in perspective. */
   field: { cx: number; cy: number; rx: number; ry: number };
@@ -30,16 +31,19 @@ type Layout = {
   farms: Farm[];
 };
 
-/** A grove: trees placed about its centre, back row first. */
-function grove(cx: number, rows: { base: number; trees: [dx: number, h: number][] }[]): Farm["rows"] {
-  let flip = false;
-  return rows.map(({ base, trees }) => ({
-    base,
-    trees: trees.map(([dx, h]) => {
-      flip = !flip;
-      return { x: cx + dx, h, flip };
+/**
+ * A grove: trees placed about its centre, back row first. Each tree may sit
+ * a little off its row's line (dy), as planted trees do; mirroring and
+ * shade alternate along the grove.
+ */
+function grove(cx: number, rows: { base: number; trees: [dx: number, h: number, dy?: number][] }[]): Farm["rows"] {
+  let count = 0;
+  return rows.flatMap(({ base, trees }) =>
+    trees.map(([dx, h, dy = 0]) => {
+      count += 1;
+      return { base: base + dy, trees: [{ x: cx + dx, h, flip: count % 2 === 1, tone: count % 3 }] };
     }),
-  }));
+  );
 }
 
 /** A farm further back: smaller, higher on the page. */
@@ -47,8 +51,8 @@ function farFarm(cx: number): Farm {
   return {
     field: { cx, cy: 574, rx: 148, ry: 24 },
     rows: grove(cx, [
-      { base: 560, trees: [[-69, 126], [0, 137], [69, 124]] },
-      { base: 584, trees: [[-35, 144], [35, 148]] },
+      { base: 560, trees: [[-72, 120, 2], [-2, 134, -3], [66, 126]] },
+      { base: 584, trees: [[-38, 146, -2], [37, 140, 3]] },
     ]),
     from: { x: cx, y: 404 },
   };
@@ -59,8 +63,8 @@ function nearFarm(cx: number): Farm {
   return {
     field: { cx, cy: 888, rx: 222, ry: 42 },
     rows: grove(cx, [
-      { base: 860, trees: [[-108, 222], [0, 238], [108, 226]] },
-      { base: 908, trees: [[-58, 260], [58, 268]] },
+      { base: 860, trees: [[-112, 214, 3], [-4, 236, -4], [104, 224, 1]] },
+      { base: 908, trees: [[-60, 262, -3], [55, 252, 4]] },
     ]),
     from: { x: cx, y: 604 },
   };
@@ -94,7 +98,7 @@ const WIDE: Layout = {
 const NARROW_BASE = 680;
 const narrowFarm = (cx: number): Farm => ({
   field: { cx, cy: NARROW_BASE + 6, rx: 76, ry: 14 },
-  rows: grove(cx, [{ base: NARROW_BASE, trees: [[-23, 144], [23, 154]] }]),
+  rows: grove(cx, [{ base: NARROW_BASE, trees: [[-24, 146, -2], [22, 154, 2]] }]),
   from: { x: cx, y: 510 },
 });
 const NARROW: Layout = {
@@ -124,6 +128,8 @@ function Scene({
   name: string;
 }) {
   const glowFilter = `farms-glow-${name}`;
+  const grassFill = `farms-grass-${name}`;
+  const soilFill = `farms-soil-${name}`;
   const { box, tower } = layout;
   const towerW = tower.height * TOWER_RENDER.aspect;
   const towerTop = tower.base - TOWER_RENDER.foot * tower.height;
@@ -145,11 +151,25 @@ function Scene({
 
   return (
     <div className={`${styles.scene} ${className}`} style={{ aspectRatio: `${box.w} / ${box.h}` }}>
+      {/* The ground: each farm a soft patch of grass fading into the page,
+          and a patch of bare soil where the tower stands. */}
       <svg className={styles.sceneGround} viewBox={`0 0 ${box.w} ${box.h}`} focusable="false">
+        <defs>
+          <radialGradient id={grassFill}>
+            <stop offset="0" className={styles.grassCore} />
+            <stop offset="0.6" className={styles.grassMid} />
+            <stop offset="1" className={styles.grassEdge} />
+          </radialGradient>
+          <radialGradient id={soilFill}>
+            <stop offset="0" className={styles.soilCore} />
+            <stop offset="0.55" className={styles.soilMid} />
+            <stop offset="1" className={styles.soilEdge} />
+          </radialGradient>
+        </defs>
         {layout.farms.map(({ field }, index) => (
-          <ellipse key={index} className={styles.field} {...field} />
+          <ellipse key={index} fill={`url(#${grassFill})`} {...field} />
         ))}
-        <ellipse className={styles.towerShadow} cx={tower.x} cy={tower.base} rx={towerW * 0.42} ry={towerW * 0.07} />
+        <ellipse fill={`url(#${soilFill})`} cx={tower.x} cy={tower.base} rx={towerW * 0.85} ry={towerW * 0.16} />
       </svg>
 
       <div
@@ -162,7 +182,7 @@ function Scene({
           zIndex: tower.base,
         }}
       >
-        <Image src={media.gatewayTower.src} alt="" fill sizes={sizes.tower} />
+        <Image src={media.gatewayTowerScene.src} alt="" fill sizes={sizes.tower} />
       </div>
 
       {rows.flatMap(({ base, trees }) =>
@@ -171,10 +191,11 @@ function Scene({
             key={`${base}-${item.x}`}
             className={styles.sceneItem}
             data-flip={item.flip ? "" : undefined}
+            data-tone={item.tone}
             data-far={base < layout.far ? "" : undefined}
             style={treeBox(item, base)}
           >
-            <Image src={media.solutionTree.src} alt="" fill sizes={sizes.tree} />
+            <Image src={media.farmTree.src} alt="" fill sizes={sizes.tree} />
           </div>
         )),
       )}

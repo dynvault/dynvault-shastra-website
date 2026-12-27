@@ -58,6 +58,13 @@ export const media = {
     height: 1524,
     alt: "A standing sandalwood tree, whole from its roots to its broad crown.",
   },
+  /** The farms scene's copy of the tree: its soil trimmed to a small patch (scripts/farms-scene-assets.mjs). */
+  farmTree: {
+    src: "/assets/images/farm-tree.webp",
+    width: 1200,
+    height: 1524,
+    alt: "",
+  },
   solutionEntering: {
     src: "/assets/images/solution-entering.webp",
     width: 800,
@@ -81,6 +88,13 @@ export const media = {
     width: 411,
     height: 2400,
     alt: "Full-height view of the SHASTRA main gateway tower with its solar panel and antennas at the top.",
+  },
+  /** The farms scene's copy of the tower: the separate box and its cable erased (scripts/farms-scene-assets.mjs). */
+  gatewayTowerScene: {
+    src: "/assets/gateway/gateway-tower-scene.webp",
+    width: 411,
+    height: 2400,
+    alt: "",
   },
   gatewayBox: {
     src: "/assets/gateway/gateway-box.webp",

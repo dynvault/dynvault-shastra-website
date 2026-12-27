@@ -9,17 +9,8 @@ type Status = "idle" | "playing" | "paused" | "ended";
 
 function PlayGlyph() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      width="24"
-      height="24"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5Z"
-        fill="currentColor"
-      />
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+      <path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5Z" fill="currentColor" />
     </svg>
   );
 }
@@ -171,9 +162,7 @@ export function StoryPlayer({ items }: { items: readonly Story[] }) {
           onCanPlay={() => setBuffering(false)}
         />
 
-        {buffering && status === "playing" ? (
-          <span className={styles.spinner} aria-hidden="true" />
-        ) : null}
+        {buffering && status === "playing" ? <span className={styles.spinner} aria-hidden="true" /> : null}
 
         {!started ? (
           <button
@@ -191,9 +180,7 @@ export function StoryPlayer({ items }: { items: readonly Story[] }) {
               {status === "ended" ? <ReplayGlyph /> : <PlayGlyph />}
             </span>
             <span className={`${styles.playLength} numeric`} aria-hidden="true">
-              {status === "ended"
-                ? "Replay"
-                : formatDuration(story.video.duration)}
+              {status === "ended" ? "Replay" : formatDuration(story.video.duration)}
             </span>
           </button>
         ) : null}
@@ -204,13 +191,7 @@ export function StoryPlayer({ items }: { items: readonly Story[] }) {
         <div className={styles.speaker} aria-live="polite">
           <div className={styles.speakerHead}>
             <span className={styles.avatar} aria-hidden="true">
-              <Image
-                key={story.video.poster}
-                src={story.video.poster}
-                alt=""
-                fill
-                sizes="4rem"
-              />
+              <Image key={story.video.poster} src={story.video.poster} alt="" fill sizes="4rem" />
             </span>
             <div className={styles.speakerWho}>
               <p className={styles.speakerName}>{story.name}</p>
@@ -225,11 +206,7 @@ export function StoryPlayer({ items }: { items: readonly Story[] }) {
           {items.map((item, index) => {
             const current = index === active;
             const state =
-              current && status === "playing"
-                ? "Playing"
-                : current && status === "paused"
-                  ? "Paused"
-                  : null;
+              current && status === "playing" ? "Playing" : current && status === "paused" ? "Paused" : null;
             return (
               <li key={item.id} className={styles.item}>
                 <button
@@ -247,10 +224,7 @@ export function StoryPlayer({ items }: { items: readonly Story[] }) {
                       <PlayGlyph />
                     </span>
                     {/* The shown video's progress, along the thumbnail's foot. */}
-                    <span
-                      className={styles.progress}
-                      style={{ transform: `scaleX(${current ? progress : 0})` }}
-                    />
+                    <span className={styles.progress} style={{ transform: `scaleX(${current ? progress : 0})` }} />
                   </span>
 
                   <span className={styles.cardText} aria-hidden="true">
@@ -264,10 +238,7 @@ export function StoryPlayer({ items }: { items: readonly Story[] }) {
                     ) : null}
                   </span>
 
-                  <span
-                    className={`${styles.cardLength} numeric`}
-                    aria-hidden="true"
-                  >
+                  <span className={`${styles.cardLength} numeric`} aria-hidden="true">
                     {formatDuration(item.video.duration)}
                   </span>
                 </button>
