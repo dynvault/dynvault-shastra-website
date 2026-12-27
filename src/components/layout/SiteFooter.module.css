@@ -2,7 +2,7 @@
    Footer — the close, and the page's contact destination (#contact).
    One compact emerald band: the closing line, large, and the two ways to
    reach the team, with the official SHASTRA mark (the mint file itself)
-   beside it on desktop and centred below it on phones. On desktop the mark
+   beside it on desktop and large in the centre behind it on phones. On desktop the mark
    rests in light grey and comes up to its own mint, the colour of
    "decades to grow.", when pointed at; on phones it is simply mint. Then
    the page index and back to top; then the legal line. Static; only hover
@@ -27,16 +27,23 @@
 /* --- The closing line, the actions and the mark ---------------------------- */
 
 .top {
+  position: relative;
   display: grid;
   gap: var(--space-10);
 }
 
-/* Phones and tablets: the mark in its own mint, centred in its own row
-   below the message; no hover state. */
+/* Phones and tablets: the mark large in the exact centre, behind the
+   message, in its own mint softened into the emerald so the text on it
+   keeps strong contrast (white about 7.5:1, mint about 5:1); no hover. */
 .mark {
-  grid-row: 2;
-  justify-self: center;
-  width: min(42vw, 11rem);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: min(80vw, 22rem);
+  translate: -50% -50%;
+  opacity: 0.2;
+  pointer-events: none;
 }
 
 .mark img {
@@ -46,6 +53,8 @@
 }
 
 .message {
+  position: relative;
+  z-index: 1;
   grid-row: 1;
   display: grid;
   justify-items: start;
@@ -214,10 +223,14 @@
      file through a grayscale filter); pointed at, it comes up to its own
      mint, the colour of "decades to grow.", and moves along its arrow. */
   .mark {
+    position: static;
     grid-column: 2;
     grid-row: 1;
     justify-self: end;
     width: clamp(16rem, 25vw, 23rem);
+    translate: none;
+    opacity: 1;
+    pointer-events: auto;
   }
 
   .mark img {

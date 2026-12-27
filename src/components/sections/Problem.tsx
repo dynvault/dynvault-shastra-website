@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import { headingId, Section } from "@/components/ui/Section";
-import { SplitWords } from "@/components/ui/SplitWords";
 import { problem } from "@/content/product";
 import styles from "./Problem.module.css";
 
@@ -23,18 +22,14 @@ export function Problem() {
 
   return (
     <Section id={SECTION_ID} tone="muted">
-      <header className={styles.header}>
-        <h2 id={headingId(SECTION_ID)} className={styles.statement} data-words="">
-          <span className={styles.line}>
-            <SplitWords text={first} />
-          </span>{" "}
-          <span className={`${styles.line} ${styles.accent}`}>
-            <SplitWords text={second} />
-          </span>
+      {/* The heading and lead fade in and rise in turn, as every section
+          heading on the page does. */}
+      <header className={styles.header} data-reveal-stagger="">
+        <h2 id={headingId(SECTION_ID)} className={styles.statement}>
+          <span className={styles.line}>{first}</span>{" "}
+          <span className={`${styles.line} ${styles.accent}`}>{second}</span>
         </h2>
-        <p className={styles.lead} data-reveal="">
-          {problem.lead}
-        </p>
+        <p className={styles.lead}>{problem.lead}</p>
       </header>
 
       {/* The headline as a line; decorative, since the heading says it. */}

@@ -12,7 +12,6 @@ import { scrollToHash } from "@/lib/scroll";
  *   data-reveal-stagger      same, applied to each direct child in turn
  *   data-parallax="12"       drift ±N% vertically while crossing the viewport
  *   data-scale-in            grow from 70% to full size while entering
- *   data-words               each [data-word] brightens as it is scrolled past
  *   data-grow-y              scaleY 0 → 1 while its section scrolls through
  *   data-draw-x              scaleX 0 → 1 as it crosses the lower viewport
  *   data-chapter             an emerald chapter opens from a slightly inset
@@ -151,19 +150,6 @@ export function ScrollEffects() {
             scaleX: 1,
             ease: "none",
             scrollTrigger: { trigger: el, start: "top 92%", end: "top 66%", scrub: 0.4 },
-          },
-        );
-      }
-
-      for (const block of gsap.utils.toArray<HTMLElement>("[data-words]")) {
-        gsap.fromTo(
-          block.querySelectorAll("[data-word]"),
-          { opacity: 0.16 },
-          {
-            opacity: 1,
-            ease: "none",
-            stagger: 0.1,
-            scrollTrigger: { trigger: block, start: "top 80%", end: "bottom 45%", scrub: true },
           },
         );
       }
