@@ -10,14 +10,15 @@ import styles from "./GatewayShowcase.module.css";
 const BOX = { w: 920, h: 800 } as const;
 
 /**
- * The tower (gateway-tower.webp, 411 × 2400) standing in the box. Its head,
+ * The tower (gateway-tower-clean.webp, 411 × 2400) standing in the box. Its head,
  * the enclosure and the ground are measured on the render as fractions of
  * its height (and the head's centre across its width).
  */
 const TOWER = { x: 104, y: 8, h: 780, aspect: 411 / 2400 } as const;
 const TOWER_W = TOWER.h * TOWER.aspect;
 const at = (fraction: number) => TOWER.y + fraction * TOWER.h;
-const GROUND_Y = at(0.98);
+/** The plinth's foot, where the tower meets the ground (as in FarmsScene). */
+const GROUND_Y = at(0.917);
 const GATEWAY_Y = at(0.1425);
 
 /**
@@ -26,8 +27,11 @@ const GATEWAY_Y = at(0.1425);
  */
 const FOCUS = { x: TOWER.x + 0.33 * TOWER_W, y: at(0.104), half: 40, arm: 13 } as const;
 
-/** The detail view: a card to the right, its upper edge just above the head. */
-const CARD = { x: 300, y: 40, w: 600, h: 700 } as const;
+/**
+ * The detail view: a card to the right, its upper edge just above the head.
+ * 6 : 7, ending well above the ground line (GROUND_Y ≈ 723).
+ */
+const CARD = { x: 300, y: 40, w: 540, h: 630 } as const;
 
 /** The connector, level with the head: from the brackets to the card. */
 const LEADER = { x1: FOCUS.x + FOCUS.half + 10, x2: CARD.x, y: FOCUS.y } as const;

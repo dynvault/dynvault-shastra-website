@@ -5,7 +5,7 @@ import styles from "./GatewayShowcase.module.css";
 
 /** The tree render (farm-tree.webp, 1200 × 1524): its trunk meets the soil at 95% down. */
 const TREE = { aspect: 1200 / 1524, foot: 0.95 } as const;
-/** The tower render (gateway-tower-scene.webp, 411 × 2400): the plinth's foot is 91.7% down. */
+/** The tower render (gateway-tower-clean.webp, 411 × 2400): the plinth's foot is 91.7% down. */
 const TOWER_RENDER = { aspect: 411 / 2400, foot: 0.917, head: 0.09, headX: 0.33 } as const;
 
 type Point = { x: number; y: number };
@@ -182,7 +182,7 @@ function Scene({
           zIndex: tower.base,
         }}
       >
-        <Image src={media.gatewayTowerScene.src} alt="" fill sizes={sizes.tower} />
+        <Image src={media.gatewayTower.src} alt="" fill sizes={sizes.tower} />
       </div>
 
       {rows.flatMap(({ base, trees }) =>

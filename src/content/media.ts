@@ -83,18 +83,13 @@ export const media = {
     height: 800,
     alt: "Close-up of the SHASTRA tracker being screwed into a tree trunk: its threaded body enters the bark beneath the bark-tone cap.",
   },
+  /** The tower render without the separate box and cable beside its
+   *  plinth (not part of the gateway): see scripts/farms-scene-assets.mjs. */
   gatewayTower: {
-    src: "/assets/gateway/gateway-tower.webp",
+    src: "/assets/gateway/gateway-tower-clean.webp",
     width: 411,
     height: 2400,
     alt: "Full-height view of the SHASTRA main gateway tower with its solar panel and antennas at the top.",
-  },
-  /** The farms scene's copy of the tower: the separate box and its cable erased (scripts/farms-scene-assets.mjs). */
-  gatewayTowerScene: {
-    src: "/assets/gateway/gateway-tower-scene.webp",
-    width: 411,
-    height: 2400,
-    alt: "",
   },
   gatewayBox: {
     src: "/assets/gateway/gateway-box.webp",

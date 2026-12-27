@@ -384,17 +384,28 @@
     aspect-ratio: 1.7;
   }
 
-  /* Upper middle, clear of the tree and the phone. */
+  /* Upper middle, clear of the tree and the phone (whose left edge is at
+     about 83% of the stage). */
   .heading {
     position: absolute;
     top: 3%;
     left: 30%;
-    width: 47%;
+    width: 51%;
     gap: 2.2cqh;
+  }
+
+  /* The stage scales with the screen's height, the shared heading size with
+     its width: on wide, short laptop screens that heading would wrap to a
+     third line and run into the magnifier and the gateway. So here it never
+     outgrows its share of the stage (5cqw keeps "From trunk to phone," on
+     one line); on larger screens it stays the site's shared size. */
+  .title {
+    font-size: min(var(--text-h2), 5cqw);
   }
 
   .note {
     max-width: none;
+    font-size: min(var(--text-small), max(0.75rem, 1.05cqw));
   }
 
   .nodes {

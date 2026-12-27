@@ -1,9 +1,9 @@
 /**
- * Scene-only copies for the Gateway section's farms scene ("One gateway.
- * Multiple farms."), made from the site's own web copies (never from the
- * originals in ../shastra, which are only read by prepare-assets.mjs):
+ * Cleaned copies for the Gateway section (its drawing and its farms scene),
+ * made from the site's own web copies (never from the originals in
+ * ../shastra, which are only read by prepare-assets.mjs):
  *
- *   gateway/gateway-tower-scene.webp  the tower render with the separate
+ *   gateway/gateway-tower-clean.webp  the tower render with the separate
  *       black box, its post and the cable to the plinth erased (they are not
  *       part of the gateway). Same size as gateway-tower.webp, so the plinth
  *       foot and head stay where FarmsScene expects them.
@@ -45,7 +45,7 @@ async function towerScene() {
     const from = y >= 1898 ? 182 : 197;
     for (let x = from; x < img.width; x += 1) img.data[(y * img.width + x) * 4 + 3] = 0;
   }
-  await save(img, "gateway/gateway-tower-scene.webp");
+  await save(img, "gateway/gateway-tower-clean.webp");
 }
 
 /**
