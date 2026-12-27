@@ -29,13 +29,6 @@
   margin-top: clamp(var(--space-10), 7vw, var(--space-20));
 }
 
-.caption {
-  max-width: 26rem;
-  font-size: var(--text-small);
-  text-align: center;
-  color: var(--color-text-secondary);
-}
-
 /* --- Features ---------------------------------------------------------------- */
 
 .features {

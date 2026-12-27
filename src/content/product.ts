@@ -181,7 +181,6 @@ export const app = {
     { icon: "map", title: "Live farm map", text: "Every tree and the gateway on one map." },
     { icon: "tower", title: "Shared gateway", text: "Check the gateway and the farms on it." },
   ] satisfies Feature[],
-  caption: "App design previews. Names, locations and figures shown are sample data.",
 };
 
 export const value = {

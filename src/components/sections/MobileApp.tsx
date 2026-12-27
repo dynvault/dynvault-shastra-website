@@ -5,11 +5,8 @@ import { app } from "@/content/product";
 import styles from "./MobileApp.module.css";
 
 const SECTION_ID = "app";
-/** Each phone drifts at its own depth while the section scrolls by. */
-const screens = [
-  { media: media.appHome, depth: 4 },
-  { media: media.appFarmMap, depth: 10 },
-];
+/** The two real screens, shown still (no scroll drift). */
+const screens = [media.appHome, media.appFarmMap];
 
 /**
  * The app as a software product: two real screens at a generous size,
@@ -39,16 +36,15 @@ export function MobileApp() {
       <div className={styles.showcase}>
         {featureList(firstPair, 0, styles.left)}
 
-        <figure className={styles.screens}>
+        <div className={styles.screens}>
           <div className={styles.phones}>
-            {screens.map(({ media: screen, depth }) => (
-              <div key={screen.src} className={styles.phoneSlot} data-parallax={depth}>
+            {screens.map((screen) => (
+              <div key={screen.src} className={styles.phoneSlot}>
                 <DeviceFrame screen={screen} sizes="(min-width: 960px) 16rem, 42vw" />
               </div>
             ))}
           </div>
-          <figcaption className={styles.caption}>{app.caption}</figcaption>
-        </figure>
+        </div>
 
         {featureList(secondPair, 2, styles.right)}
       </div>
