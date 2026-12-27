@@ -287,6 +287,9 @@
 
 .scene {
   position: relative;
+  /* Its own stacking context: the trees and links layer by z-index inside
+     the scene (up to 1000) and can never rise over the fixed header. */
+  isolation: isolate;
   width: 100%;
 }
 
