@@ -19,26 +19,20 @@ type Point = { x: number; y: number };
 
 /**
  * Where a link meets a visual. `box`: a point of the visual's rendered box
- * (fractions), leaving in direction `dx, dy`. `lens`: the point on the
- * magnifier's rim that faces the other end of the link, leaving outwards.
- * `rim`: a fixed point on the magnifier's rim, at `angle` degrees (0 is
- * right, 90 is down), leaving outwards.
+ * (fractions). `lens`: the point on the magnifier's rim that faces the
+ * other end of the link.
  */
-type Anchor =
-  | { kind: "box"; x: number; y: number; dx: number; dy: number }
-  | { kind: "lens" }
-  | { kind: "rim"; angle: number };
+type Anchor = { kind: "box"; x: number; y: number } | { kind: "lens" };
 
-const box = (x: number, y: number, dx: number, dy: number): Anchor => ({ kind: "box", x, y, dx, dy });
+const box = (x: number, y: number): Anchor => ({ kind: "box", x, y });
 const LENS: Anchor = { kind: "lens" };
-const rim = (angle: number): Anchor => ({ kind: "rim", angle });
 
 /**
  * Where the links meet the visuals: the tracker's cap on the trunk (the
  * Solution section's 3D tree, framed whole so its installation point lands
- * here; see networkTree.framing); measured on the images: the gateway enclosure's left side, the tip of its
- * right-hand antenna, the top of its tallest antenna and the foot of its
- * mast; the phone's edges.
+ * here; see networkTree.framing); measured on the images: the gateway
+ * enclosure's left side, the tip of its right-hand antenna, the top of its
+ * tallest antenna and the foot of its mast; the phone's edges.
  */
 const TRUNK = networkTreeFrame(NETWORK_TREE_ASPECT).cap;
 const ENCLOSURE = { x: 0.23, y: 0.85 };
@@ -52,66 +46,73 @@ type Layout = "stage" | "zigzag" | "column";
 const LINKS: Record<Layout, readonly [Anchor, Anchor][]> = {
   // Desktop: one rising diagonal, left to right.
   stage: [
-    // The trunk and the lens sit level, so the link enters the lens at its
-    // lower left: a curve like the others rather than a straight line.
-    [box(TRUNK.x, TRUNK.y, 1, 0), rim(140)],
-    [LENS, box(ENCLOSURE.x, ENCLOSURE.y, -1, 0)],
-    [box(ANTENNA_SIDE.x, ANTENNA_SIDE.y, 1, -0.4), box(0, 0.45, -1, 0)],
+    [box(TRUNK.x, TRUNK.y), LENS],
+    [LENS, box(ENCLOSURE.x, ENCLOSURE.y)],
+    [box(ANTENNA_SIDE.x, ANTENNA_SIDE.y), box(0, 0.45)],
   ],
   // Tablet: visuals alternate sides; links cross between the rows.
   zigzag: [
-    [box(TRUNK.x, TRUNK.y, 1, 0), LENS],
-    [LENS, box(ANTENNA_TOP.x, ANTENNA_TOP.y, 0, -1)],
-    [box(MAST_FOOT.x, MAST_FOOT.y, 0, 1), box(0.5, 0, 0, -1)],
+    [box(TRUNK.x, TRUNK.y), LENS],
+    [LENS, box(ANTENNA_TOP.x, ANTENNA_TOP.y)],
+    // Into the phone's left side, so the curve meets it without crossing it.
+    [box(MAST_FOOT.x, MAST_FOOT.y), box(0, 0.25)],
   ],
   // Phone: every visual in the left column, links run down it.
   column: [
-    [box(TRUNK.x, TRUNK.y, 1, 0.6), LENS],
-    [LENS, box(ANTENNA_TOP.x, ANTENNA_TOP.y, 0, -1)],
-    [box(MAST_FOOT.x, MAST_FOOT.y, 0, 1), box(0.5, 0, 0, -1)],
+    [box(TRUNK.x, TRUNK.y), LENS],
+    [LENS, box(ANTENNA_TOP.x, ANTENNA_TOP.y)],
+    [box(MAST_FOOT.x, MAST_FOOT.y), box(0.5, 0)],
   ],
 };
-
-type End = { point: Point; out: Point };
-
-function resolve(anchor: Anchor, rect: DOMRect, origin: DOMRect, toward: Point): End {
-  if (anchor.kind === "box") {
-    const length = Math.hypot(anchor.dx, anchor.dy) || 1;
-    return {
-      point: { x: rect.left - origin.left + rect.width * anchor.x, y: rect.top - origin.top + rect.height * anchor.y },
-      out: { x: anchor.dx / length, y: anchor.dy / length },
-    };
-  }
-  const radius = rect.width / 2;
-  const center = { x: rect.left - origin.left + radius, y: rect.top - origin.top + rect.height / 2 };
-  if (anchor.kind === "rim") {
-    const angle = (anchor.angle * Math.PI) / 180;
-    const out = { x: Math.cos(angle), y: Math.sin(angle) };
-    return { point: { x: center.x + out.x * radius, y: center.y + out.y * radius }, out };
-  }
-  const length = Math.hypot(toward.x - center.x, toward.y - center.y) || 1;
-  const out = { x: (toward.x - center.x) / length, y: (toward.y - center.y) / length };
-  return { point: { x: center.x + out.x * radius, y: center.y + out.y * radius }, out };
-}
 
 const centerOf = (rect: DOMRect, origin: DOMRect): Point => ({
   x: rect.left - origin.left + rect.width / 2,
   y: rect.top - origin.top + rect.height / 2,
 });
 
-const fixed = (value: number) => value.toFixed(1);
-
-/** A smooth curve leaving each end along its own direction. */
-function curve(a: End, b: End) {
-  const reach = Math.hypot(b.point.x - a.point.x, b.point.y - a.point.y) * 0.42;
-  const c1 = { x: a.point.x + a.out.x * reach, y: a.point.y + a.out.y * reach };
-  const c2 = { x: b.point.x + b.out.x * reach, y: b.point.y + b.out.y * reach };
-  return `M${fixed(a.point.x)},${fixed(a.point.y)} C${fixed(c1.x)},${fixed(c1.y)} ${fixed(c2.x)},${fixed(c2.y)} ${fixed(b.point.x)},${fixed(b.point.y)}`;
+/** Where an anchor lands; a lens end faces the point `toward`. */
+function resolve(anchor: Anchor, rect: DOMRect, origin: DOMRect, toward: Point): Point {
+  if (anchor.kind === "box") {
+    return { x: rect.left - origin.left + rect.width * anchor.x, y: rect.top - origin.top + rect.height * anchor.y };
+  }
+  const radius = rect.width / 2;
+  const center = centerOf(rect, origin);
+  const length = Math.hypot(toward.x - center.x, toward.y - center.y) || 1;
+  return {
+    x: center.x + ((toward.x - center.x) / length) * radius,
+    y: center.y + ((toward.y - center.y) / length) * radius,
+  };
 }
 
 /** The fixed end of a link, used to aim a lens end at it. */
 function aim(anchor: Anchor, rect: DOMRect, origin: DOMRect): Point {
-  return anchor.kind === "lens" ? centerOf(rect, origin) : resolve(anchor, rect, origin, { x: 0, y: 0 }).point;
+  return anchor.kind === "lens" ? centerOf(rect, origin) : resolve(anchor, rect, origin, { x: 0, y: 0 });
+}
+
+const fixed = (value: number) => value.toFixed(1);
+
+/** How far each half of an S bends from the straight line, as a share of the link's length. */
+const BEND = 0.2;
+
+/**
+ * Every link is the same gentle, symmetric S: it bends to one side of the
+ * straight line between its ends over its first half and back to the
+ * other side over its second, each by the same share of its length, so no
+ * link is straighter or more curved than another at any size. Each S
+ * first dips downward (or, for a link running straight down, to the
+ * right), then rises into its end.
+ */
+function curve(a: Point, b: Point) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const length = Math.hypot(dx, dy) || 1;
+  // The perpendicular that points down (or right, for a vertical link).
+  let n = { x: -dy / length, y: dx / length };
+  if (n.y < -0.2 || (Math.abs(n.y) <= 0.2 && n.x < 0)) n = { x: -n.x, y: -n.y };
+  const bend = length * BEND;
+  const c1 = { x: a.x + dx / 3 + n.x * bend, y: a.y + dy / 3 + n.y * bend };
+  const c2 = { x: a.x + (2 * dx) / 3 - n.x * bend, y: a.y + (2 * dy) / 3 - n.y * bend };
+  return `M${fixed(a.x)},${fixed(a.y)} C${fixed(c1.x)},${fixed(c1.y)} ${fixed(c2.x)},${fixed(c2.y)} ${fixed(b.x)},${fixed(b.y)}`;
 }
 
 /** Seconds for the green to fill one link; the next starts as it arrives. */
@@ -159,8 +160,8 @@ export function NetworkStory({ steps, heading }: NetworkStoryProps) {
         flows[index].setAttribute("d", d);
         glows[index].setAttribute("d", d);
         for (const [end, at] of [
-          [ends[index * 2], a.point],
-          [ends[index * 2 + 1], b.point],
+          [ends[index * 2], a],
+          [ends[index * 2 + 1], b],
         ] as const) {
           end.setAttribute("cx", fixed(at.x));
           end.setAttribute("cy", fixed(at.y));
