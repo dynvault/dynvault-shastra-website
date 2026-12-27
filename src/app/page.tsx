@@ -7,6 +7,7 @@ import { HowItWorks } from "@/components/sections/how-it-works/HowItWorks";
 import { MobileApp } from "@/components/sections/MobileApp";
 import { Problem } from "@/components/sections/Problem";
 import { Solution } from "@/components/sections/Solution";
+import { Stories } from "@/components/sections/stories/Stories";
 
 export default function HomePage() {
   return (
@@ -19,6 +20,7 @@ export default function HomePage() {
       <MobileApp />
       <CustomerValue />
       <Audience />
+      <Stories />
       {/* Last, so it runs after every section above has hydrated. */}
       <ScrollEffects />
     </>

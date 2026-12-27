@@ -1,0 +1,459 @@
+/* ==========================================================================
+   Stories — what sandalwood growers say about SHASTRA ("Stories" in the nav).
+   On white, with emerald and tangerine kept small. Desktop and laptops: a
+   compact player on the left; who is speaking and every story on the
+   right, the whole section (heading included) fitting one screen under the
+   header. Tablets and phones: player, speaker, stories, top to bottom.
+   The player is the one dark thing: each video sits whole over a softly
+   blurred copy of its own poster, so portrait and landscape videos share
+   one frame without black bars.
+   Contrast on white: emerald 13:1; text-secondary 5.4:1; emerald on mint
+   tint 12:1; emerald on tangerine 5.7:1; white on the player shade 7:1+.
+   ========================================================================== */
+
+/* Less air above the heading than other sections: from the nav, the
+   heading, player and speaker all fit one screen. (Element + class, so it
+   wins over the shared section padding.) */
+section.section {
+  padding-top: clamp(var(--space-10), 2vw + var(--space-6), var(--space-16));
+}
+
+.layout {
+  display: grid;
+  gap: clamp(var(--space-8), 4vw, var(--space-12));
+}
+
+/* Room for "What sandalwood growers" on one line at the largest sizes. */
+.layout .heading {
+  max-width: 52rem;
+}
+
+.player {
+  display: grid;
+  gap: var(--space-8);
+}
+
+/* --- The player ------------------------------------------------------------- */
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: clamp(1.25rem, 2vw, 1.75rem);
+  background: color-mix(in srgb, var(--color-emerald) 80%, black);
+  box-shadow: 0 30px 60px -36px
+    color-mix(in srgb, var(--color-emerald) 60%, transparent);
+}
+
+/* Phones: a landscape video gets a landscape frame. */
+@media (max-width: 639px) {
+  .stage[data-shape="wide"] {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+/* The video's own poster, blurred and dimmed into the emerald. */
+.backdrop {
+  z-index: 0;
+  object-fit: cover;
+  filter: blur(28px) saturate(1.1) brightness(0.5);
+  transform: scale(1.2);
+  animation: fade-in var(--duration-slow) var(--ease-out);
+}
+
+.video {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: transparent;
+}
+
+/* Before playing: one control in the corner, clear of every face. */
+.play {
+  position: absolute;
+  bottom: var(--space-4);
+  left: var(--space-4);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-4) var(--space-1) var(--space-1);
+  border: 1px solid color-mix(in srgb, var(--color-white) 22%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-emerald) 55%, transparent);
+  color: var(--color-white);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  animation: fade-in var(--duration-base) var(--ease-out);
+  transition: background-color var(--duration-base) var(--ease-out);
+}
+
+.playDisc {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-tangerine);
+  color: var(--color-emerald);
+  transition: scale var(--duration-base) var(--ease-out);
+}
+
+.playDisc svg {
+  width: 42%;
+  height: 42%;
+  /* The triangle's optical centre sits right of its box. */
+  translate: 6% 0;
+}
+
+.play:hover,
+.play:focus-visible {
+  background: color-mix(in srgb, var(--color-emerald) 75%, transparent);
+}
+
+.play:hover .playDisc,
+.play:focus-visible .playDisc {
+  scale: 1.06;
+}
+
+.play:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 3px;
+}
+
+/* Only while the stream catches up. */
+.spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: -1.25rem 0 0 -1.25rem;
+  border: 3px solid color-mix(in srgb, var(--color-white) 25%, transparent);
+  border-top-color: var(--color-white);
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+  pointer-events: none;
+}
+
+/* --- Beside the player: who is speaking, then every story ------------------------ */
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.speaker {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.speakerHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* The speaker's face, from the video's poster, in a fine emerald ring. */
+.avatar {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  width: 3.75rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-emerald);
+  box-shadow:
+    0 0 0 2px var(--color-white),
+    0 0 0 3.5px var(--color-emerald);
+}
+
+.avatar img {
+  object-fit: cover;
+  object-position: 50% 38%;
+  scale: 1.6;
+  animation: fade-in var(--duration-base) var(--ease-out);
+}
+
+.speakerWho {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.speakerName {
+  font-family: var(--font-display);
+  font-size: var(--text-subhead);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.speakerRole {
+  font-size: var(--text-small);
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+/* What the video covers: set off by a short tangerine rule. */
+.speakerSummary {
+  max-width: 34rem;
+  padding-left: var(--space-5);
+  border-left: 2px solid var(--color-tangerine);
+  font-size: var(--text-lead);
+  line-height: 1.55;
+  color: var(--color-emerald);
+}
+
+.list {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  margin: 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.item {
+  display: grid;
+}
+
+/* Thumbnail | name and role | length. */
+.card {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out);
+}
+
+.card:hover {
+  background: var(--color-surface-muted);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--color-emerald);
+  outline-offset: 2px;
+}
+
+.card[data-active] {
+  border-color: var(--color-border);
+  background: var(--color-surface-muted);
+}
+
+.thumb {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-md);
+  background: var(--color-emerald);
+}
+
+.thumb img {
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+
+.thumbPlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--color-emerald) 40%, transparent);
+  color: var(--color-white);
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.thumbPlay svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  translate: 6% 0;
+}
+
+.card:hover:not([data-active]) .thumbPlay,
+.card:focus-visible:not([data-active]) .thumbPlay {
+  opacity: 1;
+}
+
+/* The shown video's progress, along the thumbnail's foot. */
+.progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  height: 3px;
+  background: var(--color-tangerine);
+  transform-origin: left;
+  transition: transform 250ms linear;
+}
+
+.cardText {
+  display: grid;
+  justify-items: start;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.cardName {
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.cardRole {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-small);
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardLength {
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: var(--space-1);
+  padding: 0.0625rem var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-mint);
+  color: var(--color-emerald);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.stateDot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--color-tangerine);
+}
+
+/* Phones: a smaller thumbnail, and the role on up to two lines. */
+@media (max-width: 639px) {
+  .card {
+    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+    gap: var(--space-3);
+    padding-right: var(--space-3);
+  }
+
+  .cardRole {
+    display: -webkit-box;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
+/* --- Larger screens -------------------------------------------------------------- */
+
+/* Tablets: a wide player above. */
+@media (min-width: 640px) {
+  .stage {
+    aspect-ratio: 16 / 9;
+    max-height: 60svh;
+  }
+
+  .card {
+    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  }
+}
+
+/* Desktop and laptops: the player left, the rest right, in one screen.
+   The player is 3:2 but never taller than the screen leaves room for under
+   the header, the section's padding and the heading. The right column
+   takes the player's height (it adds none of its own), and its list
+   scrolls inside it if there are more stories than fit. */
+@media (min-width: 1024px) {
+  .player {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: clamp(var(--space-10), 4vw, var(--space-16));
+  }
+
+  .stage {
+    aspect-ratio: 3 / 2;
+    max-height: max(20rem, calc(100svh - var(--header-height) - 19rem));
+  }
+
+  .aside {
+    height: 0;
+    min-height: 100%;
+  }
+
+  .list {
+    flex: 0 1 auto;
+    margin-top: auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .play {
+    animation: none;
+  }
+
+  .play,
+  .playDisc,
+  .card,
+  .thumbPlay,
+  .progress {
+    transition: none;
+  }
+
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}

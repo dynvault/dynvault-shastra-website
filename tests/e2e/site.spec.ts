@@ -3,7 +3,7 @@ import { jumpTo, screenPath, scrollBy, settle, watchProblems } from "./helpers";
 
 /** Page chapters, in order. */
 const SECTIONS = ["top", "problem", "solution", "how-it-works", "gateway", "app", "value", "audience"];
-const NAV_TARGETS = ["#solution", "#how-it-works", "#gateway", "#app"];
+const NAV_TARGETS = ["#solution", "#how-it-works", "#gateway", "#app", "#stories"];
 
 const headerHeight = (page: Page) =>
   page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-height")) * 16);

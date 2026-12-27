@@ -37,4 +37,5 @@ export const navItems: NavItem[] = [
   { label: "How it works", href: "#how-it-works" },
   { label: "Gateway", href: "#gateway" },
   { label: "App", href: "#app" },
+  { label: "Stories", href: "#stories" },
 ];
