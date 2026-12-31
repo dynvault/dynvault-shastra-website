@@ -9,8 +9,9 @@ const SECTION_ID = "app";
 const screens = [media.appHome, media.appFarmMap];
 
 /**
- * The app as a software product: two real screens at a generous size,
- * flanked by what the deck says the app does.
+ * The app as a software product, composed to one screen on desktop: the
+ * heading centred, two real screens sized to the height that is left, and
+ * what the deck says the app does on either side.
  */
 export function MobileApp() {
   const [firstPair, secondPair] = [app.features.slice(0, 2), app.features.slice(2)];
@@ -30,8 +31,8 @@ export function MobileApp() {
   );
 
   return (
-    <Section id={SECTION_ID} tone="light">
-      <SectionHeading sectionId={SECTION_ID} title={app.title} />
+    <Section id={SECTION_ID} tone="ink" className={styles.app}>
+      <SectionHeading sectionId={SECTION_ID} title={app.title} className={styles.heading} />
 
       <div className={styles.showcase}>
         {featureList(firstPair, 0, styles.left)}
@@ -40,7 +41,7 @@ export function MobileApp() {
           <div className={styles.phones}>
             {screens.map((screen) => (
               <div key={screen.src} className={styles.phoneSlot}>
-                <DeviceFrame screen={screen} sizes="(min-width: 960px) 16rem, 42vw" />
+                <DeviceFrame screen={screen} sizes="(min-width: 960px) 21vw, 42vw" />
               </div>
             ))}
           </div>

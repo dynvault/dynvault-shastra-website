@@ -14,6 +14,7 @@ import { hero, trackerStory } from "@/content/product";
 import { site } from "@/content/site";
 import { IMMERSIVE_MEDIA, isImmersive, useImmersive } from "@/lib/experience";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
+import { whenPageOpened } from "@/lib/prerender";
 import styles from "./HeroStory.module.css";
 import { PartCallouts } from "./PartCallouts";
 
@@ -79,7 +80,7 @@ const UPRIGHT_AT: Record<TrackerPart, { u: number; v: number; side: "start" | "e
 const PICKABLE_PARTS: ReadonlySet<TrackerPart> = new Set(trackerStory.parts.map(({ part }) => part));
 
 /**
- * The v2 hero (1cc886c): an emerald stage where the real tracker turns, then
+ * The v2 hero (1cc886c): an ink stage where the real tracker turns, then
  * separates into its parts under its heading. Loading, fallback and
  * callout placement are the v4 implementations.
  */
@@ -120,8 +121,14 @@ export function HeroStory() {
 
   useEffect(() => {
     if (!use3D || modelReady || modelFailed) return;
-    const timer = window.setTimeout(() => setTimedOut(true), MODEL_TIMEOUT_MS);
-    return () => window.clearTimeout(timer);
+    let timer: number | undefined;
+    const cancel = whenPageOpened(() => {
+      timer = window.setTimeout(() => setTimedOut(true), MODEL_TIMEOUT_MS);
+    });
+    return () => {
+      cancel();
+      window.clearTimeout(timer);
+    };
   }, [use3D, modelReady, modelFailed]);
 
   useGSAP(

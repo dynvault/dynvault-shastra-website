@@ -50,8 +50,8 @@ export default function TrackerCanvas({ story, callouts, animate, pickable, onRe
       >
         <ambientLight intensity={0.35} />
         <directionalLight position={[5, 7, 8]} intensity={2.4} />
-        {/* Tangerine rim light: the brand accent, separating the dark body from the emerald stage. */}
-        <directionalLight position={[-7, 3, -5]} intensity={3.2} color="#ff9559" />
+        {/* Sky-blue rim light: the brand accent, separating the dark body from the stage. */}
+        <directionalLight position={[-7, 3, -5]} intensity={3.2} color="#78b9f2" />
         <directionalLight position={[6, -4, -6]} intensity={1.4} color="#ffffff" />
 
         <Suspense fallback={null}>
@@ -67,7 +67,7 @@ export default function TrackerCanvas({ story, callouts, animate, pickable, onRe
             <Lightformer form="rect" intensity={2.2} position={[0, 6, 4]} scale={[12, 4, 1]} />
             <Lightformer form="rect" intensity={1.2} position={[-6, 0, 3]} scale={[3, 10, 1]} />
             <Lightformer form="rect" intensity={1.6} position={[6, 1, 2]} scale={[3, 10, 1]} />
-            <Lightformer form="ring" intensity={1.4} color="#ff9559" position={[0, -4, -6]} scale={5} />
+            <Lightformer form="ring" intensity={1.4} color="#78b9f2" position={[0, -4, -6]} scale={5} />
           </Environment>
         </Suspense>
       </Canvas>

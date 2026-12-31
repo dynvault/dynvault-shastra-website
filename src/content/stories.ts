@@ -1,6 +1,6 @@
 /**
- * Grower videos, supplied by the owner (2026-12-27) with an info card for
- * each (public/assets/video/*info.png). Names, roles and summaries are
+ * Grower videos, supplied by the owner (2026-12-27 and 2026-12-31) with an info card for
+ * each (public/assets/video/*info*.png). Names, roles and summaries are
  * copied from those cards; the cards' spelling of the names is used. The
  * summaries describe each video in the third person: they are not quotes.
  *
@@ -16,6 +16,8 @@ export type Story = {
   video: {
     src: string;
     poster: string;
+    /** Set when the face is near the top of the poster, so the small round and list crops keep it whole. */
+    faceHigh?: boolean;
     width: number;
     height: number;
     /** Seconds. */
@@ -51,6 +53,20 @@ export const stories = {
         width: 848,
         height: 478,
         duration: 60,
+      },
+    },
+    {
+      id: "raghavendra-s-kulkarni",
+      name: "Raghavendra S. Kulkarni",
+      role: "Sandalwood grower · Koppal district",
+      summary: "Fences, dogs and barbed wire haven’t kept people off his farm. He talks about watching his trees from his phone.",
+      video: {
+        src: "/assets/testimonials/raghavendra-s-kulkarni.mp4",
+        poster: "/assets/testimonials/raghavendra-s-kulkarni-poster.webp",
+        faceHigh: true,
+        width: 478,
+        height: 850,
+        duration: 154,
       },
     },
   ] satisfies Story[],

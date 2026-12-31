@@ -29,7 +29,10 @@ export function setScrollLocked(locked: boolean) {
   else lenis?.start();
 }
 
-/** Scroll so `hash`'s element sits just under the fixed header. */
+/**
+ * Scroll so `hash`'s element sits just under the fixed header, moved by its
+ * own scroll-margin-top, as a native anchor jump would.
+ */
 export function scrollToHash(hash: string, instant = false) {
   let target: HTMLElement | null = null;
   try {
@@ -39,6 +42,7 @@ export function scrollToHash(hash: string, instant = false) {
   }
   if (!target) return;
   const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-height")) * 16 || 72;
-  scrollToY(target.getBoundingClientRect().top + window.scrollY - header, instant);
+  const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+  scrollToY(target.getBoundingClientRect().top + window.scrollY - header - margin, instant);
   history.replaceState(null, "", hash);
 }

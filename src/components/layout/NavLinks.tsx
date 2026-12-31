@@ -6,33 +6,36 @@ import type { NavItem } from "@/content/site";
 import styles from "./SiteHeader.module.css";
 
 /**
- * Primary navigation. A short tangerine bar on the header's lower edge
- * glides to the chapter currently in view. Tracking uses one
- * IntersectionObserver over a thin band across the middle of the viewport.
+ * Primary navigation. A soft panel glides to the chapter being read and is
+ * always shown: a chapter without a link of its own belongs to the last
+ * linked one before it. One IntersectionObserver watches a thin band across
+ * the middle of the viewport.
  */
 export function NavLinks({ items }: { items: readonly NavItem[] }) {
-  const [active, setActive] = useState<string | null>(null);
+  const [active, setActive] = useState<string>(items[0].href);
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    const sections = items
-      .map((item) => document.querySelector<HTMLElement>(item.href))
-      .filter((el): el is HTMLElement => el !== null);
-    const visible = new Set<string>();
+    const chapters = [...document.querySelectorAll<HTMLElement>("main section[id], body > footer[id]")];
+    const visible = new Set<HTMLElement>();
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) visible.add(entry.target.id);
-          else visible.delete(entry.target.id);
+          if (entry.isIntersecting) visible.add(entry.target as HTMLElement);
+          else visible.delete(entry.target as HTMLElement);
         }
-        // Prefer the last section (in page order) crossing the band.
-        const current = [...sections].reverse().find((section) => visible.has(section.id));
-        setActive(current ? `#${current.id}` : null);
+        // The last chapter (in page order) crossing the band.
+        const current = chapters.findLastIndex((chapter) => visible.has(chapter));
+        if (current < 0) return;
+        const linked = chapters
+          .slice(0, current + 1)
+          .findLast((chapter) => items.some((item) => item.href === `#${chapter.id}`));
+        if (linked) setActive(`#${linked.id}`);
       },
       { rootMargin: "-45% 0px -54% 0px" },
     );
-    sections.forEach((section) => observer.observe(section));
+    chapters.forEach((chapter) => observer.observe(chapter));
     return () => observer.disconnect();
   }, [items]);
 

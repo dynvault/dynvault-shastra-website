@@ -1,11 +1,11 @@
 import styles from "./Section.module.css";
 
 /**
- * Section grounds. White is the default; `muted` is a faint emerald tint for
- * rhythm and `mist` an eased fall from white into that soft white;
- * `emerald` is reserved for the few deliberate brand chapters.
+ * Section grounds. White is the default; `sky` is the hero's blue; `mist` an
+ * eased fall from white into the palest blue; `ink` marks the dark chapters
+ * (Problem, App), where the text tokens turn light.
  */
-export type SectionTone = "light" | "muted" | "mist" | "emerald";
+export type SectionTone = "light" | "sky" | "mist" | "ink";
 
 type SectionProps = {
   id: string;
@@ -20,8 +20,7 @@ type SectionProps = {
 
 /** Page section landmark. Its heading must use `headingId(id)`. */
 export function Section({ id, tone = "light", sheet = false, className, contained = true, children }: SectionProps) {
-  const dark = tone === "emerald";
-  const classes = [styles.section, styles[tone], dark && styles.dark, sheet && styles.sheet, className]
+  const classes = [styles.section, styles[tone], sheet && styles.sheet, className]
     .filter(Boolean)
     .join(" ");
   return (
@@ -29,9 +28,7 @@ export function Section({ id, tone = "light", sheet = false, className, containe
       id={id}
       aria-labelledby={headingId(id)}
       className={classes}
-      data-tone={dark ? "emerald" : undefined}
       data-ground={tone}
-      data-chapter={dark ? "" : undefined}
     >
       {contained ? <div className="container">{children}</div> : children}
     </section>

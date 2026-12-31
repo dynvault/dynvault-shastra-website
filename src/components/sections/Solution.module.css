@@ -20,7 +20,7 @@
 }
 
 .titleSoft {
-  color: var(--color-text-secondary);
+  color: var(--color-heading-soft);
 }
 
 /* --- Benefits ------------------------------------------------------------- */
@@ -48,8 +48,8 @@
   height: 2.5rem;
   margin-top: 0.125rem;
   border-radius: var(--radius-sm);
-  background: var(--mint-tile);
-  color: var(--color-emerald);
+  background: var(--sky-tile);
+  color: var(--color-ink);
 }
 
 .featureTitle {
@@ -75,14 +75,14 @@
   scroll-margin-top: var(--header-height);
 }
 
-/* One quiet mint panel: the label and its Target tag, the figure, the note. */
+/* One quiet soft sky panel: the label and its Target tag, the figure, the note. */
 .battery {
   display: grid;
   align-content: space-between;
   gap: var(--space-8);
   padding: clamp(var(--space-6), 3vw, var(--space-10));
   border-radius: var(--radius-lg);
-  background: var(--mint-tint);
+  background: var(--mist);
 }
 
 .batteryHead {
@@ -94,20 +94,20 @@
 
 .batteryLabel {
   font-size: var(--text-label);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--color-text-secondary);
 }
 
-/* Emerald on Tangerine: 5.7 : 1. */
+/* Ink on Sky: 5.7 : 1. */
 .batteryTag {
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-pill);
-  background: var(--color-tangerine);
+  background: var(--color-sky);
   font-size: var(--text-label);
-  font-weight: 600;
-  color: var(--color-emerald);
+  font-weight: 500;
+  color: var(--color-ink);
 }
 
 .batteryFigure {
@@ -115,7 +115,7 @@
   align-items: baseline;
   gap: var(--space-3);
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 0.9;
   letter-spacing: var(--tracking-display);
 }

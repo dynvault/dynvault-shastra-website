@@ -21,8 +21,8 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: var(--radius-sm);
-  background: var(--mint-tile);
-  color: var(--color-emerald);
+  background: var(--sky-tile);
+  color: var(--color-ink);
 }
 
 .title {

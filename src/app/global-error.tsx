@@ -17,7 +17,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
           gap: "1.5rem",
           padding: "2rem",
           fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
-          color: "#033d27",
+          color: "#080b12",
           background: "#ffffff",
         }}
       >
@@ -26,7 +26,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
         <button
           type="button"
           onClick={reset}
-          style={{ justifySelf: "start", padding: "0.75rem 1.5rem", border: 0, borderRadius: "0.5rem", font: "inherit", fontWeight: 600, color: "#ffffff", background: "#033d27", cursor: "pointer" }}
+          style={{ justifySelf: "start", padding: "0.75rem 1.5rem", border: 0, borderRadius: "0.5rem", font: "inherit", fontWeight: 600, color: "#ffffff", background: "#080b12", cursor: "pointer" }}
         >
           Try again
         </button>

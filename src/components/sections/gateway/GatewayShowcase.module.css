@@ -1,21 +1,21 @@
 /* ==========================================================================
-   The gateway, as a measured drawing on the mint-tinted ground: the tower
+   The gateway, as a measured drawing on the sky-tinted ground: the tower
    with its ~35 ft dimension, its head framed and led out to a white detail card
    keyed to the named parts, then the reach and the specs.
-   Palette: emerald line work at measured strengths, white for the detail
-   view, tangerine only for the gateway's point on the dimension (decorative,
+   Palette: ink line work at measured strengths, white for the detail
+   view, sky-blue only for the gateway's point on the dimension (decorative,
    never text: 2.2:1 on white).
    ========================================================================== */
 
 .section {
-  --line: color-mix(in srgb, var(--color-emerald) 20%, transparent);
-  --line-faint: color-mix(in srgb, var(--color-emerald) 10%, transparent);
+  --line: color-mix(in srgb, var(--color-ink) 20%, transparent);
+  --line-faint: color-mix(in srgb, var(--color-ink) 10%, transparent);
   --ink-soft: var(--color-text-secondary);
   position: relative;
   padding-block: var(--section-space);
   overflow-x: clip;
-  color: var(--color-emerald);
-  background: var(--mint-tint);
+  color: var(--color-ink);
+  background: var(--mist);
 }
 
 /* --- Intro, drawing and key ------------------------------------------------- */
@@ -40,7 +40,7 @@
 }
 
 .titleSoft {
-  color: var(--ink-soft);
+  color: var(--color-heading-soft);
 }
 
 /* The drawing: one coordinate box (920 × 800); the SVG line work and the
@@ -65,20 +65,20 @@
 }
 
 .dimension line {
-  stroke: color-mix(in srgb, var(--color-emerald) 45%, transparent);
+  stroke: color-mix(in srgb, var(--color-ink) 45%, transparent);
   stroke-width: 1.5;
 }
 
 .dimensionLabel {
   font-family: var(--font-display);
   font-size: 26px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.02em;
-  fill: var(--color-emerald);
+  fill: var(--color-ink);
 }
 
 .gatewayDot {
-  fill: var(--color-tangerine);
+  fill: var(--color-sky);
 }
 
 .tower {
@@ -92,7 +92,7 @@
 /* The head, framed: four corner brackets, a viewfinder rather than a lens. */
 .brackets {
   fill: none;
-  stroke: var(--color-emerald);
+  stroke: var(--color-ink);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -100,14 +100,14 @@
 
 /* One level hairline from the brackets to the card, a point at its start. */
 .leader {
-  stroke: color-mix(in srgb, var(--color-emerald) 55%, transparent);
+  stroke: color-mix(in srgb, var(--color-ink) 55%, transparent);
   stroke-width: 1.25;
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
 }
 
 .leaderEnd {
-  fill: var(--color-emerald);
+  fill: var(--color-ink);
 }
 
 /* The detail view: the head, close up, on a white card. */
@@ -117,7 +117,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--color-white);
-  box-shadow: 0 1.5rem 3rem -2rem color-mix(in srgb, var(--color-emerald) 35%, transparent);
+  box-shadow: 0 1.5rem 3rem -2rem color-mix(in srgb, var(--color-ink) 35%, transparent);
 }
 
 /* The whole head, contained in the card's inner area (see PAD in the drawing). */
@@ -129,7 +129,7 @@
   object-fit: contain;
 }
 
-/* Keys on the named parts: an emerald point, ringed in white. */
+/* Keys on the named parts: an ink point, ringed in white. */
 .marker {
   position: absolute;
   display: grid;
@@ -138,10 +138,10 @@
   height: 1.75rem;
   margin: -0.875rem 0 0 -0.875rem;
   border-radius: 50%;
-  background: var(--color-emerald);
+  background: var(--color-ink);
   box-shadow: 0 0 0 3px var(--color-white);
   font-size: var(--text-label);
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-white);
 }
 
@@ -197,7 +197,7 @@
 .heightValue {
   font-family: var(--font-display);
   font-size: var(--text-figure);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 0.9;
   letter-spacing: var(--tracking-display);
 }
@@ -229,9 +229,9 @@
   width: 1.75rem;
   height: 1.75rem;
   border-radius: 50%;
-  background: var(--color-emerald);
+  background: var(--color-ink);
   font-size: var(--text-label);
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-white);
 }
 
@@ -325,17 +325,17 @@
 /* Each farm's field: a soft patch of grass that fades into the page, with
    no drawn boundary. */
 .grassCore {
-  stop-color: color-mix(in srgb, var(--color-mint) 70%, #6f9a5b);
+  stop-color: #9ac89a;
   stop-opacity: 0.55;
 }
 
 .grassMid {
-  stop-color: var(--color-mint);
+  stop-color: #addbb5;
   stop-opacity: 0.4;
 }
 
 .grassEdge {
-  stop-color: var(--color-mint);
+  stop-color: #addbb5;
   stop-opacity: 0;
 }
 
@@ -388,28 +388,28 @@
 /* The track: a clean light grey curve from the farm to the gateway. */
 .link {
   fill: none;
-  stroke: color-mix(in oklab, var(--color-emerald) 12%, var(--color-white));
+  stroke: color-mix(in oklab, var(--color-ink) 12%, var(--color-white));
   stroke-width: 2;
   stroke-linecap: round;
 }
 
-/* Connection points: small white rings in emerald where each link meets
+/* Connection points: small white rings in ink where each link meets
    its farm and the gateway, as in How it works. The ring keeps its drawn
    width at any scale of the scene. */
 .end {
   fill: var(--color-white);
-  stroke: var(--color-emerald);
+  stroke: var(--color-ink);
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }
 
-/* The flow: green (emerald eased towards mint) filling the track to the
+/* The flow: azure, filling the track to the
    gateway (pathLength 1), farm by farm at a steady pace; it holds, then
    drains. Every farm runs the same 4.8s cycle, offset 1.2s apart, as in
    How it works. */
 .flow {
   fill: none;
-  stroke: color-mix(in oklab, var(--color-emerald) 62%, var(--color-mint));
+  stroke: var(--color-azure);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-dasharray: 1;
@@ -421,7 +421,7 @@
 /* The glow: only at the flow's moving tip, a short (3.5%) wider stroke,
    blurred by the SVG filter, that rides the tip and fades on arrival. */
 .glow {
-  stroke: color-mix(in oklab, var(--color-emerald) 40%, var(--color-mint));
+  stroke: var(--color-sky);
   stroke-width: 6;
   stroke-dasharray: 0.035 2;
   stroke-dashoffset: 0.035;
@@ -489,7 +489,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--color-white);
-  box-shadow: 0 1.75rem 3.5rem -2.5rem color-mix(in srgb, var(--color-emerald) 40%, transparent);
+  box-shadow: 0 1.75rem 3.5rem -2.5rem color-mix(in srgb, var(--color-ink) 40%, transparent);
 }
 
 /* Compact rows on the sheet, so its nine specifications sit level with the scene. */

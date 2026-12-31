@@ -3,6 +3,7 @@ import { Icon } from "@/components/ui/Icon";
 import { contact } from "@/content/product";
 import { logos } from "@/content/media";
 import { navItems, site } from "@/content/site";
+import { BackToDynvault } from "./BackToDynvault";
 import styles from "./SiteFooter.module.css";
 
 function Arrow() {
@@ -27,9 +28,10 @@ function Arrow() {
 
 /**
  * The footer is the page's close and its contact destination (#contact:
- * every "Get in Touch" on the site lands here). One compact emerald band:
+ * every "Get in Touch" on the site lands here). One compact ink band:
  * the closing line and the two ways to reach the team, with the official
- * SHASTRA mark; the page index and back to top; the legal line.
+ * SHASTRA mark; the page index and back to top; the legal line; then the way
+ * back to Dynvault.
  */
 export function SiteFooter() {
   const words = contact.title.split(" ");
@@ -37,12 +39,12 @@ export function SiteFooter() {
   const [lineOne, lineTwo] = [words.slice(0, cut).join(" "), words.slice(cut).join(" ")];
 
   return (
-    <footer id="contact" className={styles.footer} data-tone="emerald" aria-labelledby="contact-title">
+    <footer id="contact" className={styles.footer} aria-labelledby="contact-title">
       <div className={`container ${styles.inner}`}>
         <div className={styles.top}>
-          {/* The official mark in mint (SHASTRA_Mark_Mint), as the file itself. */}
+          {/* The official mark in soft sky (shastra-mark-sky), as the file itself. */}
           <span className={styles.mark} aria-hidden="true">
-            <Image src={logos.markMint} alt="" width={769} height={820} />
+            <Image src={logos.markSky} alt="" width={769} height={820} />
           </span>
 
           <div className={styles.message}>
@@ -86,6 +88,8 @@ export function SiteFooter() {
           © {site.copyrightYear} {site.legalName}. All rights reserved.
         </p>
       </div>
+
+      <BackToDynvault />
     </footer>
   );
 }

@@ -1,0 +1,20 @@
+# Response headers on Cloudflare Pages.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  # Lets the Dynvault site, on the same parent domain, open this one in the background before a click.
+  Supports-Loading-Mode: credentialed-prerender
+
+# These file names change with their content, so browsers may keep them for a year.
+/media/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Models, textures and videos keep their names: fresh for a day, then checked in the background.
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

@@ -1,3 +1,5 @@
+import { loadingInBackground } from "@/lib/prerender";
+
 /**
  * Orders the page's 3D work so the hero comes first.
  *
@@ -44,7 +46,7 @@ const started = new Set<string>();
  * is parsed or uploaded to the GPU here.
  */
 export function prefetchModel(url: string): () => void {
-  return whenHeroSettled(() => {
+  const start = () => {
     if (started.has(url)) return;
     started.add(url);
     const link = document.createElement("link");
@@ -54,5 +56,11 @@ export function prefetchModel(url: string): () => void {
     link.type = "model/gltf-binary";
     link.href = url;
     document.head.append(link);
-  });
+  };
+  // Opened in the background there is no first screen to protect yet: fetch everything now.
+  if (loadingInBackground()) {
+    start();
+    return () => {};
+  }
+  return whenHeroSettled(start);
 }

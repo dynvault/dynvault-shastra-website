@@ -1,0 +1,223 @@
+{
+  "/assets/gateway/gateway-box.webp": {
+    "hash": "3ebaad8b",
+    "widths": [
+      128,
+      256,
+      384,
+      640,
+      828,
+      1200,
+      1600,
+      1800
+    ]
+  },
+  "/assets/gateway/gateway-head-angle.webp": {
+    "hash": "da928c5d",
+    "widths": [
+      128,
+      256,
+      384,
+      640,
+      828,
+      1200,
+      1376
+    ]
+  },
+  "/assets/gateway/gateway-head-detail.webp": {
+    "hash": "e6623bc6",
+    "widths": [
+      128,
+      256,
+      384,
+      640,
+      828,
+      1200
+    ]
+  },
+  "/assets/gateway/gateway-head.webp": {
+    "hash": "f5c32ddc",
+    "widths": [
+      128,
+      256,
+      384,
+      640,
+      828,
+      926
+    ]
+  },
+  "/assets/gateway/gateway-tower-clean.webp": {
+    "hash": "774e112c",
+    "widths": [
+      128,
+      256,
+      384,
+      411
+    ]
+  },
+  "/assets/images/app-farm-map.webp": {
+    "hash": "f4d6911e",
+    "widths": [
+      128,
+      256,
+      384,
+      640,
+      712
+    ]
+  },
+  "/assets/images/app-home.webp": {
+    "hash": "dbb25393",
+    "widths": [
+      128,
+      256,
+      384,
+      640,
+      712
+    ]
+  },
+  "/assets/images/farm-tree.webp": {
+    "hash": "d2f73153",
+    "widths": [
+      128,
+      256,
+      384,
+      640,
+      828,
+      1200
+    ]
+  },
+  "/assets/images/network-tree-whole.webp": {
+    "hash": "71cb32c1",
+    "widths": [
+      128,
+      256,
+      384,
+      516
+    ]
+  },
+  "/assets/images/solution-entering.webp": {
+    "hash": "53940a50",
+    "widths": [
+      128,
+      256,
+      384,
+      640,
+      800
+    ]
+  },
+  "/assets/images/solution-installed.webp": {
+    "hash": "15bcc49f",
+    "widths": [
+      128,
+      256,
+      384,
+      640,
+      800
+    ]
+  },
+  "/assets/images/solution-tree.webp": {
+    "hash": "0c5db167",
+    "widths": [
+      128,
+      256,
+      384,
+      640,
+      828,
+      1200
+    ]
+  },
+  "/assets/testimonials/kavita-mishra-poster.webp": {
+    "hash": "fe11d4fd",
+    "widths": [
+      128,
+      256,
+      384,
+      480
+    ]
+  },
+  "/assets/testimonials/raghavendra-s-kulkarni-poster.webp": {
+    "hash": "cf529368",
+    "widths": [
+      128,
+      256,
+      384,
+      478
+    ]
+  },
+  "/assets/testimonials/ramesh-balutagi-poster.webp": {
+    "hash": "04a1c62e",
+    "widths": [
+      128,
+      256,
+      384,
+      640,
+      828,
+      848
+    ]
+  },
+  "/assets/tracker/tracker-cap-top.webp": {
+    "hash": "482f5478",
+    "widths": [
+      128,
+      256,
+      384,
+      640,
+      828,
+      1200
+    ]
+  },
+  "/assets/tracker/tracker-exploded-upright.webp": {
+    "hash": "8c431592",
+    "widths": [
+      128,
+      256,
+      384,
+      640
+    ]
+  },
+  "/assets/tracker/tracker-exploded.webp": {
+    "hash": "3d23fb53",
+    "widths": [
+      128,
+      256,
+      384,
+      640,
+      828,
+      1200,
+      1600,
+      2400
+    ]
+  },
+  "/assets/tracker/tracker-hero.webp": {
+    "hash": "7fa5d965",
+    "widths": [
+      128,
+      256,
+      384,
+      640,
+      828,
+      1162
+    ]
+  },
+  "/assets/tracker/tracker-in-trunk.webp": {
+    "hash": "5ffff63b",
+    "widths": [
+      128,
+      256,
+      384,
+      640,
+      800
+    ]
+  },
+  "/assets/tracker/tracker-side.webp": {
+    "hash": "1407a9a9",
+    "widths": [
+      128,
+      256,
+      384,
+      640,
+      828,
+      912
+    ]
+  }
+}

@@ -6,25 +6,15 @@ const nextConfig: NextConfig = {
   // page's JavaScript never started: no 3D model, Lenis or scroll animations.
   // Development only; production builds are unaffected.
   allowedDevOrigins: ["127.0.0.1"],
-  cacheComponents: true,
-  partialPrefetching: true,
-  async headers() {
-    return [
-      {
-        source: "/:path*",
-        headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
-        ],
-      },
-    ];
-  },
+  // Cloudflare Pages serves plain files: the build writes the finished site to `out`.
+  // Response headers live in public/_headers, because there is no server to add them.
+  output: "export",
   images: {
-    // Required allowlist since Next.js 16; 75 is the default quality.
-    qualities: [75],
-    formats: ["image/avif", "image/webp"],
+    // Sizes are made ahead of time by scripts/build-images.mjs.
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
+    deviceSizes: [640, 828, 1200, 1600, 2400],
+    imageSizes: [128, 256, 384],
   },
 };
 

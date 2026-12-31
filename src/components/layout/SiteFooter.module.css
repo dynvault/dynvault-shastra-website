@@ -1,25 +1,28 @@
 /* ==========================================================================
    Footer — the close, and the page's contact destination (#contact).
-   One compact emerald band: the closing line, large, and the two ways to
-   reach the team, with the official SHASTRA mark (the mint file itself)
-   in its own mint, the colour of "decades to grow.": large at the right
+   One compact ink band: the closing line, large, and the two ways to
+   reach the team, with the official SHASTRA mark (the sky file itself)
+   in its own soft sky, the colour of "decades to grow.": large at the right
    on desktop, large in the centre behind the message on phones. Then the
    page index and back to top; then the legal line. Static; only the links
    and buttons respond to hover and focus.
-   Contrast on Emerald: White 12.3:1, Mint 9.0:1, on-emerald-secondary
-   7.8:1 (the mark is decorative).
+   Contrast on the lightest, lowest part of the ground: White 14 : 1,
+   Soft sky 8 : 1 (the mark is decorative).
    ========================================================================== */
 
 .footer {
   position: relative;
-  overflow: hidden;
-  background: var(--color-emerald);
+  /* "Get in Touch" lands with the ink behind the menu bar (see MobileApp). */
+  scroll-margin-top: calc(var(--header-height) * -1 - 1px);
+  /* clip, not hidden: the last panel animates with the page's own scroll. */
+  overflow: clip;
+  background: linear-gradient(var(--color-ink), var(--color-midnight) 55%, #14294a);
   color: var(--color-white);
 }
 
 .inner {
   position: relative;
-  padding-top: clamp(var(--space-12), 7vw, var(--space-24));
+  padding-top: calc(var(--header-height) + clamp(var(--space-8), 3vw, var(--space-12)));
   padding-bottom: var(--space-8);
 }
 
@@ -32,8 +35,8 @@
 }
 
 /* Phones and tablets: the mark large in the exact centre, behind the
-   message, in its own mint softened into the emerald so the text on it
-   keeps strong contrast (white about 7.5:1, mint about 5:1); no hover. */
+   message, in its own soft sky softened into the ink so the text on it
+   keeps strong contrast (white about 7.5:1, soft sky about 5:1); no hover. */
 .mark {
   position: absolute;
   top: 50%;
@@ -66,7 +69,7 @@
 }
 
 .titleSoft {
-  color: var(--color-mint);
+  color: var(--color-sky-soft);
 }
 
 .lead {
@@ -74,7 +77,7 @@
   margin-top: var(--space-5);
   font-size: var(--text-lead);
   line-height: 1.55;
-  color: var(--color-on-emerald-secondary);
+  color: var(--color-on-ink-secondary);
 }
 
 .actions {
@@ -107,25 +110,25 @@
   background: color-mix(in srgb, var(--color-white) 10%, transparent);
 }
 
-/* Email: the white call to action, its icon in tangerine. */
+/* Email: the white call to action, its icon in sky-blue. */
 .actionPrimary {
   border-color: var(--color-white);
   background: var(--color-white);
-  color: var(--color-emerald);
+  color: var(--color-ink);
 }
 
 .actionPrimary svg {
-  color: var(--color-tangerine);
+  color: var(--color-azure);
 }
 
 .actionPrimary:hover,
 .actionPrimary:focus-visible {
-  border-color: var(--color-mint);
-  background: var(--color-mint);
+  border-color: var(--color-sky-soft);
+  background: var(--color-sky-soft);
 }
 
 .actionValue {
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -139,7 +142,7 @@
   gap: var(--space-5) var(--space-8);
   margin-top: clamp(var(--space-12), 6vw, var(--space-20));
   padding-top: var(--space-6);
-  border-top: 1px solid var(--color-on-emerald-border);
+  border-top: 1px solid var(--color-on-ink-border);
 }
 
 .links {
@@ -149,15 +152,15 @@
   margin: 0;
 }
 
-/* A quiet link: a tangerine rule draws in on hover. */
+/* A quiet link: a sky-blue rule draws in on hover. */
 .link {
   display: inline-block;
   padding-block: var(--space-1);
   font-size: var(--text-small);
   font-weight: 500;
   text-decoration: none;
-  color: var(--color-on-emerald-secondary);
-  background: linear-gradient(var(--color-tangerine), var(--color-tangerine)) 0 100% / 0 2px no-repeat;
+  color: var(--color-on-ink-secondary);
+  background: linear-gradient(var(--color-sky), var(--color-sky)) 0 100% / 0 2px no-repeat;
   transition:
     color var(--duration-base) var(--ease-out),
     background-size var(--duration-base) var(--ease-out);
@@ -174,7 +177,7 @@
   align-items: center;
   gap: var(--space-2);
   font-size: var(--text-small);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
   color: var(--color-white);
@@ -194,7 +197,7 @@
   margin-top: var(--space-5);
   font-size: var(--text-label);
   letter-spacing: 0.01em;
-  color: var(--color-on-emerald-secondary);
+  color: var(--color-on-ink-secondary);
 }
 
 /* --- Tablet and up ------------------------------------------------------------- */
@@ -218,7 +221,7 @@
     min-height: calc(clamp(16rem, 25vw, 23rem) * 820.28 / 768.82);
   }
 
-  /* Large, in its own mint, the colour of "decades to grow."; static. */
+  /* Large, in its own soft sky, the colour of "decades to grow."; static. */
   .mark {
     top: 50%;
     right: 0;

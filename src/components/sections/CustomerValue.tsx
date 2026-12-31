@@ -5,10 +5,10 @@ import styles from "./CustomerValue.module.css";
 
 const SECTION_ID = "value";
 
-/** The v2 customer value section: the heading beside four icon tiles. */
+/** What the customer gets, on the sky: the heading beside four icon tiles. */
 export function CustomerValue() {
   return (
-    <Section id={SECTION_ID} tone="muted">
+    <Section id={SECTION_ID} tone="sky">
       <div className={styles.grid}>
         <SectionHeading sectionId={SECTION_ID} title={value.title} />
         <FeatureList features={value.features} layout="grid" />

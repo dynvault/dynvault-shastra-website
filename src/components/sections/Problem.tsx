@@ -11,8 +11,8 @@ const YEARS = 15;
 
 /**
  * The problem: the headline, then the same idea drawn as a line (fifteen
- * years of growth with one tangerine night at its end), then the deck's four
- * pain points, the last (SHASTRA's focus) on an emerald panel.
+ * years of growth with one night at its end), then the deck's four
+ * pain points, the last (SHASTRA's focus) on the brand's blue panel.
  */
 export function Problem() {
   const [first, second] = problem.title;
@@ -21,7 +21,7 @@ export function Problem() {
   const focus = problem.points[FOCUS_INDEX];
 
   return (
-    <Section id={SECTION_ID} tone="muted">
+    <Section id={SECTION_ID} tone="ink">
       {/* The heading and lead fade in and rise in turn, as every section
           heading on the page does. */}
       <header className={styles.header} data-reveal-stagger="">

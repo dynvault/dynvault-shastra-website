@@ -1,13 +1,13 @@
 .sheet {
   --spec-muted: var(--color-text-secondary);
   --spec-rule: var(--color-border);
-  --spec-rule-strong: var(--color-emerald);
+  --spec-rule-strong: var(--color-ink);
 }
 
 .dark {
-  --spec-muted: var(--color-on-emerald-secondary);
-  --spec-rule: var(--color-on-emerald-border);
-  --spec-rule-strong: color-mix(in srgb, var(--color-white) 60%, var(--color-emerald));
+  --spec-muted: var(--color-on-ink-secondary);
+  --spec-rule: var(--color-on-ink-border);
+  --spec-rule-strong: color-mix(in srgb, var(--color-white) 60%, var(--color-ink));
 }
 
 .title {
@@ -15,7 +15,7 @@
   border-bottom: 1px solid var(--spec-rule-strong);
   font-family: var(--font-body);
   font-size: var(--text-label);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
@@ -42,7 +42,7 @@
 .value {
   font-family: var(--font-display);
   font-size: var(--text-body);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.4;
   letter-spacing: -0.01em;
 }
@@ -55,7 +55,7 @@
   border: 1px solid var(--spec-rule);
   border-radius: var(--radius-xs);
   font-size: var(--text-micro);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.08em;
   line-height: 1.6;
   text-transform: uppercase;

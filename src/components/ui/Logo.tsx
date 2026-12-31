@@ -2,9 +2,8 @@ import Image from "next/image";
 import { logos } from "@/content/media";
 
 const sources = {
-  emerald: logos.horizontalEmerald,
+  ink: logos.horizontalInk,
   white: logos.horizontalWhite,
-  "tangerine-arrow": logos.horizontalTangerineArrow,
 } as const;
 
 type LogoProps = {
@@ -16,8 +15,8 @@ type LogoProps = {
   eager?: boolean;
 };
 
-/** Official SHASTRA horizontal logo, unaltered. */
-export function Logo({ variant = "emerald", height = 24, className, eager = false }: LogoProps) {
+/** SHASTRA horizontal logo: the official artwork, in white or in the ink of the shared Dynvault theme. */
+export function Logo({ variant = "white", height = 24, className, eager = false }: LogoProps) {
   return (
     <Image
       className={className}

@@ -1,0 +1,126 @@
+/* Ink on the sky: 9 : 1 or more. The mark is decorative. */
+.panel {
+  display: block;
+  overflow: clip;
+  margin-top: clamp(var(--space-8), 4vw, var(--space-12));
+  /* Dynvault's one large corner, taken from the blue piece in its mark. */
+  border-top-left-radius: clamp(4.5rem, 11vw, 11rem);
+  background: linear-gradient(200deg, #d5eafd, var(--color-sky-soft) 45%, var(--color-sky));
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.panel:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: -8px;
+}
+
+.inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(17rem, 27vw, 25rem);
+}
+
+.words {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  padding-block: var(--space-12);
+  padding-left: clamp(var(--space-3), 5vw, var(--space-24));
+}
+
+.lead {
+  font-size: var(--text-lead);
+}
+
+.title {
+  margin-top: var(--space-2);
+  font-size: clamp(2.5rem, 1.2rem + 5vw, 6rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: var(--tracking-display);
+}
+
+.address {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  padding-bottom: 0.25rem;
+  font-size: var(--text-lead);
+  font-weight: 500;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1.5px no-repeat;
+}
+
+.address svg {
+  transition: translate var(--duration-base) var(--ease-out);
+}
+
+/* Larger than the panel, so it runs off the lower edge. */
+.mark {
+  position: absolute;
+  top: 14%;
+  right: var(--page-gutter);
+  width: clamp(15rem, 27vw, 25rem);
+  overflow: visible;
+  color: var(--color-white);
+}
+
+.key {
+  fill: var(--color-azure);
+  transform-box: fill-box;
+  transition: translate var(--duration-slow) var(--ease-out);
+}
+
+/* Phones: the mark stands under the words. */
+@media (max-width: 767px) {
+  .inner {
+    align-items: start;
+    min-height: 27rem;
+  }
+
+  .words {
+    padding-top: var(--space-16);
+  }
+
+  .mark {
+    top: 15.5rem;
+    right: calc(var(--page-gutter) * -0.5);
+    width: 15rem;
+  }
+}
+
+.panel:is(:hover, :focus-visible, :active) .address svg {
+  translate: 3px -3px;
+}
+
+/* The key lifts out of its place, ready to go. */
+.panel:is(:hover, :focus-visible, :active) .key {
+  translate: 14px -14px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .panel {
+      view-timeline: --panel;
+    }
+
+    /* The panel ends the page, so its entry is the whole of its timeline. */
+    .key {
+      animation-name: lock-in;
+      animation-duration: auto;
+      animation-timing-function: var(--ease-in-out);
+      animation-fill-mode: both;
+      animation-timeline: --panel;
+      animation-range: entry 35% entry 96%;
+    }
+  }
+}
+
+@keyframes lock-in {
+  from {
+    transform: translate(95px, -120px) rotate(35deg);
+  }
+}

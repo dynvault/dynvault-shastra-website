@@ -66,11 +66,7 @@ The pitch deck is marked confidential. Do not automatically publish every intern
 
 ## 5. Brand identity
 
-The confirmed brand palette is:
-
-- Emerald.
-- White.
-- Tangerine.
+The site uses the Dynvault website's colour theme (owner's decision, 2026-12-31): White, Ink `#080B12` (into Midnight `#0B1220`), Sky `#78B9F2`, Soft sky `#A5CDF2`, Azure `#4E8CF5`, Slate `#4A5B73`, Steel `#263D5B`, Mist `#F4F7FB`.
 
 Follow `DESIGN.md` for the visual system.
 
@@ -78,7 +74,7 @@ Use official logo assets from `../shastra/logo/`.
 
 Do not use the unrelated ChatGPT colour palette or design language.
 
-Do not invent exact brand colour values. Sample them from approved official brand assets before finalising the CSS tokens.
+Do not invent other colour values; they are listed in `DESIGN.md` §3.
 
 ## 6. Main product assets
 
@@ -280,7 +276,7 @@ Do not claim a check passed unless it was actually run.
 The final website should:
 
 - Look and feel like SHASTRA.
-- Use the approved Emerald, White and Tangerine palette.
+- Use the palette in `DESIGN.md` §3.
 - Present the actual tracker and gateway.
 - Explain the product accurately.
 - Have polished responsive layouts.

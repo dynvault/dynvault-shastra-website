@@ -4,23 +4,20 @@
    Story mode (html.js + motion allowed): a pinned, full-viewport stage where
    the 3D tracker turns and separates while copy cross-fades.
 
-   Colour: a white-led studio. White carries the stage; emerald sets the
-   type; the ground eases from white into a soft, emerald-tinted white below
-   the product (globals.css --soft-*), so no new hue enters.
-   Tangerine stays a signal: the heartbeat, the key action, part markers.
-
-   Contrast (text-secondary #4a7363 / Emerald):
-     on White ........ 5.3 / 12.3 : 1
-     on the deepest ground (--soft-100) ... 4.8 / 11.2 : 1
+   Colour: the sky of the Dynvault hero, lighter behind the product. Ink sets the type, steel the secondary type (6.6 : 1 on the
+   deepest sky). Icon tiles and rules are cut from white and ink.
    ========================================================================== */
 
-/* The outer ground is the soft white the stage settles into (and the
-   Problem chapter continues), so the stage's recede at the end of the pin
+/* The outer ground is the same sky, so the stage's recede at the end of the pin
    reveals no edge. */
 .hero {
   position: relative;
-  background: var(--soft-100);
-  color: var(--color-emerald);
+  --color-text-secondary: var(--color-steel);
+  --color-border: color-mix(in srgb, var(--color-ink) 16%, transparent);
+  --color-rule-strong: color-mix(in srgb, var(--color-ink) 45%, transparent);
+  --sky-tile: color-mix(in srgb, var(--color-white) 60%, transparent);
+  background: var(--color-sky-soft);
+  color: var(--color-ink);
 }
 
 .stage {
@@ -35,15 +32,14 @@
   transform-origin: 50% 30%;
 }
 
-/* White behind the copy, melting into soft white below the product: one eased
-   fall (globals.css --ground-fall), so there is no band or edge anywhere.
+/* The sky, with soft light behind the product (globals.css --hero-ground).
    It moves with the pinned stage, so the ground stays put while the
    tracker turns and opens. */
 .backdrop {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: var(--ground-fall);
+  background: var(--hero-ground);
 }
 
 /* --- Product visual ------------------------------------------------------- */
@@ -55,7 +51,7 @@
 }
 
 /* The official mark (as in the footer): its exact outline used as a mask,
-   in one flat mint shade on the white stage, centred on the product. */
+   as a flat, lighter shape on the sky, centred on the product. */
 .mark {
   --size: min(86%, 24rem);
   position: absolute;
@@ -64,8 +60,8 @@
   /* Never wider than the screen allows (it is 0.94 × its height). */
   height: min(var(--size), 96vw);
   aspect-ratio: 768.82 / 820.28;
-  background: color-mix(in srgb, var(--color-mint) 32%, var(--color-white));
-  mask: url("/assets/logos/shastra-mark-emerald.svg") center / contain no-repeat;
+  background: color-mix(in srgb, var(--color-white) 42%, transparent);
+  mask: url("/assets/logos/shastra-mark-ink.svg") center / contain no-repeat;
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -141,15 +137,14 @@
 .title {
   max-width: 11ch;
   font-size: var(--text-display);
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.02;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--tracking-display);
 }
 
 .titleLine {
   display: block;
   white-space: nowrap;
-  color: var(--color-text-secondary);
 }
 
 .lead {
@@ -187,8 +182,8 @@
   width: 2.25rem;
   height: 2.25rem;
   border-radius: var(--radius-sm);
-  background: var(--mint-tile);
-  color: var(--color-emerald);
+  background: var(--sky-tile);
+  color: var(--color-ink);
 }
 
 .factText {
@@ -199,7 +194,7 @@
 .factValue {
   font-family: var(--font-display);
   font-size: var(--text-title);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
@@ -252,11 +247,11 @@
 .insideTitle {
   max-width: 22ch;
   font-size: var(--text-h2);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .accent {
-  color: var(--color-text-secondary);
+  color: var(--color-heading-soft);
 }
 
 /* Narrow screens: the exploded render in the flow under its heading. */
@@ -264,7 +259,7 @@
   display: none;
 }
 
-/* Part callouts: PartCallouts (v4 placement engine) in its emerald tone. */
+/* Part callouts: PartCallouts (v4 placement engine) in its ink tone. */
 
 /* ==========================================================================
    Narrow screens (< 960 px): a composed page, not a pinned stage
@@ -356,9 +351,9 @@
     width: max-content;
     max-width: 9.5rem;
     font-size: var(--text-small);
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.25;
-    color: var(--color-emerald);
+    color: var(--color-ink);
     transform: translateY(-50%);
   }
 
@@ -367,7 +362,7 @@
     flex: none;
     width: 1.25rem;
     height: 1px;
-    background: color-mix(in srgb, var(--color-emerald) 40%, transparent);
+    background: color-mix(in srgb, var(--color-ink) 40%, transparent);
   }
 
   .uprightLabel[data-side="start"] {

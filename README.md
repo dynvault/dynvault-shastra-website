@@ -20,7 +20,8 @@ npm run dev        # http://localhost:3000
 | ------------------- | ---------------------------------------------------------------- |
 | `npm run dev`       | Development server                                               |
 | `npm run build`     | Production build                                                 |
-| `npm start`         | Serve the production build                                       |
+| `npm start`         | Serve the build with Cloudflare's local server                    |
+| `npm run images`    | Every page picture in every size, after adding or replacing one  |
 | `npm run lint`      | ESLint (includes React Compiler rules)                           |
 | `npm run typecheck` | Generate route types and run `tsc --noEmit`                      |
 | `npm run assets`    | Web images, logos and the cap bark texture from `../shastra/`    |
@@ -28,10 +29,33 @@ npm run dev        # http://localhost:3000
 
 Both asset scripts only **read** `../shastra/`; originals are never modified.
 
+## Hosting on Cloudflare Pages
+
+The build writes plain files to `out` (`output: "export"`).
+
+| Setting in Cloudflare | Value |
+| --- | --- |
+| Framework preset | Next.js (Static HTML Export) |
+| Build command | `npm run build` |
+| Build output directory | `out` |
+| Variable `NEXT_PUBLIC_SITE_URL` | The production address |
+
+`public/_headers` sets the response headers, `.nvmrc` the Node version. There is no server: Next's `headers()`, server
+actions, Cache Components and image resizing on request do not work here. No file may be larger than 25 MiB,
+so `npm run build` leaves the original videos (`public/assets/video`) out of `out`; the page uses the copies in
+`public/assets/testimonials`.
+`functions/` holds one Pages Function, which serves the growers' videos in parts so that Safari and iPhones can play them.
+It is included when Cloudflare builds from Git, but not when `out` is uploaded by hand.
+`vercel.json` keeps the security headers while the site is still on Vercel; delete it after the move.
+
+Put this site on the same parent domain as the Dynvault site (`shastra.example.com` and `example.com`): Chrome and Edge
+then load it in the background before a visitor clicks through (`Supports-Loading-Mode` in `_headers`,
+`src/lib/prerender.ts`). On two `*.pages.dev` addresses browsers do not allow this.
+
 ## Experience
 
 The page is one continuous story. Each chapter is a "sheet" that slides over
-the previous one, alternating emerald and white.
+the previous one, on white, mist and ink.
 
 1. **Hero** (pinned): the real 3D tracker turns and separates into its
    assemblies, labelled with the pitch deck's own part names.
@@ -49,16 +73,9 @@ the previous one, alternating emerald and white.
 6. **Gateway**: sticky tower with a height meter; parallax enclosure render.
 7. **App**, **Customer value**, **Who it's for**, **Get in touch**.
 
-### Colour and gradient system
+### Colour
 
-Only Emerald, White and Tangerine. `globals.css` derives a tonal scale
-(`--emerald-deep`, `--emerald-lift`, `--emerald-glow`, `--emerald-mist`,
-`--tangerine-warm`, `--tangerine-haze`) by OKLab mixing, and composes them into
-section environments (`--env-emerald`, `--env-horizon`, `--env-dawn`,
-`--env-mist`, `--env-light`). `<Section tone>` picks an environment; dark tones
-also drive the header. Contrast is verified at each gradient's lightest point
-(documented in `globals.css`). Gradients are static CSS backgrounds: no
-blend modes, filters or animated gradients on large areas.
+The Dynvault website's theme: white, ink and sky. Tokens are in `src/app/globals.css`, rules in `DESIGN.md` §3.
 
 ### Motion architecture
 
@@ -70,7 +87,7 @@ blend modes, filters or animated gradients on large areas.
 - `components/motion/ScrollEffects.tsx` is a single controller for
   declarative effects; server-rendered sections opt in with attributes such as
   `data-reveal`, `data-reveal-stagger`, `data-parallax`, `data-words`,
-  `data-scale-in`, `data-grow-y` and `data-tone="emerald"` (header colour).
+  `data-scale-in`, `data-grow-y`.
   It is rendered last in `page.tsx` so it runs after the sections hydrate.
 - Pinned timelines (hero, how it works) live in their own client components and
   use `refreshPriority: 1`; all triggers re-measure when the page height changes.
@@ -125,7 +142,7 @@ src/
     sections/          hero/, how-it-works/, tracker/, gateway/ and simple sections
     ui/                Section, SectionHeading, SpecTable, FeatureList, Icon, Logo …
   content/             product.ts (all copy), media.ts, site.ts
-  fonts/               self-hosted Inter + Inter Tight (SIL OFL)
+  fonts/               self-hosted Host Grotesk (SIL OFL)
 ```
 
 ## Content and brand rules
@@ -136,13 +153,11 @@ src/
   team details are excluded until approved. Sub-gateway is excluded. Gateway
   CCTV, warning sign, lamp and beacon are not showcased.
 - App screens come from the deck mockups and are captioned as sample data.
-- Colours: only Emerald `#033D27`, White `#FFFFFF` and Tangerine `#FF9559`, plus
-  tints of these (`globals.css`). The tangerine rim light in the 3D scene uses
-  the same brand value.
+- Colours: `DESIGN.md` §3.
 
 ## Open items
 
 - `site.contact.href` in `src/content/site.ts` is a placeholder (`#contact`).
-- Search indexing is disabled (`site.allowIndexing = false`) until approval.
+- Search indexing is on (`site.allowIndexing` in `src/content/site.ts`), approved by the owner on 2026-12-31.
 # shastra-website
 # shastra-website

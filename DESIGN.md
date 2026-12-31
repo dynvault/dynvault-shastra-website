@@ -48,101 +48,35 @@ Every section has its own visual purpose and composition. Consistency comes from
 
 ## 3. Brand colour system
 
-The confirmed brand palette is Emerald, White and Tangerine, with Mint as a supporting colour (confirmed by the owner, 2026-12-26). Values are sampled from the official SHASTRA logo files (`../shastra/logo/`, copied to `public/assets/logos/`) and defined in `src/app/globals.css`. Do not change them or introduce replacement brand colours.
+The site uses the colour theme of the Dynvault website (owner's decision, 2026-12-31). It replaced Emerald, Tangerine and Mint. Values are tokens in `src/app/globals.css` and match `dynvault-website/app/globals.css`; change both together.
 
-| Rank | Token | Colour | Value | Role |
-|---|---|---|---|---|
-| Primary | `--color-white` | White | `#FFFFFF` | Dominant foundation: page surfaces, content backgrounds, product presentation areas, text on dark grounds |
-| Secondary | `--color-emerald` | Emerald | `#033D27` | Brand identity: hero and selected brand sections, strong contrast areas, navigation details, important headings, product environments, tonal lighting |
-| Tertiary | `--color-tangerine` | Tangerine | `#FF9559` | Controlled accent: key highlights, selected calls to action, small details, focus states, carefully placed light |
-| Support | `--color-mint` | Mint | `#ADDBB5` | Confirmed by the owner (2026-12-26). Supporting only: `--mint-tint` (16% into White) is the one supporting ground; `--mint-tile` (55%) for icon tiles and quiet marks; full Mint for small details |
-| Support | `--soft-*` | Soft white | Emerald mixed into White (2.5–8%) | Hairline surfaces only (thumbnails, rules); not section grounds |
-
-### Primary — White
-
-White is the dominant visual foundation. The site should read as bright, clean and sophisticated.
-
-- Use white for most page surfaces and content backgrounds.
-- Present products on white or near-white grounds where the render allows; give them generous space.
-- Use white for typography on emerald grounds.
-- Let negative space do work. Empty white is a design choice, not a gap to fill.
-
-### Secondary — Emerald
-
-Emerald carries SHASTRA's identity. It must stay recognisable and visually important.
-
-- Use it for the hero and a small number of selected brand sections, so that emerald moments feel deliberate.
-- Use it for primary text and important headings on white (it is the darkest brand colour and the text colour of the system).
-- Use it for navigation details, rules, technical linework and strong contrast areas.
-- Use it for product environments and subtle tonal lighting: emerald-to-deeper-emerald gradients, emerald tints mixed toward white.
-
-### Tertiary — Tangerine
-
-Tangerine is used sparingly, so that it always means something.
-
-- Important highlights and the single most important action in a view.
-- Small details: a pulse in the heartbeat line, a marker, a key word.
-- Focus indicators.
-- Carefully placed warm light (rim light on the 3D model, a low glow), never large flat fills.
-- If tangerine appears more than a few times in one viewport, it has stopped being an accent.
-
-### Supporting — Mint
-
-Mint supports; it never leads.
-
-- `--mint-tint` is the single supporting ground: the hero's fall, Problem, Gateway and Customer value. One flat field per chapter, no edge effects.
-- `--mint-tile` carries icon tiles and numbered marks, with emerald glyphs (10:1).
-- Emerald on Mint is about 8:1. White and Tangerine on Mint (about 1.5:1 and 1.4:1) are never text.
-
-### Supporting — Soft white
-
-Soft whites give White its rhythm without adding a hue.
-
-- They are Emerald mixed into White in OKLab: `--soft-50` (2.5%), `--soft-100` (5%), `--soft-200` (8%, the darkest allowed under secondary text).
-- Use them as flat grounds or in the eased falls (`--ground-fall`, `--ground-handover`); never radial glows or blobs.
-- The one emerald chapter (the close with the footer) is solid emerald with crisp edges; no white-to-emerald gradients. No other large solid-emerald sections (owner, 2026-12-26).
+| Token | Colour | Value | Role |
+| --- | --- | --- | --- |
+| `--color-white` | White | `#FFFFFF` | Dominant foundation: most surfaces |
+| `--color-ink` | Ink | `#080B12` | All type, the key action, the close (into Midnight `#0B1220`) |
+| `--color-sky` | Sky | `#78B9F2` | The accent: arrow keys, markers, active states |
+| `--color-sky-soft` | Soft sky | `#A5CDF2` | The hero's sky, quiet marks, type on ink |
+| `--color-azure` | Azure | `#4E8CF5` | Focus rings and thin signals |
+| `--color-slate` | Slate | `#4A5B73` | Secondary type on white |
+| `--color-steel` | Steel | `#263D5B` | Secondary type on the hero's sky, base of the rules |
+| `--mist` | Mist | `#F4F7FB` | The one supporting ground |
 
 ### Colour rules
 
-- Preserve the exact official values above.
-- Derived tints, shades and gradients are allowed only when mixed from the three official colours (e.g. `color-mix()` of emerald with white or black). Keep derived tokens in `globals.css`, not as one-off values in components.
-- Do not introduce unrelated colours into the brand palette. Neutrals for text, borders and surfaces are derived from emerald and white.
-- The colours should work together as one palette, not as three separate blocks. Transitions between white and emerald sections should feel composed (tonal steps, shared light), not like hard stripes.
-- Vary the colour treatment between sections. Not every section should be white, and not every brand moment should be a full emerald block.
-- Check contrast for every text/background combination (WCAG AA minimum: 4.5:1 for body text, 3:1 for large text and UI).
-- Known pairings (see `globals.css`): Emerald on White passes comfortably; Tangerine on Emerald and Emerald on Tangerine are about 5.7:1; **Tangerine on White and White on Tangerine are about 2.2:1 — never use them for text.** On white, tangerine is decorative only, and tangerine buttons use emerald text.
-- Do not use tangerine for large areas.
-
-### CSS token names
-
-```css
-:root {
-  --color-white: #ffffff;      /* Primary */
-  --color-emerald: #033d27;    /* Secondary */
-  --color-tangerine: #ff9559;  /* Tertiary */
-
-  --color-text-primary: var(--color-emerald);
-  --color-text-secondary: /* emerald mixed toward white, AA on white */;
-  --color-surface: var(--color-white);
-  --color-surface-muted: /* faint emerald tint of white */;
-  --color-border: /* light emerald tint of white */;
-}
-```
-
-### Applying the hierarchy
-
-The page is white-led. Emerald is reserved for type, brand marks and one deliberate chapter: the close with the footer. The mint tint carries the supporting grounds (the hero's fall, Problem, Gateway, Customer value), alternating with white; tangerine marks the key action, the heartbeat and progress.
-
-### Typography scale
-
-Sections never set their own sizes; every heading uses a token from `globals.css`: `--text-display` (the hero headline), `--text-statement` (Problem and the close), `--text-h2` (every section headline), `--text-subhead` (a heading inside a section), `--text-figure` (one large numeral), `--text-h3`, `--text-lead`, `--text-body`, `--text-small`, `--text-label` (eyebrows and labels, with `--tracking-label`).
+- The hero, Customer value and the closing Dynvault panel are sky. Problem, App and the close are ink, lit from below (`--ink-ground`). The rest is white or mist.
+- The menu is Dynvault's floating ink bar, the same over every chapter.
+- Type is Host Grotesk, Dynvault's typeface, at weight 500; headings are one solid colour.
+- The key action is an ink body with a sky key, as on the Dynvault site. On ink grounds its body is white.
+- Sky on White is 2.1 : 1: decorative only, never text, and never white text on sky. Ink on Sky is 9.4 : 1.
+- Tints and gradients are mixed only from these colours, with eased stops so no band shows.
+- Product renders, trees, photographs and the app's real screens keep their natural colours.
+- Logo files: `shastra-horizontal-ink.svg`, `shastra-mark-ink.svg` and `shastra-mark-sky.svg` are the official artwork in theme colours. The originals stay in `public/assets/logos`.
 
 ## 4. Typography
 
 The type system uses **two families**, both self-hosted variable fonts:
 
-- **Inter Tight** — display and headings. Tight, engineered, confident.
-- **Inter** — body, labels and technical data.
+- **Host Grotesk**, the Dynvault website's typeface, for everything: weight 500 for headings, 400 for body text.
 
 Do not add further families. Technical character comes from weight, size, spacing and tabular figures, not from extra typefaces.
 
@@ -218,17 +152,17 @@ This is what separates a bespoke product site from a generated one.
 
 - Compose each render deliberately: crop, scale and position it for the story the section tells (a macro of the cap, the exploded view for construction, the tower for height and placement).
 - Prefer a few large, well-composed images over many small ones.
-- Light and colour around the product (emerald environments, a tangerine rim light, white space) should flatter the render, never compete with it.
+- Light and colour around the product (a sky ground, a sky-blue rim light, white space) should flatter the render, never compete with it.
 
 ### Section transitions
 
-- Transitions between sections should feel intentional: a tonal shift from white to emerald, a product that carries across a boundary, a shared alignment line, a scroll-linked reveal.
+- Transitions between sections should feel intentional: a tonal shift from white to ink, a product that carries across a boundary, a shared alignment line, a scroll-linked reveal.
 - Avoid hard, unrelated stripes of colour stacked one after another.
 
 ### Variety within consistency
 
 - Do not make every section look like it came from the same template. Different sections can use different structures (full-bleed image, offset split, technical grid, single statement, pinned story).
-- Consistency comes from the palette, the two typefaces, the spacing scale, the grid, the line style and the voice.
+- Consistency comes from the palette, the typeface, the spacing scale, the grid, the line style and the voice.
 
 ## 8. Image and 3D direction
 
@@ -356,7 +290,7 @@ Do not:
 
 - Use an unrelated 3D tracker model.
 - Add colours outside the brand direction.
-- Use tangerine as a dominant colour or for text on white.
+- Use sky for text on white.
 - Use animations that interfere with reading.
 - Invent product features to fill empty sections.
 - Use fabricated metrics or testimonials.
@@ -377,7 +311,7 @@ If the answer is no, do not add it. When in doubt, remove rather than add.
 
 ## 15. Definition of done
 
-- Brand palette matches approved SHASTRA assets, with White primary, Emerald secondary and Tangerine tertiary.
+- The palette matches §3, the Dynvault theme.
 - Product details match the source documentation.
 - Real tracker model is used correctly.
 - The 3D model appears without a static image flashing first; the fallback appears only when needed.

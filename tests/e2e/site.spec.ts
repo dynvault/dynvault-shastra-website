@@ -3,7 +3,9 @@ import { jumpTo, screenPath, scrollBy, settle, watchProblems } from "./helpers";
 
 /** Page chapters, in order. */
 const SECTIONS = ["top", "problem", "solution", "how-it-works", "gateway", "app", "value", "audience"];
-const NAV_TARGETS = ["#solution", "#how-it-works", "#gateway", "#app", "#stories"];
+const NAV_TARGETS = ["#solution", "#how-it-works", "#gateway", "#app", "#stories", "#contact"];
+/** Dark chapters: their ground runs up behind the menu bar, so no strip of the section above shows. */
+const FULL_SCREEN_TARGETS = ["#app", "#contact"];
 
 const headerHeight = (page: Page) =>
   page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-height")) * 16);
@@ -89,15 +91,33 @@ test.describe("whole site", () => {
 
     for (const hash of NAV_TARGETS) {
       if (useDesktopNav) {
-        await desktopNav.locator(`a[href="${hash}"]`).click();
+        await page.locator(`header a[href="${hash}"]:visible`).click();
       } else {
         await page.getByRole("button", { name: /menu/i }).click();
         await page.getByRole("navigation", { name: "Mobile" }).locator(`a[href="${hash}"]`).click();
       }
       await settle(page);
       const top = await topOf(page, hash);
-      expect(top, `${hash} lands under the header`).toBeGreaterThanOrEqual(header - 2);
-      expect(top, `${hash} lands under the header`).toBeLessThanOrEqual(header + 2);
+      if (FULL_SCREEN_TARGETS.includes(hash)) {
+        expect(top, `${hash} fills the screen to the top`).toBeGreaterThanOrEqual(-3);
+        expect(top, `${hash} fills the screen to the top`).toBeLessThanOrEqual(0);
+        const heading = await page.locator(`${hash}-title`).boundingBox();
+        expect(heading!.y, `${hash} heading clears the header`).toBeGreaterThanOrEqual(header);
+      } else {
+        expect(top, `${hash} lands under the header`).toBeGreaterThanOrEqual(header - 2);
+        expect(top, `${hash} lands under the header`).toBeLessThanOrEqual(header + 2);
+      }
+      if (hash === "#app") {
+        // The heading is centred on the page.
+        const box = (await page.locator("#app-title").boundingBox())!;
+        expect(Math.abs(box.x + box.width / 2 - (await page.evaluate(() => document.documentElement.clientWidth)) / 2)).toBeLessThanOrEqual(1);
+        // Both phones are whole on the screen, none cut at the foot.
+        for (const image of await page.locator("#app img").all()) {
+          const box = (await image.boundingBox())!;
+          expect(box.y).toBeGreaterThanOrEqual(header);
+          expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+        }
+      }
       await page.screenshot({ path: screenPath(testInfo, `anchor-${hash.slice(1)}`) });
     }
 
@@ -118,6 +138,7 @@ test.describe("whole site", () => {
     expect(links.filter((link) => !link.href.startsWith("#")).map((link) => link.href)).toEqual([
       "mailto:connect.dynvault@gmail.com",
       "tel:+917899033043",
+      "https://dynvault.in/",
     ]);
     await expect(page.locator("footer")).toContainText("© 2026 DYNVAULT PRIVATE LIMITED. All rights reserved.");
     // The owner asked for the DPIIT recognition line to be removed.

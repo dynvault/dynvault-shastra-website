@@ -1,8 +1,8 @@
 /* ==========================================================================
-   The problem, on the soft white the hero settles into.
+   The problem: the first dark chapter.
    The statement and its lead; the statement again as a line, fifteen years
-   of growth ending in one tangerine night; then the four pain points, the
-   deck's focus (late discovery) on an emerald panel that answers the night.
+   of growth ending in one white night; then the four pain points, the
+   deck's focus (late discovery) on a blue panel that answers the night.
    ========================================================================== */
 
 /* --- Statement ---------------------------------------------------------------- */
@@ -23,7 +23,7 @@
 }
 
 .accent {
-  color: var(--color-text-secondary);
+  color: var(--color-heading-soft);
 }
 
 .lead {
@@ -35,7 +35,7 @@
 /* --- The line: years of growth, one night ------------------------------------- */
 
 .timeline {
-  --night: var(--color-tangerine);
+  --night: var(--color-white);
   display: grid;
   gap: var(--space-3);
   margin-top: clamp(var(--space-16), 8vw, var(--space-24));
@@ -48,8 +48,8 @@
   gap: var(--space-2);
   justify-self: end;
   font-size: var(--text-small);
-  font-weight: 600;
-  color: var(--color-emerald);
+  font-weight: 500;
+  color: var(--color-white);
 }
 
 .track {
@@ -57,15 +57,16 @@
   height: 2.75rem;
 }
 
-/* The growth: a calm emerald band the full width of the years. */
+/* The growth: a calm blue band the full width of the years. */
 .growth {
   position: absolute;
   inset: 0.875rem 0.25rem 0.875rem 0;
   border-radius: var(--radius-pill) 0 0 var(--radius-pill);
   background: linear-gradient(
     to right,
-    var(--mint-tile),
-    color-mix(in srgb, var(--color-emerald) 78%, var(--color-mint))
+    rgb(78 140 245 / 0.18),
+    var(--color-azure) 70%,
+    var(--color-sky-soft)
   );
   transform-origin: left center;
 }
@@ -77,13 +78,13 @@
   height: 0.5rem;
   background: repeating-linear-gradient(
       to right,
-      color-mix(in srgb, var(--color-emerald) 28%, transparent) 0 1px,
+      rgb(255 255 255 / 0.3) 0 1px,
       transparent 1px calc(100% / var(--years))
     )
     left / 100% 100% no-repeat;
 }
 
-/* The night: one thin tangerine mark at the very end, taller than the band. */
+/* The night: one thin white mark at the very end, taller than the band. */
 .night {
   position: absolute;
   top: -0.25rem;
@@ -176,15 +177,15 @@
   color: var(--color-text-secondary);
 }
 
-/* The deck's focus, on emerald: the night that SHASTRA answers. */
+/* The deck's focus, on the brand's blue: the night that SHASTRA answers. */
 .focus {
   display: grid;
   align-content: start;
   gap: var(--space-3);
   padding: var(--space-8);
-  border-radius: var(--radius-lg);
-  background: var(--color-emerald);
-  color: var(--color-white);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 4rem;
+  background: linear-gradient(215deg, #d5eafd, var(--color-sky) 45%, var(--color-azure));
+  color: var(--color-ink);
 }
 
 .focusLabel {
@@ -193,15 +194,15 @@
   gap: var(--space-2);
   margin-bottom: var(--space-4);
   font-size: var(--text-small);
-  font-weight: 600;
-  color: var(--color-tangerine);
+  font-weight: 500;
+  color: var(--color-ink);
 }
 
 .focusDot {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: var(--color-tangerine);
+  background: var(--color-ink);
 }
 
 .focusTitle {
@@ -209,12 +210,10 @@
   font-size: var(--text-title);
   line-height: 1.1;
   letter-spacing: -0.02em;
-  color: var(--color-white);
 }
 
 .focusText {
   max-width: 24rem;
-  color: color-mix(in srgb, var(--color-white) 78%, var(--color-emerald));
 }
 
 /* --- Larger screens ----------------------------------------------------------- */

@@ -165,13 +165,7 @@ The deck explicitly labels these as targets, not a forecast. Do not present them
 
 ## 11. Brand direction
 
-The confirmed website brand palette is:
-
-- Emerald — primary.
-- White — base and contrast.
-- Tangerine — accent.
-
-Use official SHASTRA logo files from `../shastra/logo/`.
+The website uses the Dynvault website's colour theme: see `DESIGN.md` §3.
 
 Do not invent new brand colours or alter the logo. Exact colour values must be sampled from the approved brand assets.
 

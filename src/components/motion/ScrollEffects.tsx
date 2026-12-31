@@ -14,45 +14,9 @@ import { scrollToHash } from "@/lib/scroll";
  *   data-scale-in            grow from 70% to full size while entering
  *   data-grow-y              scaleY 0 → 1 while its section scrolls through
  *   data-draw-x              scaleX 0 → 1 as it crosses the lower viewport
- *   data-chapter             an emerald chapter opens from a slightly inset
- *                            panel to full width as it rises (scrubbed, so
- *                            it reverses exactly when scrolling back up)
- *   data-tone="emerald"      header switches to its light-on-dark variant
- *
- * Also sets html[data-scrolled] once the page leaves the very top, so the
- * header can sit transparently over the hero.
  */
 export function ScrollEffects() {
   useGSAP(() => {
-    // Header tone tracking runs regardless of motion preference.
-    const root = document.documentElement;
-    const toneTriggers: ScrollTrigger[] = [];
-    const updateTone = () => {
-      root.dataset.headerTone = toneTriggers.some((trigger) => trigger.isActive) ? "dark" : "light";
-    };
-    for (const section of gsap.utils.toArray<HTMLElement>('[data-tone="emerald"]')) {
-      // Sheets overlap the section before them, so an emerald section hands
-      // the header over when the *next* section's top reaches it.
-      const next = section.nextElementSibling as HTMLElement | null;
-      toneTriggers.push(
-        ScrollTrigger.create({
-          trigger: section,
-          start: "top top+=40",
-          ...(next ? { endTrigger: next, end: "top top+=40" } : { end: "bottom top+=40" }),
-          onToggle: updateTone,
-          onRefresh: updateTone,
-        }),
-      );
-    }
-
-    // Driven by the scroll position itself: a start/end range would go
-    // inactive at the very bottom of the page and drop the header's ground.
-    const setScrolled = (self: ScrollTrigger) => {
-      if (self.scroll() > 24) root.dataset.scrolled = "";
-      else delete root.dataset.scrolled;
-    };
-    ScrollTrigger.create({ start: 0, end: "max", onUpdate: setScrolled, onRefresh: setScrolled });
-
     const mm = gsap.matchMedia();
     mm.add(MOTION_OK, () => {
       // Reveals animate opacity only (never visibility), so content that has
@@ -126,18 +90,6 @@ export function ScrollEffects() {
               end: "bottom 80%",
               scrub: true,
             },
-          },
-        );
-      }
-
-      for (const el of gsap.utils.toArray<HTMLElement>("[data-chapter]")) {
-        gsap.fromTo(
-          el,
-          { clipPath: "inset(0% 2.5% 0% 2.5% round 1.25rem)" },
-          {
-            clipPath: "inset(0% 0% 0% 0% round 0rem)",
-            ease: "none",
-            scrollTrigger: { trigger: el, start: "top bottom", end: "top 40%", scrub: true },
           },
         );
       }

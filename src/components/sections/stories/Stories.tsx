@@ -7,7 +7,7 @@ const SECTION_ID = "stories";
 
 /**
  * What sandalwood growers say about SHASTRA ("Stories" in the nav): the
- * growers' own videos. On white, with emerald and tangerine kept small:
+ * growers' own videos. On white, with ink and sky-blue kept small:
  * a compact player on the left; who is speaking and every story on the
  * right. On desktop and laptops it fits one screen under the header.
  */

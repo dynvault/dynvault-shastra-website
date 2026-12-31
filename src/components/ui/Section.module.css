@@ -10,17 +10,27 @@
   background: var(--color-white);
 }
 
-.muted {
-  background: var(--color-surface-muted);
+/* The hero's sky, with soft light behind the content. */
+.sky {
+  --color-text-secondary: var(--color-steel);
+  --sky-tile: color-mix(in srgb, var(--color-white) 70%, transparent);
+  background:
+    radial-gradient(55% 90% at 78% 40%, #cfe5fb, transparent),
+    linear-gradient(200deg, var(--color-sky-soft) 40%, var(--color-sky));
 }
 
 .mist {
   background: var(--ground-fall);
 }
 
-.emerald {
-  background: var(--color-emerald);
-  color: var(--color-on-emerald);
+.ink {
+  --color-text-primary: var(--color-white);
+  --color-heading-soft: var(--color-white);
+  --color-text-secondary: rgb(255 255 255 / 0.72);
+  --color-border: rgb(255 255 255 / 0.16);
+  --color-rule-strong: rgb(255 255 255 / 0.3);
+  background: var(--ink-ground);
+  color: var(--color-white);
 }
 
 /* Slides over the previous section like a sheet of paper (v2). */
@@ -45,7 +55,7 @@
 
 .titleAccent {
   display: block;
-  color: var(--color-text-secondary);
+  color: var(--color-heading-soft);
 }
 
 .lead {
@@ -53,9 +63,4 @@
   font-size: var(--text-lead);
   line-height: 1.55;
   color: var(--color-text-secondary);
-}
-
-.dark .lead,
-.dark .titleAccent {
-  color: var(--color-on-emerald-secondary);
 }

@@ -7,19 +7,12 @@ import { site } from "@/content/site";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 
-// Self-hosted variable fonts (SIL OFL 1.1, see src/fonts/OFL.txt) so builds
+// The Dynvault website's typeface, self-hosted (SIL OFL 1.1, see src/fonts/OFL.txt) so builds
 // do not depend on reaching Google Fonts.
-const inter = localFont({
-  src: "../fonts/InterVariable-latin.woff2",
-  variable: "--font-inter",
-  weight: "100 900",
-  display: "swap",
-});
-
-const interTight = localFont({
-  src: "../fonts/InterTightVariable-latin.woff2",
-  variable: "--font-inter-tight",
-  weight: "100 900",
+const hostGrotesk = localFont({
+  src: "../fonts/HostGroteskVariable-latin.woff2",
+  variable: "--font-host",
+  weight: "300 800",
   display: "swap",
 });
 
@@ -37,20 +30,19 @@ export const metadata: Metadata = {
     locale: "en_IN",
   },
   twitter: { card: "summary_large_image", title: site.title, description: site.description },
-  // Off until the owner approves the content for public release (site.ts).
+  // Set in site.ts.
   robots: site.allowIndexing ? undefined : { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#033d27",
+  themeColor: "#a5cdf2",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${interTight.variable}`}
-      data-header-tone="light"
+      className={hostGrotesk.variable}
       suppressHydrationWarning
     >
       <head>

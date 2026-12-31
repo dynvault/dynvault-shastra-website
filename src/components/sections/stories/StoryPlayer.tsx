@@ -190,7 +190,7 @@ export function StoryPlayer({ items }: { items: readonly Story[] }) {
         {/* 2. Who is speaking. */}
         <div className={styles.speaker} aria-live="polite">
           <div className={styles.speakerHead}>
-            <span className={styles.avatar} aria-hidden="true">
+            <span className={styles.avatar} data-face-high={story.video.faceHigh} aria-hidden="true">
               <Image key={story.video.poster} src={story.video.poster} alt="" fill sizes="4rem" />
             </span>
             <div className={styles.speakerWho}>
@@ -218,7 +218,7 @@ export function StoryPlayer({ items }: { items: readonly Story[] }) {
                   aria-label={`${item.name}, ${item.role}, ${formatDuration(item.video.duration)}`}
                   onClick={() => choose(index)}
                 >
-                  <span className={styles.thumb} aria-hidden="true">
+                  <span className={styles.thumb} data-face-high={item.video.faceHigh} aria-hidden="true">
                     <Image src={item.video.poster} alt="" fill sizes="7rem" />
                     <span className={styles.thumbPlay}>
                       <PlayGlyph />

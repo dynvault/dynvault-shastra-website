@@ -64,27 +64,11 @@ Avoid generic SaaS templates and generic environmental website aesthetics.
 
 ### Colour hierarchy
 
-The confirmed brand colours, in order of visual weight (exact values in `src/app/globals.css`, sampled from the official logos; never change them):
-
-| Rank | Colour | Value | Use it for |
-|---|---|---|---|
-| Primary | White | `#FFFFFF` | The dominant foundation: page surfaces, content backgrounds, clean product presentation areas, text on emerald, open negative space |
-| Secondary | Emerald | `#033D27` | Brand identity: hero and selected brand sections, strong contrast areas, navigation details, primary text and important headings, product environments, subtle tonal lighting |
-| Tertiary | Tangerine | `#FF9559` | A controlled accent: key highlights, the selected call to action, small details, focus states, carefully placed warm light |
-
-Rules:
-
-- White dominates; the site should read as bright, clean and sophisticated.
-- Emerald must remain recognisable and important, used deliberately rather than everywhere.
-- Tangerine is rare. Never use it for large areas, and never for text on white or white text on tangerine (about 2.2:1 contrast).
-- Derived tints, shades and gradients may only be mixed from the three official colours, and live as tokens in `globals.css`.
-- The three colours should work together as one palette, not as three separate blocks. Vary the treatment between sections.
-- Check contrast for every text/background pairing.
-- The committed V2 site predates this hierarchy. Apply it section by section when sections are next revised, without a wholesale redesign.
+The Dynvault website's colour theme: White, Ink `#080B12` (into Midnight `#0B1220`), Sky `#78B9F2`, Soft sky `#A5CDF2`, Azure `#4E8CF5`, Slate `#4A5B73`, Steel `#263D5B`, Mist `#F4F7FB`. Roles and rules are in `DESIGN.md` §3.
 
 ### Typography
 
-- Two families only: Inter Tight (display and headings) and Inter (body, labels, data). Do not add more.
+- One family: Host Grotesk, as on the Dynvault website. Do not add more.
 - Clear hierarchy, few weights, comfortable line lengths.
 - Display size is for the hero. Do not make headings huge for visual impact.
 
@@ -304,7 +288,7 @@ When information is missing, ask the owner or omit the claim.
 Before considering a section complete:
 
 - Does it communicate the intended message?
-- Does it follow the SHASTRA brand system, with White primary, Emerald secondary and Tangerine tertiary?
+- Does it follow the SHASTRA brand system, in the colours of `DESIGN.md` §3?
 - Does it have its own composition, or does it look like a generic template or AI-generated section?
 - Does every effect, gradient and animation pass the decision test?
 - Does it use the correct product asset?

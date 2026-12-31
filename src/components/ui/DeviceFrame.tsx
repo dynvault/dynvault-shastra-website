@@ -12,7 +12,7 @@ type DeviceFrameProps = {
 };
 
 /**
- * A premium phone body for app screens: a dark emerald-titanium edge, a thin
+ * A premium phone body for app screens: a dark ink-titanium edge, a thin
  * inner bezel, the island, side buttons and a soft cast shadow. Built in CSS
  * and sized with container units, so it stays in proportion at any width.
  * The screen is the app's own design, shown as it is.
