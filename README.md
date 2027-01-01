@@ -29,23 +29,22 @@ npm run dev        # http://localhost:3000
 
 Both asset scripts only **read** `../shastra/`; originals are never modified.
 
-## Hosting on Cloudflare Pages
+## Hosting on Cloudflare Workers
 
 The build writes plain files to `out` (`output: "export"`).
 
 | Setting in Cloudflare | Value |
 | --- | --- |
-| Framework preset | Next.js (Static HTML Export) |
 | Build command | `npm run build` |
-| Build output directory | `out` |
+| Deploy command | `npx wrangler deploy` |
 | Variable `NEXT_PUBLIC_SITE_URL` | The production address |
 
 `public/_headers` sets the response headers, `.nvmrc` the Node version. There is no server: Next's `headers()`, server
 actions, Cache Components and image resizing on request do not work here. No file may be larger than 25 MiB,
 so `npm run build` leaves the original videos (`public/assets/video`) out of `out`; the page uses the copies in
 `public/assets/testimonials`.
-`functions/` holds one Pages Function, which serves the growers' videos in parts so that Safari and iPhones can play them.
-It is included when Cloudflare builds from Git, but not when `out` is uploaded by hand.
+`worker/index.ts` serves the growers' videos in parts so that Safari and iPhones can play them. `wrangler.jsonc` runs it for
+`/assets/testimonials/*` only. It needs a Cloudflare Workers project deployed with `npx wrangler deploy`; a Pages project ignores it.
 `vercel.json` keeps the security headers while the site is still on Vercel; delete it after the move.
 
 Put this site on the same parent domain as the Dynvault site (`shastra.example.com` and `example.com`): Chrome and Edge

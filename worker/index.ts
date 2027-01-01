@@ -1,10 +1,10 @@
 /**
- * Serves the growers' videos in parts (a Cloudflare Pages Function, run only
- * for /assets/testimonials/*). Safari plays a video only from a server that
- * answers byte-range requests, and Pages itself always sends the whole file.
- * public/_headers does not apply to functions, so the headers are set here.
+ * Serves the growers' videos in parts (a Cloudflare Worker, run only for
+ * /assets/testimonials/*, see run_worker_first in wrangler.jsonc). Safari plays
+ * a video only from a server that answers byte-range requests, and Cloudflare's
+ * static files are always sent whole.
  */
-type Context = { request: Request; env: { ASSETS: { fetch(input: Request | string): Promise<Response> } } };
+type Env = { ASSETS: { fetch(input: Request | string): Promise<Response> } };
 
 const HEADERS = {
   "Accept-Ranges": "bytes",
@@ -12,7 +12,7 @@ const HEADERS = {
   "X-Content-Type-Options": "nosniff",
 };
 
-export async function onRequest({ request, env }: Context): Promise<Response> {
+async function serveVideo(request: Request, env: Env): Promise<Response> {
   const asset = await env.ASSETS.fetch(request);
   const headers = new Headers(asset.headers);
   for (const [name, value] of Object.entries(HEADERS)) headers.set(name, value);
@@ -36,3 +36,7 @@ export async function onRequest({ request, env }: Context): Promise<Response> {
   headers.set("Content-Length", String(end - start + 1));
   return new Response(file.slice(start, end + 1), { status: 206, headers });
 }
+
+const worker = { fetch: serveVideo };
+
+export default worker;

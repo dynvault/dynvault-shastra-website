@@ -2,8 +2,12 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "dynvault-shastra-website",
   "compatibility_date": "2026-12-30",
+  "main": "./worker/index.ts",
   "assets": {
     "directory": "./out",
+    "binding": "ASSETS",
+    // Only the growers' videos pass through the Worker; everything else is served as a plain file.
+    "run_worker_first": ["/assets/testimonials/*"],
     "not_found_handling": "404-page"
   }
 }

@@ -55,7 +55,7 @@ export default defineConfig({
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
     : {
-        command: "npm run build && npx wrangler@4 pages dev out --port 3100",
+        command: "npm run build && npx wrangler@4 dev --port 3100",
         url: baseURL,
         reuseExistingServer: true,
         timeout: 300_000,
