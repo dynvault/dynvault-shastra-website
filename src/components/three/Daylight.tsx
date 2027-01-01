@@ -7,10 +7,15 @@ import type * as THREE from "three";
 /** The key light's position (from high left, in front): its direction never changes. */
 export const SUN_POSITION = [-18, 30, 16] as const;
 
+/** How dark the crown's shade is over the whole tree: softened, as light also reaches the trunk from all round. */
+export const WIDE_SHADE = 0.62;
+
 type DaylightProps = {
   sun?: RefObject<THREE.DirectionalLight | null>;
   /** The key light's shadow camera as first declared (scenes may move it). */
   shadow: { left: number; right: number; top: number; bottom: number; far: number };
+  /** How dark its shadow is (1 = no sun at all). */
+  shade?: number;
 };
 
 /**
@@ -19,7 +24,7 @@ type DaylightProps = {
  * ground bounce, and a rim from behind that separates the bark's silhouette
  * from the white page. The canopy casts soft, dappled shadow on the trunk.
  */
-export function Daylight({ sun, shadow }: DaylightProps) {
+export function Daylight({ sun, shadow, shade = 1 }: DaylightProps) {
   return (
     <>
       <hemisphereLight args={["#eef4fa", "#3a352c", 0.65]} />
@@ -29,11 +34,14 @@ export function Daylight({ sun, shadow }: DaylightProps) {
         intensity={3.5}
         color="#fff1df"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-intensity={shade}
+        // Soft by nature, so a small map is enough: blurring it is the
+        // dearest part of a frame, and costs a quarter of a 2048 map's.
+        shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.04}
-        shadow-radius={8}
-        shadow-blurSamples={16}
+        shadow-radius={4}
+        shadow-blurSamples={12}
         shadow-camera-left={shadow.left}
         shadow-camera-right={shadow.right}
         shadow-camera-top={shadow.top}

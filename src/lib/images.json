@@ -75,28 +75,52 @@
       712
     ]
   },
-  "/assets/images/farm-tree.webp": {
-    "hash": "d2f73153",
+  "/assets/images/grove-1.webp": {
+    "hash": "0c123bcb",
     "widths": [
       128,
       256,
       384,
       640,
       828,
-      1200
+      960
     ]
   },
-  "/assets/images/network-tree-whole.webp": {
-    "hash": "71cb32c1",
+  "/assets/images/grove-2.webp": {
+    "hash": "02799212",
     "widths": [
       128,
       256,
       384,
-      516
+      640,
+      828,
+      960
+    ]
+  },
+  "/assets/images/grove-3.webp": {
+    "hash": "99c6236c",
+    "widths": [
+      128,
+      256,
+      384,
+      640,
+      828,
+      960
+    ]
+  },
+  "/assets/images/grove-4.webp": {
+    "hash": "47d315a8",
+    "widths": [
+      128,
+      256,
+      384,
+      640,
+      828,
+      960
     ]
   },
   "/assets/images/solution-entering.webp": {
-    "hash": "53940a50",
+    "hash": "4ff2eeca",
     "widths": [
       128,
       256,
@@ -106,7 +130,7 @@
     ]
   },
   "/assets/images/solution-installed.webp": {
-    "hash": "15bcc49f",
+    "hash": "9fd1eb74",
     "widths": [
       128,
       256,
@@ -115,8 +139,17 @@
       800
     ]
   },
-  "/assets/images/solution-tree.webp": {
-    "hash": "0c5db167",
+  "/assets/images/tower-ground.webp": {
+    "hash": "906d1808",
+    "widths": [
+      128,
+      256,
+      384,
+      560
+    ]
+  },
+  "/assets/images/tree-broad.webp": {
+    "hash": "65c2d542",
     "widths": [
       128,
       256,

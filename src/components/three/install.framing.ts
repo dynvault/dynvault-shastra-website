@@ -23,7 +23,7 @@ export const TRUNK_AXIS_X = TRUNK_RADIUS * Math.cos(ENTRY_ANGLE);
  * slightly raised view sees below the ground line. Measured from the model
  * (public/assets/models/sandalwood-tree.glb), leaves included.
  */
-export const TREE_EXTENT = { left: 113, right: 130, top: 213, bottom: TRUNK_BOTTOM - 14 } as const;
+export const TREE_EXTENT = { left: 156, right: 157, top: 240, bottom: TRUNK_BOTTOM - 25 } as const;
 const TREE = {
   minX: TRUNK_AXIS_X - TREE_EXTENT.left,
   maxX: TRUNK_AXIS_X + TREE_EXTENT.right,

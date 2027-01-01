@@ -309,7 +309,6 @@
   }
 }
 
-.sceneGround,
 .sceneLinks {
   position: absolute;
   inset: 0;
@@ -322,39 +321,6 @@
   z-index: 1000;
 }
 
-/* Each farm's field: a soft patch of grass that fades into the page, with
-   no drawn boundary. */
-.grassCore {
-  stop-color: #9ac89a;
-  stop-opacity: 0.55;
-}
-
-.grassMid {
-  stop-color: #addbb5;
-  stop-opacity: 0.4;
-}
-
-.grassEdge {
-  stop-color: #addbb5;
-  stop-opacity: 0;
-}
-
-/* Under the tower: bare soil, in the brown of the trees' own soil. */
-.soilCore {
-  stop-color: #6e5440;
-  stop-opacity: 0.55;
-}
-
-.soilMid {
-  stop-color: #8a6c52;
-  stop-opacity: 0.32;
-}
-
-.soilEdge {
-  stop-color: #8a6c52;
-  stop-opacity: 0;
-}
-
 .sceneItem {
   position: absolute;
 }
@@ -363,26 +329,9 @@
   object-fit: contain;
 }
 
-.sceneItem[data-flip] {
-  transform: scaleX(-1);
-}
-
-/* A few slight shades, so a grove is not one tree repeated; and distance:
-   the far farms a little paler and softer, as a real view is. */
-.sceneItem[data-tone] {
-  filter: var(--tree-tone,) var(--tree-far,);
-}
-
-.sceneItem[data-tone="1"] {
-  --tree-tone: brightness(0.93) saturate(1.08) hue-rotate(-4deg);
-}
-
-.sceneItem[data-tone="2"] {
-  --tree-tone: brightness(1.05) saturate(0.94) hue-rotate(5deg);
-}
-
+/* Distance: the far farms a little paler and softer, as a real view is. */
 .sceneItem[data-far] {
-  --tree-far: saturate(0.82) brightness(1.06) contrast(0.92);
+  filter: saturate(0.86) brightness(1.07) contrast(0.94);
 }
 
 /* The track: a clean light grey curve from the farm to the gateway. */

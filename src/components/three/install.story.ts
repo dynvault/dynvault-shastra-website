@@ -19,6 +19,12 @@ export type InstallStory = {
    */
   copyRight: number;
 };
+/**
+ * How far the visitor scrolls through each part, in screens: the way in to
+ * the trunk, then the installation.
+ */
+export const SCROLL_LENGTH = { opening: 0.8, installation: 1.7 } as const;
+
 export const createInstallStory = (progress = 0, overview = 0): InstallStory => ({
   progress,
   overview,

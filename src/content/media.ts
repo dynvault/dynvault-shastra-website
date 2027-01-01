@@ -50,18 +50,11 @@ export const media = {
     alt: "Exploded view of the SHASTRA tracker with its internal components laid out in a line.",
   },
   /** Narrow-screen stills of the Solution's 3D scene (scripts/solution-stills.mjs). */
-  solutionTree: {
-    src: "/assets/images/solution-tree.webp",
+  treeWhole: {
+    src: "/assets/images/tree-broad.webp",
     width: 1200,
-    height: 1524,
+    height: 1360,
     alt: "A standing sandalwood tree, whole from its roots to its broad crown.",
-  },
-  /** The farms scene's copy of the tree: its soil trimmed to a small patch (scripts/farms-scene-assets.mjs). */
-  farmTree: {
-    src: "/assets/images/farm-tree.webp",
-    width: 1200,
-    height: 1524,
-    alt: "",
   },
   solutionEntering: {
     src: "/assets/images/solution-entering.webp",
@@ -115,15 +108,6 @@ export const media = {
     height: 2246,
     alt: "The SHASTRA main gateway head seen from below: solar panel, antennas and the white SHASTRA enclosure on the mast.",
   },
-  // A still of the How it works 3D tree, rendered from the same view
-  // (scripts/network-tree-poster.mjs): its placeholder, and its stand-in
-  // without WebGL.
-  networkTree: {
-    src: "/assets/images/network-tree-whole.webp",
-    width: 516,
-    height: 862,
-    alt: "A tree on the farm with the SHASTRA tracker installed in its trunk.",
-  },
   appHome: {
     src: "/assets/images/app-home.webp",
     width: 712,
@@ -137,3 +121,18 @@ export const media = {
     alt: "SHASTRA app farm map design showing trees and the gateway on a satellite map, with sample data.",
   },
 } satisfies Record<string, Media>;
+
+/** Where the tracker enters the trunk in `media.treeWhole` (fractions of it; printed by scripts/solution-stills.mjs). */
+export const TREE_CAP = { x: 0.499, y: 0.698 } as const;
+
+/**
+ * The gateway's farms, decorative: groves of the site's own tree, and the
+ * ground its tower stands on (scripts/tree/render_groves.py).
+ */
+export const groves = [
+  { src: "/assets/images/grove-1.webp", width: 960, height: 565 },
+  { src: "/assets/images/grove-2.webp", width: 960, height: 568 },
+  { src: "/assets/images/grove-3.webp", width: 960, height: 558 },
+  { src: "/assets/images/grove-4.webp", width: 960, height: 559 },
+] as const;
+export const towerGround = { src: "/assets/images/tower-ground.webp", width: 560, height: 105 } as const;

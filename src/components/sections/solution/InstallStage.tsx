@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { clearSceneCaches, ModelBoundary } from "@/components/three/ModelBoundary";
-import { createInstallStory } from "@/components/three/install.story";
+import { createInstallStory, SCROLL_LENGTH } from "@/components/three/install.story";
 import { prefetchModel, whenHeroSettled } from "@/components/three/sceneQueue";
 import { TREE_MODEL_URL } from "@/components/three/tree/tree.config";
 import { media } from "@/content/media";
@@ -131,6 +131,9 @@ export function InstallStage({ intro, details }: InstallStageProps) {
       const redraw = () => {
         invalidate.current?.();
         if (!root.current) return;
+        const { overview } = story.current;
+        // The stage's lower edge fades only once the view leaves the soil (CSS).
+        root.current.style.setProperty("--trunk-fade", Math.min(1, Math.max(0, (0.6 - overview) * 10)).toFixed(2));
         root.current.dataset.progress = story.current.progress.toFixed(3);
         root.current.dataset.overview = story.current.overview.toFixed(3);
       };
@@ -150,9 +153,7 @@ export function InstallStage({ intro, details }: InstallStageProps) {
             scrollTrigger: {
               trigger: root.current,
               start: "top top",
-              // The opening (whole tree → trunk) takes the first 100%; the
-              // installation keeps its 200% after it.
-              end: "+=300%",
+              end: `+=${Math.round((SCROLL_LENGTH.opening + SCROLL_LENGTH.installation) * 100)}%`,
               pin: true,
               scrub: 0.4,
               anticipatePin: 1,
@@ -160,9 +161,9 @@ export function InstallStage({ intro, details }: InstallStageProps) {
             },
           })
           // The whole tree, then in to the trunk.
-          .fromTo(story.current, { overview: 1 }, { overview: 0, duration: 0.5, onUpdate: redraw }, 0)
+          .fromTo(story.current, { overview: 1 }, { overview: 0, duration: SCROLL_LENGTH.opening, onUpdate: redraw }, 0)
           // The installation (0 → 1).
-          .to(story.current, { progress: 1, duration: 1, onUpdate: redraw }, 0.5);
+          .to(story.current, { progress: 1, duration: SCROLL_LENGTH.installation, onUpdate: redraw }, SCROLL_LENGTH.opening);
       });
 
       // Reduced motion: no pinned sequence, the tracker is shown installed.
@@ -218,10 +219,10 @@ export function InstallStage({ intro, details }: InstallStageProps) {
           <div className={styles.stills}>
             <figure className={styles.stillTree}>
               <Image
-                src={media.solutionTree.src}
-                width={media.solutionTree.width}
-                height={media.solutionTree.height}
-                alt={media.solutionTree.alt}
+                src={media.treeWhole.src}
+                width={media.treeWhole.width}
+                height={media.treeWhole.height}
+                alt={media.treeWhole.alt}
                 sizes="100vw"
               />
             </figure>

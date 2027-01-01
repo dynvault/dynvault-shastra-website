@@ -97,44 +97,17 @@
   max-width: 100%;
 }
 
-/* The tree: the Solution section's 3D tree, whole (networkTree.framing:
-   keep the aspect ratio in step), its still (the poster) in its place until
-   the scene has drawn. */
+/* The tree: a still of the Solution section's, trimmed to the tree itself. */
 .tree {
   position: relative;
-  height: clamp(14rem, 60vw, 19rem);
-  aspect-ratio: 516 / 862;
+  height: clamp(11rem, 46vw, 14.5rem);
 }
 
-.treePoster,
-.treeCanvas {
+.treeImage {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-
-.treeCanvas {
-  opacity: 0;
-  transition: opacity 400ms var(--ease-out);
-}
-
-.tree[data-ready] .treeCanvas {
-  opacity: 1;
-}
-
-/* The live scene while it renders its one frame: drawn at the tree's size,
-   never seen (its frame is shown as an image, then the scene unmounts). */
-.treeRender {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.tree[data-ready] .treePoster {
-  visibility: hidden;
-  transition: visibility 0s linear 400ms;
 }
 
 /* The magnifier: a macro of the real tracker screwed into the bark. */
@@ -349,7 +322,7 @@
   }
 
   .tree {
-    height: 25rem;
+    height: 20rem;
   }
 
   .lens {
@@ -450,9 +423,9 @@
   /* 01 — the tree on the left, the tracker's cap on its trunk; its caption
      below it. Each phase is set well apart from the next. */
   .node[data-step="0"] {
-    left: 0;
-    top: 1%;
-    height: 77%;
+    left: -5%;
+    top: 14%;
+    height: 64%;
   }
 
   .tree {
@@ -460,7 +433,7 @@
   }
 
   .node[data-step="0"] .caption {
-    left: 0;
+    left: 5cqw;
     top: calc(100% + 2.6cqh);
     width: 19cqw;
   }

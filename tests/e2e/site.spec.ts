@@ -98,7 +98,9 @@ test.describe("whole site", () => {
       }
       await settle(page);
       const top = await topOf(page, hash);
-      if (FULL_SCREEN_TARGETS.includes(hash)) {
+      // The pinned Solution story (from 960px) fills the screen too; stacked, it lands under the header.
+      const pinnedStory = hash === "#solution" && page.viewportSize()!.width >= 960;
+      if (pinnedStory || FULL_SCREEN_TARGETS.includes(hash)) {
         expect(top, `${hash} fills the screen to the top`).toBeGreaterThanOrEqual(-3);
         expect(top, `${hash} fills the screen to the top`).toBeLessThanOrEqual(0);
         const heading = await page.locator(`${hash}-title`).boundingBox();

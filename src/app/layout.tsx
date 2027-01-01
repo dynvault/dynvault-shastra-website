@@ -4,6 +4,7 @@ import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { site } from "@/content/site";
+import { LANDING_SCRIPT } from "@/lib/landing";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 
@@ -46,8 +47,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        {/* Enables scroll-story layouts before first paint; without JS the page stays a normal document. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        {/* Enables scroll-story layouts before first paint; without JS the page stays a normal document.
+            Then: a refresh opens where the page was left (lib/landing). */}
+        <script dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add("js");${LANDING_SCRIPT}` }} />
       </head>
       <body>
         <a className="skip-link" href="#main">

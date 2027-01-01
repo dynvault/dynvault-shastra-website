@@ -2,15 +2,16 @@
 
 import { useGLTF } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Suspense, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { ENTRY_NORMAL, installPose, OUT_NEAR, OUT_START, PHASES, TRUNK_CENTER, type InstallStory } from "./install.config";
-import { BARK_TEXTURE_URL, TRACKER_MODEL_URL, TRACKER_PARTS } from "./tracker.config";
+import { BARK_TEXTURE_URL, TRACKER_MODEL_URL, TRACKER_PARTS, type TrackerPart } from "./tracker.config";
 import { prepareTrackerScene } from "./trackerMaterials";
 import { CLOSE_OPENING, isPortraitScreen, openingView, PORTRAIT_FRAME, PORTRAIT_SPAN } from "./install.framing";
-import { Daylight, DaylightEnvironment, SUN_POSITION } from "./Daylight";
+import { Daylight, DaylightEnvironment, SUN_POSITION, WIDE_SHADE } from "./Daylight";
 import { Prewarm } from "./Prewarm";
 import { crownPoints } from "./tree/crownPoints";
+import { breeze } from "./tree/foliage";
 import { SandalwoodTree } from "./tree/SandalwoodTree";
 import { useBitmapTextures } from "./useBitmapTextures";
 
@@ -26,6 +27,8 @@ const FOV = 26;
 const HALF_FOV_TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 const lerp = THREE.MathUtils.lerp;
 const MODEL_AXIS = new THREE.Vector3(0, 1, 0);
+/** The assembled tracker hides these parts completely (the hero shows them apart). */
+const ENCLOSED_PARTS: ReadonlySet<TrackerPart> = new Set(["battery", "electronics", "antenna"]);
 /** On portrait screens the straight-across part of the approach is shortened to stay in frame. */
 const PORTRAIT_TRAVEL = 0.6;
 
@@ -82,7 +85,10 @@ function InstallingTracker({ story, entryRef }: { story: RefObject<InstallStory>
     // whatever offsets they had. Here the tracker is always assembled.
     for (const part of TRACKER_PARTS) {
       const group = clone.getObjectByName(part);
-      if (group) group.position.y = 0;
+      if (!group) continue;
+      group.position.y = 0;
+      // Enclosed by the body and the cap: never seen here, so never drawn.
+      if (ENCLOSED_PARTS.has(part)) group.visible = false;
     }
     // Its own copies of the materials (the hero's tracker shares the
     // originals), transparent so it can fade in at the end of the opening.
@@ -109,6 +115,8 @@ function InstallingTracker({ story, entryRef }: { story: RefObject<InstallStory>
     [tracker],
   );
   const shown = useRef(-1);
+  /** Frames still to draw it in, unseen, so its first appearance does not wait for the graphics chip to load it. */
+  const warming = useRef(2);
 
   const size = useThree((state) => state.size);
   const carrier = useRef<THREE.Group>(null);
@@ -117,9 +125,12 @@ function InstallingTracker({ story, entryRef }: { story: RefObject<InstallStory>
 
   useFrame(() => {
     if (!carrier.current || !spinner.current) return;
-    // Out of sight over the whole tree; it fades in as the view closes on the trunk.
-    const fade = 1 - smoothstep(THREE.MathUtils.clamp(((story.current?.overview ?? 0) - 0.12) / 0.3, 0, 1));
-    carrier.current.visible = fade > 0.001;
+    // A speck over the whole tree, so out of sight there; it fades in on the
+    // way to the trunk, while the tree is still coming closer, so the view
+    // never rests on bare bark.
+    const fade = 1 - smoothstep(THREE.MathUtils.clamp(((story.current?.overview ?? 0) - 0.5) / 0.25, 0, 1));
+    carrier.current.visible = fade > 0.001 || warming.current > 0;
+    if (warming.current > 0) warming.current--;
     if (fade !== shown.current) {
       shown.current = fade;
       fadeMaterials(tracker.materials, fade);
@@ -195,7 +206,7 @@ function shotAt(progress: number): Omit<Shot, "at"> {
  * left; over the whole tree, from a little higher, so the soil it stands in
  * reads as ground. The camera rises smoothly as it pulls back.
  */
-const VIEW = { x: -0.12, close: 0.06, wide: 0.12 } as const;
+const VIEW = { x: -0.12, close: 0.06, wide: 0.17 } as const;
 
 type Framing = { look: THREE.Vector3; span: number; visibleWidth: number };
 
@@ -221,6 +232,8 @@ const SUN_DISTANCE = SUN_DIRECTION.length();
 SUN_DIRECTION.normalize();
 const CLOSE_SHADOW = { half: 30, top: 40, bottom: -30, far: 120 } as const;
 const CLOSE_SHADOW_CAMERA = { left: -CLOSE_SHADOW.half, right: CLOSE_SHADOW.half, top: CLOSE_SHADOW.top, bottom: CLOSE_SHADOW.bottom, far: CLOSE_SHADOW.far };
+/** From this much of the wide view on, the shadow covers the whole tree and needs no redrawing as the camera moves. */
+const SHADOW_SETTLED = 0.3;
 const WIDE_SHADOW = { half: 150, distance: 320, far: 660 } as const;
 const WIDE_SHADOW_CENTER = new THREE.Vector3(TRUNK_CENTER.x, 75, TRUNK_CENTER.z);
 
@@ -231,6 +244,7 @@ const WIDE_SHADOW_CENTER = new THREE.Vector3(TRUNK_CENTER.x, 75, TRUNK_CENTER.z)
  * direction never changes, so neither does the lighting.
  */
 function fitShadow(light: THREE.DirectionalLight, k: number) {
+  light.shadow.intensity = lerp(1, WIDE_SHADE, k);
   const camera = light.shadow.camera;
   const lerpTo = (close: number, wide: number) => (k === 0 ? close : lerp(close, wide, k));
   camera.left = lerpTo(-CLOSE_SHADOW.half, -WIDE_SHADOW.half);
@@ -291,7 +305,7 @@ function panClearOfCopy(look: THREE.Vector3, view: THREE.Vector3, distance: numb
     if (needed <= pan) continue;
     // Where it is across the frame now (0 = left edge, 1 = right edge).
     const screen = across / depth / (2 * HALF_FOV_TAN * aspect) + 0.5;
-    const weight = (1 - ramp(up, 0.45, 1)) * ramp(screen, -0.2, 0.05);
+    const weight = (1 - ramp(up, 0.7, 1)) * ramp(screen, -0.2, 0.05);
     pan = Math.max(pan, needed * weight);
   }
   // The trunk (its axis at the installation height) stays left of TRUNK_LIMIT.
@@ -309,9 +323,9 @@ function CameraRig({ story, sun }: { story: RefObject<InstallStory>; sun: RefObj
   const size = useThree((state) => state.size);
   const look = useMemo(() => new THREE.Vector3(), []);
   const view = useMemo(() => new THREE.Vector3(), []);
-  const fitted = useRef(-1);
+  const fitted = useRef({ fit: -1, progress: -1 });
 
-  useFrame(() => {
+  useFrame(({ gl }) => {
     const aspect = size.width / size.height;
     const portrait = isPortraitScreen();
     let { span } = frameAt(story.current?.progress ?? 0, aspect, portrait, look);
@@ -338,10 +352,14 @@ function CameraRig({ story, sun }: { story: RefObject<InstallStory>; sun: RefObj
     camera.position.copy(look).addScaledVector(view, distance);
     camera.lookAt(look);
     setClipping(camera, k === 0 ? CLOSE_NEAR : Math.max(CLOSE_NEAR, distance * 0.08), Math.max(CLOSE_FAR, distance * 2 + 200));
-    if (sun.current && k !== fitted.current) {
-      fitted.current = k;
-      fitShadow(sun.current, k);
-    }
+    // The shadow map is redrawn only when something in it has moved: its
+    // camera, or the tracker. A breeze or a resize reuses it.
+    const fit = Math.min(1, k / SHADOW_SETTLED);
+    const progress = story.current?.progress ?? 0;
+    if (sun.current && fit !== fitted.current.fit) fitShadow(sun.current, fit);
+    if (fit !== fitted.current.fit || progress !== fitted.current.progress) gl.shadowMap.needsUpdate = true;
+    fitted.current.fit = fit;
+    fitted.current.progress = progress;
   });
 
   return null;
@@ -358,23 +376,142 @@ function Invalidator({ invalidateRef }: { invalidateRef: RefObject<(() => void) 
   return null;
 }
 
+/** Between scrolls the breeze redraws the scene this often: smooth for so slow a movement, at half the cost of every frame. */
+const BREEZE_FRAME_MS = 1000 / 30;
+
+/** After this long without scrolling the breeze dies down, over the time below, and the scene rests. */
+const BREEZE_LASTS_MS = 9000;
+const BREEZE_FADES_MS = 4000;
+
 /**
- * The installation scene. It renders on demand: only when the scroll
- * timeline changes `story` (via invalidateRef) or the canvas resizes, so a
- * paused scroll costs no GPU time.
+ * A light breeze in the crown: only while leaves are in view, the stage is
+ * on screen and motion is welcome. It dies down when the page is left
+ * alone, so an idle page costs no GPU time.
+ */
+function Breeze({ story }: { story: RefObject<InstallStory> }) {
+  const invalidate = useThree((state) => state.invalidate);
+  const canvas = useThree((state) => state.gl.domElement);
+  const wokenAt = useRef(0);
+  const speed = useRef(0);
+
+  useEffect(() => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let onScreen = false;
+    const wake = () => {
+      wokenAt.current = performance.now();
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      wake();
+    });
+    observer.observe(canvas);
+    window.addEventListener("scroll", wake, { passive: true });
+    const timer = window.setInterval(() => {
+      const resting = performance.now() - wokenAt.current > BREEZE_LASTS_MS + BREEZE_FADES_MS;
+      if (!resting && onScreen && !document.hidden && !still.matches && crownInView(story.current)) invalidate();
+    }, BREEZE_FRAME_MS);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", wake);
+      window.clearInterval(timer);
+    };
+  }, [canvas, invalidate, story]);
+
+  useFrame((_, delta) => {
+    // The clock slows to a stop and picks up again, so the leaves never jump.
+    const idle = performance.now() - wokenAt.current - BREEZE_LASTS_MS;
+    const target = 1 - THREE.MathUtils.clamp(idle / BREEZE_FADES_MS, 0, 1);
+    const step = Math.min(delta, 0.05);
+    speed.current = THREE.MathUtils.damp(speed.current, target, 2.5, step);
+    breeze.value += step * speed.current;
+  });
+  return null;
+}
+
+/** The canvas's pixel ratio: as designed, and for a graphics chip that cannot keep up. */
+const PIXEL_RATIO = 1.35;
+const PIXEL_RATIO_WEAK = 1;
+/** A scrolled frame slower than this is a slow one (60 a second take 17 ms). */
+const SLOW_FRAME_MS = 30;
+/** So many scrolled frames in a row are judged together; a longer gap is a pause, and the count starts again. */
+const JUDGED_FRAMES = 40;
+const PAUSE_MS = 250;
+
+/**
+ * Keeps the scene in step with the scroll.
+ *
+ * While the story moves, every frame asks for the next one. Without that the
+ * on-demand loop stops after each frame, and the scroll's next redraw comes
+ * too late to catch the following one: the scene would move at half the
+ * page's frame rate.
+ *
+ * And it keeps scrolling smooth on weak graphics chips: when nearly all
+ * frames of a stretch of scrolling are slow, the scene is drawn a little less
+ * sharply from then on. It never goes back up, so the picture does not waver.
+ */
+function KeepPace({ story }: { story: RefObject<InstallStory> }) {
+  const last = useRef({ at: 0, place: -1, slow: 0, frames: 0, lowered: false });
+
+  useFrame(({ setDpr, invalidate }) => {
+    const state = last.current;
+    const now = performance.now();
+    const gap = now - state.at;
+    const place = (story.current?.progress ?? 0) - (story.current?.overview ?? 0);
+    const moved = place !== state.place;
+    state.at = now;
+    state.place = place;
+    if (moved) invalidate();
+    // The breeze draws more slowly on purpose: only frames that follow the scroll count.
+    if (!moved || state.lowered) return;
+    if (gap > PAUSE_MS) {
+      state.frames = 0;
+      state.slow = 0;
+      return;
+    }
+    state.frames++;
+    if (gap > SLOW_FRAME_MS) state.slow++;
+    if (state.frames < JUDGED_FRAMES) return;
+    if (state.slow > JUDGED_FRAMES * 0.8) {
+      state.lowered = true;
+      // Before this frame is drawn, so the resized canvas is never seen empty.
+      setDpr(PIXEL_RATIO_WEAK);
+    }
+    state.frames = 0;
+    state.slow = 0;
+  });
+  return null;
+}
+
+/** The close-up (overview 0) is clear of leaves; any wider view may show some. */
+const crownInView = (story: InstallStory | null) => (story?.overview ?? 0) > 0;
+
+/**
+ * The installation scene. It renders on demand: when the scroll timeline
+ * changes `story` (via invalidateRef), the canvas resizes, or the breeze
+ * moves leaves that are in view; a paused close-up costs no GPU time.
  */
 export default function InstallCanvas({ story, invalidateRef, onReady, className }: InstallCanvasProps) {
   const entryRef = useRef<THREE.Mesh>(null);
   const sun = useRef<THREE.DirectionalLight>(null);
+  const renderer = useRef<THREE.WebGLRenderer | null>(null);
 
   return (
     <div className={className}>
       <Canvas
         frameloop="demand"
-        dpr={[1, 1.75]}
+        // The same on any screen: leaves are finer than a pixel of an
+        // ordinary display, and drawn at its own ratio they look soft and
+        // grainy. More is not worth its cost: this is antialiased as well.
+        dpr={PIXEL_RATIO}
         shadows="variance"
         camera={{ fov: FOV, near: CLOSE_NEAR, far: CLOSE_FAR, position: [0, 4, 60] }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        onCreated={({ gl }) => {
+          renderer.current = gl;
+          // Redrawn on request (CameraRig).
+          gl.shadowMap.autoUpdate = false;
+          gl.shadowMap.needsUpdate = true;
+        }}
         aria-hidden="true"
       >
         <Invalidator invalidateRef={invalidateRef} />
@@ -383,8 +520,16 @@ export default function InstallCanvas({ story, invalidateRef, onReady, className
         <Daylight sun={sun} shadow={CLOSE_SHADOW_CAMERA} />
 
         <Suspense fallback={null}>
-          <Prewarm onReady={onReady}>
-            <SandalwoodTree entryRef={entryRef} />
+          <Prewarm
+            onReady={() => {
+              // The tree's first frame: its shadow with it.
+              if (renderer.current) renderer.current.shadowMap.needsUpdate = true;
+              onReady?.();
+            }}
+          >
+            <Breeze story={story} />
+            <KeepPace story={story} />
+            <SandalwoodTree entryRef={entryRef} crownInView={() => crownInView(story.current)} />
             <InstallingTracker story={story} entryRef={entryRef} />
           </Prewarm>
           <DaylightEnvironment />

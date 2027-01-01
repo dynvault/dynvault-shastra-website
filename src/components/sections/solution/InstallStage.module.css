@@ -165,10 +165,11 @@
   }
 
   /* The close-up trunk runs off the stage's lower edge as the pin releases:
-     dissolve it into the page rather than cutting it. The cap and the tree's
-     ground sit above this band. */
+     dissolve it into the page rather than cutting it. Over the whole tree
+     there is no fade (--trunk-fade 0), so the soil stands complete; the
+     leaves are never faded. */
   :global(html.js) .scene {
-    mask-image: linear-gradient(to bottom, #000 90%, transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 10% * var(--trunk-fade, 1)), transparent calc(100% + 1px - 1px * var(--trunk-fade, 1)));
   }
 }
 

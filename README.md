@@ -126,6 +126,27 @@ because the deck does not label it.
 `three` is pinned to **0.182.0**: React Three Fiber 9.8 still creates a
 `THREE.Clock`, which r183+ logs as deprecated on every page load.
 
+## 3D tree
+
+`scripts/tree/` builds the sandalwood (steps in `assets-src/tree/SOURCES.md`); `npm run model:tree` makes the web copy.
+
+- **Leaves**: real leaf scans packed into one atlas (`prepare_textures.py`), on folded blades along real twigs
+  (`build_tree.py`). Each leaf's tone and give are in the model's second UV set, read by
+  `components/three/tree/foliage.ts`, which also lets sunlight through the blades and moves them in a light breeze.
+- **Breeze**: 30 frames a second while leaves are in view; it dies down 9 s after the last scroll, and never runs with
+  reduced motion.
+- **Lighter**: `optimize-tree.mjs` leaves out what the camera never sees (`find-visible.mjs`; run `npm run model:tree`
+  again after changing the camera's path) and halves the leaves' folds. On a weak graphics chip the scene lowers its
+  own pixel ratio while scrolling (`KeepPace`, `InstallCanvas.tsx`).
+- **Cost**: the close-up draws no leaves (`crownInView`), the shadow map is redrawn only when something in it moves, the
+  sprays are drawn nearest first, and the tracker's enclosed parts are not drawn in the installation.
+
+After changing the tree, with the built site running: `node scripts/solution-stills.mjs`; render the gateway's farms
+(`~/tools/blender/blender -b assets-src/tree/sandalwood-tree.blend --python scripts/tree/render_groves.py`, about 4
+minutes) and run `node scripts/farms-scene-assets.mjs`; put the printed sizes in `src/content/media.ts`; then
+`npm run images` and build again.
+If the crown's size changed, update `TREE_EXTENT` (`install.framing.ts`) from the build's printed extent.
+
 ## Structure
 
 ```text

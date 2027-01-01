@@ -3,8 +3,8 @@
  * (built by scripts/optimize-model.mjs from ../shastra/tracker.glb).
  */
 
-export const TRACKER_MODEL_URL = "/assets/models/tracker.glb";
-export const BARK_TEXTURE_URL = "/assets/models/bark-cap.webp";
+export const TRACKER_MODEL_URL = `/assets/models/tracker.glb?v=${process.env.MODELS_VERSION}`;
+export const BARK_TEXTURE_URL = `/assets/models/bark-cap.webp?v=${process.env.MODELS_VERSION}`;
 
 /** Assemblies in the GLB, from the tip of the body to the cap. */
 export type TrackerPart = "body" | "battery" | "electronics" | "seal" | "mount" | "antenna" | "cap";

@@ -179,6 +179,11 @@ html {
   scroll-padding-top: var(--header-height);
 }
 
+/* For the moment a refreshed page takes to return to its place (lib/landing). */
+html[data-landing] :is(main, body > footer) {
+  visibility: hidden;
+}
+
 /* Native smooth anchors only when Lenis is not running. */
 html:not(.lenis) {
   scroll-behavior: smooth;

@@ -1,7 +1,7 @@
 "use client";
 
 import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { scrollToHash } from "@/lib/scroll";
+import { startLanding } from "@/lib/landing";
 
 /**
  * Declarative scroll effects for server-rendered sections. Sections opt in
@@ -111,6 +111,7 @@ export function ScrollEffects() {
 
     // Sections hydrate and pin after this runs, and images/fonts settle
     // later still. Re-measure every trigger whenever the page height changes.
+    const landing = startLanding();
     let pending = 0;
     let lastHeight = document.body.scrollHeight;
     const observer = new ResizeObserver(() => {
@@ -121,19 +122,19 @@ export function ScrollEffects() {
       pending = window.setTimeout(() => {
         ScrollTrigger.sort();
         ScrollTrigger.refresh();
+        landing.update();
       }, 150);
     });
     observer.observe(document.body);
     const frame = requestAnimationFrame(() => {
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
-      // A deep link (/#gateway) was resolved before the hero pin added its
-      // scroll length; land it again now that the layout is final.
-      if (location.hash.length > 1) scrollToHash(location.hash, true);
+      landing.update();
     });
 
     return () => {
       observer.disconnect();
+      landing.stop();
       window.clearTimeout(pending);
       cancelAnimationFrame(frame);
       mm.revert();

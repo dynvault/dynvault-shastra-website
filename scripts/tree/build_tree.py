@@ -30,10 +30,11 @@ The model:
 * Foliage: leafy branchlets of real leaf scans (three variants), instanced
   (EXT_mesh_gpu_instancing); none inside the site's close-up shots of the
   installation, where the fine branches are pruned back too.
-* Ground: a low mound of soil whose edge dissolves into the page, surface
-  roots running out over it, low plants round the base (instanced).
+* Ground: a low dome of soil with a crumbling edge, surface roots running
+  out over it; low plants, grass, fallen leaves and stones (instanced).
 """
 
+import json
 import math
 import random
 import sys
@@ -71,24 +72,38 @@ def smoothstep(x, a, b):
 def trunk_radius(z):
     """As the site's: R at the installation, tapering up the leader, flaring at the ground."""
     taper = 1 - 0.0022 * z
-    leader = 1 - 0.78 * smoothstep(z, 90, TOP)
-    flare = 0.26 * smoothstep(-z, 36, -GROUND)
+    leader = 1 - 0.9 * smoothstep(z, 70, TOP)
+    # After the owner's reference (results/treebaseref.jpg): the trunk swells
+    # in a long, even cone, then runs out into the earth, ever flatter.
+    foot = min(1.0, max(0.0, (-z - 34) / (-GROUND - 34)))
+    flare = 0.5 * smoothstep(-z, 14, 74) + 0.5 * foot**2.6
     return R * (taper * leader + flare)
 
 
-# Root buttresses: azimuth (radians, Blender: 0 = +x, π/2 = +y = away from the viewer) and strength.
-BUTTRESSES = [(0.35, 1.0), (1.35, 0.75), (2.3, 0.95), (3.3, 0.8), (4.25, 0.9), (5.3, 0.85)]
+# Root feet: azimuth (radians, Blender: 0 = +x, π/2 = +y = away from the
+# viewer), strength, half-width (radians). Short, heavy and uneven, with
+# deep folds between them that run up into the trunk.
+BUTTRESSES = [
+    (0.02, 1.0, 0.36),
+    (0.95, 0.7, 0.34),
+    (1.95, 0.85, 0.4),
+    (2.95, 0.95, 0.34),
+    (3.85, 1.0, 0.33),
+    (4.72, 0.62, 0.3),
+    (5.45, 0.9, 0.32),
+]
 
 
 def buttress(z, azimuth):
-    strength = smoothstep(-z, 52, -GROUND - 2) ** 1.8 * 0.85
-    if strength == 0:
+    foot = min(1.0, max(0.0, (-z - 30) / (-GROUND - 30)))
+    if foot == 0:
         return 1.0
-    lobes = 0.0
-    for a, w in BUTTRESSES:
+    ridge = 0.0
+    for a, w, half in BUTTRESSES:
         d = math.atan2(math.sin(azimuth - a), math.cos(azimuth - a))
-        lobes += w * math.exp(-((d / 0.36) ** 2))
-    return 1 + strength * (lobes - 0.22)
+        ridge = max(ridge, w * math.exp(-((abs(d) / half) ** 2.2)))
+    # The folds deepen first; the feet then reach out near the soil.
+    return 1 + 0.2 * smoothstep(foot, 0.1, 0.8) * (ridge - 0.6) + 0.9 * foot**2.7 * ridge
 
 
 # --- Skeleton -----------------------------------------------------------------
@@ -134,6 +149,20 @@ SCAFFOLDS = [
 ]
 
 
+# Limbs that reach out past the round of the crown, so its outline is
+# branches, not a ball (the owner's wish): the same reach left and right, in
+# three tiers, and a short pair below the leader, which rises in one peak. Same columns; each is grown
+# to the right and mirrored to the left.
+REACHING = [
+    (42, 6, 133, 25, 0.7),
+    (78, -6, 126, 31, 0.6),
+    (114, 8, 106, 41, 0.5),
+    (150, -14, 68, 47, 0.35),
+]
+# The ends of those limbs: foliage gathers there (see colonise).
+REACHING_LIMBS = []
+
+
 def build_skeleton():
     # Trunk: straight and upright to above the fork, a gently wandering leader above.
     nodes = []
@@ -152,25 +181,26 @@ def build_skeleton():
     def trunk_node_at(height):
         return min(trunk, key=lambda n: abs(n.co.z - height))
 
-    # Roots, continuing the buttresses out under the soil.
-    # Surface roots: each buttress runs on as a root that snakes out over the
-    # soil, half sunk in it, thinning, and dips under before the soil's edge.
+    # Roots: each foot runs on into the earth as a broad ridge, sinking as it
+    # goes; the longest surface once more further out, as a low mossy back.
     roots = []
     root_rng = random.Random(3)
-    for a, w in BUTTRESSES:
-        base = trunk_node_at(GROUND + 12)
-        prev = base
-        reach_total = R * (3.6 + 1.4 * w)
+    for index, (a, w, half) in enumerate(BUTTRESSES):
+        prev = trunk_node_at(GROUND + 9)
+        long = index in (0, 4)
+        start, end = R * 1.9, R * ((6.8 if long else 4.9) + 0.5 * w)
         bend = root_rng.uniform(-0.35, 0.35)
-        steps = 9
-        for k in range(1, steps + 1):
+        steps = 16
+        for k in range(steps + 1):
             f = k / steps
-            angle = a + bend * f + 0.12 * math.sin(f * 7 + a * 3)
-            out = Vector((math.cos(angle), math.sin(angle), 0))
-            reach = R * 0.9 + (reach_total - R * 0.9) * f
-            radius = (2.7 - 2.1 * f ** 0.8) * w
-            height = GROUND + 7 * (1 - f) ** 3 + radius * (0.15 - 0.6 * f) - 1.2 * smoothstep(f, 0.8, 1.0)
-            node = Node(out * reach + Vector((0, 0, height)), prev, radius, fixed=True)
+            angle = a + bend * f * f + 0.05 * math.sin(f * 6 + a * 3)
+            at = Vector((math.cos(angle), math.sin(angle), 0)) * (start + (end - start) * f)
+            radius = (5.0 * (1 - f) ** 0.8 + 1.0) * (0.55 + 0.45 * w)
+            # Its back above the soil: the foot's own slope, then under it.
+            crest = 5.6 * w * (1 - f) ** 2.4 + 1.4 * (1 - f) - 0.9 * smoothstep(f, 0.55, 1.0)
+            if long:
+                crest += 1.9 * math.exp(-(((f - 0.74) / 0.13) ** 2))
+            node = Node(at + Vector((0, 0, ground_height(at.x, at.y) + crest - radius)), prev, radius, fixed=True)
             roots.append(node)
             prev = node
 
@@ -194,6 +224,31 @@ def build_skeleton():
             node = Node(point, prev)
             limb_nodes.append((node, s, start.radius))
             prev = node
+    # The reaching limbs, from their own random numbers: the crown they grow
+    # out of stays exactly as it was.
+    reach_rng = random.Random(29)
+    REACHING_LIMBS.clear()
+    for height, azimuth, length, rise_deg, droop in REACHING:
+        phase = reach_rng.uniform(0, 6.28)
+        for side in (1, -1):
+            # Mirrored, but as nature does it: a little apart in height and wave.
+            prev = trunk_node_at(height + (0 if side > 0 else 5))
+            base = prev.radius
+            point = prev.co.copy()
+            own = phase + (0 if side > 0 else 0.7)
+            # Evened out as the camera sees them (it looks from a little to the left).
+            reach = length * (1.05 if side > 0 else 0.95)
+            steps = int(reach / 3)
+            limb = []
+            for i in range(1, steps + 1):
+                s = i / steps
+                rise = math.radians(rise_deg) * (1 - droop * s) + math.radians(7) * math.sin(5.5 * s + own) * s
+                direction = heading_vector(azimuth + math.degrees(0.12 * math.sin(6 * s + own)), rise)
+                direction.x *= side
+                point = point + direction * (reach / steps)
+                prev = Node(point, prev)
+                limb.append((prev, s, base))
+            REACHING_LIMBS.append(limb)
     return trunk, roots, limb_nodes
 
 
@@ -215,7 +270,7 @@ CLEAR_R = 58.0
 
 
 def crown_bottom(rho):
-    return 44 - 36 * rho * rho
+    return 46 - 8 * rho * rho
 
 
 def in_crown(p):
@@ -250,25 +305,45 @@ def colonise(trunk, limb_nodes):
     ends = [n for n, s, _ in limb_nodes if s == 1.0]
     # The reference's foliage lies in broad, layered tiers: flattened clumps.
     clumps = [(n.co + Vector((0, 0, 5)), rng.uniform(20, 26)) for n in ends]
+    # The leader is clothed to its top: no bare pole above the limbs.
+    clumps += [(Vector((x, y, z)), 24.0) for x, y, z in ((10, -12, 150), (-13, -6, 168), (11, 5, 184), (-3, -7, 200))]
     tries = 0
-    while len(clumps) < 46 and tries < 20000:
+    while len(clumps) < 56 and tries < 20000:
         tries += 1
         p = Vector((rng.uniform(-1, 1) * CROWN_HALF.x, rng.uniform(-1, 1) * CROWN_HALF.y + CROWN_CENTER.y, rng.uniform(0, CROWN_TOP)))
         q = in_crown(p)
         if 0.25 < q < 0.85 and all((p - c).length > 26 for c, _ in clumps):
             clumps.append((p, rng.uniform(19, 27)))
     points = []
-    count = 1100 if QUICK else 2600
+    count = 1100 if QUICK else 2500
     while len(points) < count:
         c, radius = clumps[rng.randrange(len(clumps))]
-        offset = Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 0.42)))
+        offset = Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 0.62)))
         if offset.length > 1.6:
             continue
         p = c + offset * radius * 0.62
         if in_crown(p) <= 1:
             points.append(p)
 
-    grow_from = [n for n, s, _ in limb_nodes if s > 0.25] + [n for n in trunk if n.co.z > 110]
+    # Foliage along the outer part of each reaching limb, narrowing to its
+    # end: a leafy branch, not a pompon.
+    reach_rng = random.Random(31)
+    for limb in REACHING_LIMBS:
+        for _ in range(60 if QUICK else 135):
+            f = reach_rng.uniform(0.66, 1.0)
+            at = limb[min(len(limb) - 1, int(f * len(limb)))][0].co
+            wide = 20 - 8 * (f - 0.66) / 0.34
+            p = at + Vector((reach_rng.gauss(0, 0.5), reach_rng.gauss(0, 0.6), reach_rng.gauss(0.12, 0.34))) * wide
+            if p.z > CLEAR_Z + 4:
+                points.append(p)
+
+    # The leader's own peak, a little off centre.
+    for _ in range(70 if QUICK else 150):
+        up = reach_rng.random()
+        points.append(Vector((4 + reach_rng.gauss(0, 15 - 9 * up), -2 + reach_rng.gauss(0, 15 - 9 * up), 206 + 22 * up)))
+
+    grow_from = [n for limb in REACHING_LIMBS for n, s, _ in limb if s > 0.5]
+    grow_from += [n for n, s, _ in limb_nodes if s > 0.25] + [n for n in trunk if n.co.z > 110]
     nodes = list(grow_from)
     influence, kill, step = 26.0, 6.5, 3.0
     alive = points
@@ -464,7 +539,7 @@ def build_wood(chain_list, trunk_root):
         own = chain[1:] if attached else chain
         r0 = max(n.radius for n in own)
         if chain[0] is trunk_root:
-            tube(bm, uv, chain, 160, lambda r, co: 0.4 if -30 < co.z < 42 else 1.2, trunk_radius_at)
+            tube(bm, uv, chain, 160, lambda r, co: 0.4 if -30 < co.z < 42 else 0.7 if co.z < 0 else 1.2, trunk_radius_at)
         elif r0 >= 0.9:
             sides = max(10, min(48, int(2 * math.pi * r0 / 0.45)))
             tube(bm, uv, chain, sides, lambda r, co: max(0.6, min(2.5, r * 0.8)), bark_span=BARK_SPAN * 0.6, attached=attached)
@@ -506,10 +581,13 @@ def remesh_wood(source):
     for v in wood.data.vertices:
         d = (v.co - ENTRY_POINT).length
         near_trunk = math.hypot(v.co.x, v.co.y) < 12 and v.co.z < 48
-        w = smoothstep(d, 0.9, 1.3) * (1.0 if near_trunk else 0.45)
+        w = smoothstep(d, 0.9, 1.3) * (0.61 if near_trunk else 0.28)
+        if v.co.z < -24 and math.hypot(v.co.x, v.co.y) < 5 * R:
+            # Coarser plates towards the foot, as on an old trunk.
+            w = 0.61 + 0.39 * smoothstep(-v.co.z, 24, 58)
         relief.add([v.index], w, "REPLACE")
         band = near_trunk and -30 < v.co.z < 42
-        trunk_part = math.hypot(v.co.x, v.co.y) < 3 * R and v.co.z < 60
+        trunk_part = math.hypot(v.co.x, v.co.y) < 4 * R and v.co.z < 60
         decimate.add([v.index], 0.0 if band else 0.3 if trunk_part else 1.0, "REPLACE")
 
     transfer = wood.modifiers.new("uv", "DATA_TRANSFER")
@@ -525,7 +603,7 @@ def remesh_wood(source):
     displace = wood.modifiers.new("relief", "DISPLACE")
     displace.texture = texture
     displace.texture_coords = "UV"
-    displace.strength = 0.55
+    displace.strength = 0.9
     displace.mid_level = 0.62
     displace.vertex_group = "relief"
 
@@ -552,130 +630,313 @@ def remesh_wood(source):
     return wood
 
 
-LEAF_BOXES = [(33, 41, 297, 1045), (337, 41, 690, 802), (1059, 101, 1329, 743), (1421, 41, 1670, 847), (35, 1289, 372, 2047), (444, 1180, 726, 2047), (865, 1234, 1149, 2047)]
+ATLAS = json.loads((TEX / "leaf_atlas.json").read_text())
 
 
-def add_leaf(bm, uv, r, base, along, leaf_len):
-    """One leaf scan on a gently curled card (4 triangles), its stem at `base`."""
-    x0, y0, x1, y1 = LEAF_BOXES[r.randrange(len(LEAF_BOXES))]
-    leaf_w = leaf_len * (x1 - x0) / (y1 - y0)
-    across = along.cross(Vector((0, 0, 1)))
+def leaf_outline(cell):
+    """The leaf's mesh outline: left, midrib and right (px from the leaf's left
+    edge) at its base, middle and tip, just wide enough to cover the scan."""
+    rows = cell["rows"]
+    last = len(rows) - 1
+    knots = [0, last // 2, last]
+    left, right = [float(rows[k][0]) for k in knots], [float(rows[k][1]) for k in knots]
+    for _ in range(40):
+        for k, (lo, hi) in enumerate(rows):
+            i = 0 if k <= knots[1] else 1
+            t = (k - knots[i]) / (knots[i + 1] - knots[i])
+            for side, edge, sign in ((left, lo, 1), (right, hi, -1)):
+                over = (side[i] * (1 - t) + side[i + 1] * t - edge) * sign
+                if over > 0:
+                    side[i] -= sign * over * (1 - t)
+                    side[i + 1] -= sign * over * t
+    base, tip = sum(rows[0]) / 2, sum(rows[last]) / 2
+    return [(left[i] - 2, base + (tip - base) * i / 2, right[i] + 2) for i in range(3)]
+
+
+OUTLINES = [leaf_outline(cell) for cell in ATLAS["leaves"]]
+
+
+def new_foliage_mesh():
+    """Two UV layers: the atlas, and per-leaf data for the site's shader
+    (foliage.ts): x = the leaf's tone (0 = stem, not a leaf), y = how freely
+    that point moves in the wind."""
+    bm = bmesh.new()
+    return bm, bm.loops.layers.uv.new("UVMap"), bm.loops.layers.uv.new("Leaf")
+
+
+def add_leaf(bm, uv, data, r, base, along, leaf_len, facing=Vector((0, 0, 1)), tone=None, flex=0.5):
+    """One leaf scan (8 triangles), its stalk at `base`: folded a little along
+    the midrib, arching over towards its tip."""
+    index = r.randrange(len(OUTLINES))
+    cell, outline = ATLAS["leaves"][index], OUTLINES[index]
+    size = ATLAS["size"]
+    px = leaf_len / cell["h"]
+    across = along.cross(facing)
     across = across.normalized() if across.length > 1e-4 else Vector((1, 0, 0))
+    roll = Matrix.Rotation(r.gauss(0, 0.38), 3, along)
+    across = (roll @ across).normalized()
     up = across.cross(along).normalized()
-    roll = r.uniform(-0.6, 0.6)
-    across = (Matrix.Rotation(roll, 3, along) @ across).normalized()
-    up = (Matrix.Rotation(roll, 3, along) @ up).normalized()
+    fold, arch = r.uniform(0.12, 0.42), r.uniform(0.08, 0.34)
+    tone = r.uniform(0.12, 0.8) if tone is None else tone
     rows = []
-    for fy in (0.0, 0.5, 1.0):
-        curl = -0.22 * fy * fy * leaf_len
-        cup = 0.08 * leaf_w * (1 - abs(2 * fy - 1))
+    for i, (lo, mid, hi) in enumerate(outline):
+        f = i / 2
         row = []
-        for fx in (0.0, 1.0):
-            co = base + along * (fy * leaf_len) + across * ((fx - 0.5) * leaf_w) + up * (curl + cup)
-            row.append((bm.verts.new(co), (x0 + fx * (x1 - x0)) / 2048, 1 - (y1 - fy * (y1 - y0)) / 2048))
+        for x in (lo, mid, hi):
+            off = (x - mid) * px
+            co = base + along * (f * leaf_len * (1 - 0.25 * arch * f)) + across * off + up * (abs(off) * fold - arch * f * f * leaf_len)
+            row.append((bm.verts.new(co), (cell["x"] + x) / size, 1 - (cell["y"] + cell["h"] * (1 - f)) / size, min(1.0, flex + 0.25 * f)))
         rows.append(row)
-    for gy in range(2):
-        quad = (rows[gy][0], rows[gy][1], rows[gy + 1][1], rows[gy + 1][0])
-        f = bm.faces.new([q[0] for q in quad])
-        for loop, q in zip(f.loops, quad):
-            loop[uv].uv = (q[1], q[2])
+    for i in range(2):
+        for j in range(2):
+            quad = (rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j])
+            face = bm.faces.new([q[0] for q in quad])
+            face.smooth = True
+            for loop, q in zip(face.loops, quad):
+                loop[uv].uv = (q[1], q[2])
+                loop[data].uv = (tone, 1 - q[3])
+
+
+def add_stem(bm, uv, data, points, r0, r1, flex):
+    """A three-sided shoot through `points`, in the atlas's twig bark."""
+    x, y, w, h = ATLAS["twig"]
+    size = ATLAS["size"]
+    rings = []
+    for k, p in enumerate(points):
+        t = k / (len(points) - 1)
+        ahead = (points[min(k + 1, len(points) - 1)] - points[max(k - 1, 0)]).normalized()
+        side = ahead.cross(Vector((0, 0, 1)))
+        side = side.normalized() if side.length > 1e-3 else Vector((1, 0, 0))
+        up = side.cross(ahead)
+        radius = r0 + (r1 - r0) * t
+        ring = [bm.verts.new(p + (side * math.cos(a) + up * math.sin(a)) * radius) for a in (0.5, 0.5 + 2.094, 0.5 + 4.189)]
+        rings.append((ring, t))
+    for (ra, ta), (rb, tb) in zip(rings, rings[1:]):
+        for j in range(3):
+            k = (j + 1) % 3
+            face = bm.faces.new((ra[j], ra[k], rb[k], rb[j]))
+            face.smooth = True
+            for loop, (jj, t) in zip(face.loops, ((j, ta), (j + 1, ta), (j + 1, tb), (j, tb))):
+                loop[uv].uv = ((x + w * (0.2 + 0.2 * jj)) / size, 1 - (y + h * (0.1 + 0.8 * t)) / size)
+                loop[data].uv = (0.0, 1 - (flex[0] + (flex[1] - flex[0]) * t))
 
 
 def build_sprays():
-    """Three spray variants. Each is a leafy branchlet, as the reference's
-    foliage: a main frond with two side fronds, opposite pairs of leaf scans
-    along each, smaller towards the tips, the whole spreading out and
-    arching down at its end."""
+    """Four leafy branchlets, each a real little branch: a main twig, shoots
+    leaving it to both sides and up and down, and leaves in opposite pairs
+    along every shoot (as sandalwood bears them), each pair turned from the
+    last, hanging a little, the young ones at the tips."""
     sprays = []
-    for variant in range(3):
+    for variant in range(4):
         r = random.Random(100 + variant)
-        bm = bmesh.new()
-        uv = bm.loops.layers.uv.new("UVMap")
-        fronds = [(0.0, 0.0, 15 + variant * 2.0), (0.28, 0.62, 10.5), (0.42, -0.58, 9.5)]
-        if variant == 2:
-            fronds.append((0.55, 0.15, 8.0))
-        for start, yaw, length in fronds:
-            origin = Vector((0.0, start * 14, -0.6 * start))
-            heading = Matrix.Rotation(yaw, 3, "Z") @ Vector((0, 1, 0))
+        bm, uv, data = new_foliage_mesh()
+        length = (13.5, 15.0, 12.5, 14.5)[variant]
+        sway = r.uniform(-1.6, 1.6)
 
-            def stem_at(t):
-                return origin + heading * (t * length) + Vector((0, 0, -0.3 * (t * length) ** 1.6 / length ** 0.6))
+        def main_at(t):
+            return Vector((sway * math.sin(2.4 * t), t * length, 1.4 * math.sin(2.2 * t) - 3.4 * t * t))
 
-            pairs = max(4, int(length / 2.2))
+        shoots = [(main_at, length, 0.5, 3, 0.0)]
+        side = r.choice((-1, 1))
+        for start in (0.2, 0.38, 0.56, 0.74):
+            side = -side
+            yaw = side * math.radians(r.uniform(38, 62))
+            rise = math.radians(r.uniform(-22, 34))
+            reach = (8.8 - 4.4 * start) * r.uniform(0.9, 1.1)
+            origin = main_at(start)
+            heading = Vector((math.sin(yaw) * math.cos(rise), math.cos(yaw) * math.cos(rise), math.sin(rise)))
+
+            def shoot_at(t, origin=origin, heading=heading, reach=reach):
+                return origin + heading * (t * reach) + Vector((0, 0, -0.16 * reach * t * t))
+
+            shoots.append((shoot_at, reach, 0.36, 2, start))
+        for shoot, (at, reach, first, pairs, start) in enumerate(shoots):
+            flex = (0.0, 0.7) if shoot == 0 else (0.7 * start, 0.7 * start + 0.35)
+            add_stem(bm, uv, data, [at(k / 3) for k in range(4)], 0.17 if shoot == 0 else 0.1, 0.05, flex)
             for i in range(pairs + 1):
-                t = 0.1 + 0.9 * i / pairs
-                base = stem_at(t)
-                ahead = (stem_at(min(1, t + 0.02)) - base).normalized()
-                for side in ((1,) if i == pairs else (-1, 1)):
-                    spread = math.radians(r.uniform(38, 64)) * side if i < pairs else 0.0
-                    along = Matrix.Rotation(spread, 3, "Z") @ ahead
-                    along = (along + Vector((0, 0, -0.18 - r.random() * 0.3))).normalized()
-                    add_leaf(bm, uv, r, base, along, r.uniform(4.4, 5.8) * (1 - 0.3 * t))
+                t = first + (1 - first) * i / pairs
+                base = at(t)
+                ahead = (at(min(1, t + 0.03)) - at(t - 0.03)).normalized()
+                sideways = ahead.cross(Vector((0, 0, 1))).normalized()
+                over = sideways.cross(ahead)
+                turn = (0.25 if i % 2 else 0.95) * r.choice((-1, 1)) + r.uniform(-0.25, 0.25)
+                last = i == pairs
+                for hand in ((-1, 0, 1) if last else (-1, 1)):
+                    spread = math.radians(r.uniform(30, 48) if last else r.uniform(46, 74)) * abs(hand)
+                    out = (sideways * math.cos(turn) + over * math.sin(turn) * 0.6) * (hand or 1)
+                    along = ahead * math.cos(spread) + out * math.sin(spread)
+                    along = (along + Vector((0, 0, -r.uniform(0.1, 0.55)))).normalized()
+                    young = last and r.random() < 0.6
+                    add_leaf(
+                        bm, uv, data, r, base, along,
+                        r.uniform(4.6, 6.4) * (0.78 if last else 1 - 0.12 * t),
+                        facing=(Vector((0, 0, 1)) + ahead * 0.25).normalized(),
+                        tone=r.uniform(0.8, 1.0) if young else None,
+                        flex=min(0.75, flex[0] + (flex[1] - flex[0]) * t),
+                    )
         mesh = bpy.data.meshes.new(f"spray-{variant}")
         bm.to_mesh(mesh)
         bm.free()
-        for poly in mesh.polygons:
-            poly.use_smooth = True
+        print(f"spray {variant}: {sum(len(p.vertices) - 2 for p in mesh.polygons)} tris")
         sprays.append(mesh)
     return sprays
+
+
+GROUND_RADIUS = 86.0
+
+
+def ground_height(x, y):
+    """The soil's surface: a low dome, highest round the trunk, a little uneven."""
+    d = math.hypot(x, y)
+    f = d / GROUND_RADIUS
+    dome = 1.6 * math.exp(-((d / 17) ** 2)) - 9.0 * f * f
+    uneven = 0.45 * math.sin(x * 0.19 + 0.7) * math.cos(y * 0.16) + 0.25 * math.sin(x * 0.41 - y * 0.33)
+    return GROUND - 0.05 + dome + uneven * min(1.0, d / 20) * (1 - 0.6 * f)
+
+
+def scatter(name, mesh, count, place, scale, seed):
+    """Instances of `mesh` on the soil: `place(r)` gives a distance and an azimuth."""
+    r = random.Random(seed)
+    holder = bpy.data.objects.new(name, None)
+    bpy.context.scene.collection.objects.link(holder)
+    for i in range(count):
+        d, a = place(r)
+        x, y = d * math.cos(a), d * math.sin(a)
+        obj = bpy.data.objects.new(f"{name}.{i}", mesh)
+        obj.location = (x, y, ground_height(x, y) - 0.05)
+        obj.rotation_euler = (0, 0, r.uniform(0, 2 * math.pi))
+        k = r.uniform(*scale)
+        obj.scale = (k, k, k)
+        obj.parent = holder
+        bpy.context.scene.collection.objects.link(obj)
+
+
+def plain_material(name, color, roughness, double_sided=False):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = (*color, 1)
+    bsdf.inputs["Roughness"].default_value = roughness
+    mat.use_backface_culling = not double_sided
+    return mat
+
+
+def build_grass():
+    """A tuft: slender blades fanning out of one root, bending over at their
+    tips. UV y runs up the blade (the site darkens its foot)."""
+    r = random.Random(41)
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    for i in range(16):
+        yaw = 2 * math.pi * i / 16 + r.uniform(-0.3, 0.3)
+        lean = r.uniform(0.15, 0.75)
+        height, width = r.uniform(2.4, 5.0), r.uniform(0.16, 0.26)
+        out = Vector((math.cos(yaw), math.sin(yaw), 0))
+        side = Vector((-math.sin(yaw), math.cos(yaw), 0))
+        root = out * r.uniform(0.0, 0.5)
+        rows = []
+        for f, w in ((0, 1.0), (0.55, 0.8), (1, 0.0)):
+            co = root + out * (lean * height * f * f) + Vector((0, 0, height * f * (1 - 0.28 * lean * f)))
+            rows.append([(bm.verts.new(co + side * (width * w * s)), 0.5 + 0.5 * s, f) for s in ((-1, 1) if w else (0,))])
+        for quad in ((rows[0][0], rows[0][1], rows[1][1], rows[1][0]), (rows[1][0], rows[1][1], rows[2][0])):
+            face = bm.faces.new([q[0] for q in quad])
+            face.smooth = True
+            for loop, q in zip(face.loops, quad):
+                loop[uv].uv = (q[1], q[2])
+    mesh = bpy.data.meshes.new("grass")
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.materials.append(plain_material("grass", (0.105, 0.19, 0.035), 0.8, double_sided=True))
+    return mesh
+
+
+def build_litter(leaves):
+    """Fallen leaves, lying flat; the site browns them."""
+    r = random.Random(43)
+    bm, uv, data = new_foliage_mesh()
+    for _ in range(3):
+        yaw = r.uniform(0, 2 * math.pi)
+        base = Vector((r.uniform(-4, 4), r.uniform(-4, 4), r.uniform(0.15, 0.4)))
+        add_leaf(bm, uv, data, r, base, Vector((math.cos(yaw), math.sin(yaw), 0.06)).normalized(), r.uniform(3.2, 4.6), flex=0.0)
+    mesh = bpy.data.meshes.new("litter")
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.materials.append(leaves)
+    return mesh
+
+
+def build_stone():
+    r = random.Random(47)
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+    lumps = [Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1, 1))).normalized() for _ in range(7)]
+    for v in bm.verts:
+        n = v.co.normalized()
+        v.co *= 0.82 + 0.3 * max(n.dot(l) for l in lumps) ** 3 * r.uniform(0.85, 1.1)
+        v.co.z *= 0.62
+    mesh = bpy.data.meshes.new("stone")
+    bm.to_mesh(mesh)
+    bm.free()
+    for poly in mesh.polygons:
+        poly.use_smooth = True
+    mesh.materials.append(plain_material("stone", (0.23, 0.19, 0.155), 0.95))
+    return mesh
+
+
+def dress_ground(leaves):
+    """What grows and lies on the soil: a little grass in loose drifts, fallen
+    leaves under the crown (most are in the soil's texture; these stand up
+    from it), a few half-sunk stones."""
+    turn = lambda r: r.uniform(0, 2 * math.pi)
+    drifts = [(random.Random(51 + i).uniform(0, 2 * math.pi), random.Random(91 + i).uniform(28, 62)) for i in range(20)]
+
+    def in_drifts(r):
+        if r.random() < 0.3:
+            return 68 * math.sqrt(r.uniform(0.06, 1)), turn(r)
+        a, d = drifts[r.randrange(len(drifts))]
+        x, y = d * math.cos(a) + r.gauss(0, 7), d * math.sin(a) + r.gauss(0, 7)
+        return min(72.0, max(15.0, math.hypot(x, y))), math.atan2(y, x)
+
+    scatter("grass", build_grass(), 110, in_drifts, (0.5, 1.0), 61)
+    scatter("litter", build_litter(leaves), 150, lambda r: (72 * math.sqrt(r.uniform(0.02, 1)), turn(r)), (0.65, 1.1), 62)
+    scatter("stone", build_stone(), 18, lambda r: (70 * math.sqrt(r.uniform(0.05, 1)), turn(r)), (0.4, 1.7), 63)
 
 
 def build_groundcover(leaves):
     """Low plants round the base, as in the reference: rosettes of small leaves
     on the soil, one mesh drawn by instancing."""
-    boxes = [(33, 41, 297, 1045), (337, 41, 690, 802), (1059, 101, 1329, 743), (1421, 41, 1670, 847)]
     r = random.Random(21)
-    bm = bmesh.new()
-    uv = bm.loops.layers.uv.new("UVMap")
+    bm, uv, data = new_foliage_mesh()
     count = 9
     for i in range(count):
-        x0, y0, x1, y1 = boxes[i % len(boxes)]
-        length = r.uniform(2.4, 3.4)
-        width = length * (x1 - x0) / (y1 - y0)
         yaw = 2 * math.pi * i / count + r.uniform(-0.2, 0.2)
-        rise = r.uniform(0.25, 0.6)
+        rise = r.uniform(0.25, 0.7)
         along = Vector((math.cos(yaw) * math.cos(rise), math.sin(yaw) * math.cos(rise), math.sin(rise)))
-        across = Vector((-math.sin(yaw), math.cos(yaw), 0))
-        verts = []
-        for fy in (0.0, 0.5, 1.0):
-            row = []
-            for fx in (0.0, 1.0):
-                droop = -0.5 * fy * fy * length * 0.35
-                co = along * (fy * length) + across * ((fx - 0.5) * width) + Vector((0, 0, droop + 0.15))
-                row.append((bm.verts.new(co), (x0 + fx * (x1 - x0)) / 2048, 1 - (y1 - fy * (y1 - y0)) / 2048))
-            verts.append(row)
-        for gy in range(2):
-            quad = (verts[gy][0], verts[gy][1], verts[gy + 1][1], verts[gy + 1][0])
-            f = bm.faces.new([q[0] for q in quad])
-            for loop, q in zip(f.loops, quad):
-                loop[uv].uv = (q[1], q[2])
+        add_leaf(bm, uv, data, r, Vector((0, 0, 0.1)), along, r.uniform(2.2, 3.4), flex=0.1)
     mesh = bpy.data.meshes.new("groundcover")
     bm.to_mesh(mesh)
     bm.free()
-    for poly in mesh.polygons:
-        poly.use_smooth = True
     mesh.materials.append(leaves)
     holder = bpy.data.objects.new("groundcover", None)
     bpy.context.scene.collection.objects.link(holder)
     placed = 0
-    patches = [(r.uniform(0, 2 * math.pi), r.uniform(10, 26)) for _ in range(14)]
-    while placed < 340:
+    patches = [(r.uniform(0, 2 * math.pi), 72 * math.sqrt(r.uniform(0.05, 1))) for _ in range(30)]
+    while placed < 310:
         if r.random() < 0.7:
             pa, pd = patches[r.randrange(len(patches))]
-            x = pd * math.cos(pa) + r.gauss(0, 4.5)
-            y = pd * math.sin(pa) + r.gauss(0, 4.5)
+            x = pd * math.cos(pa) + r.gauss(0, 6)
+            y = pd * math.sin(pa) + r.gauss(0, 6)
         else:
-            d = 8 + 26 * r.random() ** 1.2
+            d = 13 + 59 * r.random() ** 0.7
             a = r.uniform(0, 2 * math.pi)
             x, y = d * math.cos(a), d * math.sin(a)
         dist = math.hypot(x, y)
-        if dist < 8 or dist > 36:
+        if dist < 17 or dist > 72:
             continue
         obj = bpy.data.objects.new(f"groundcover.{placed}", mesh)
-        mound = 1.4 * math.exp(-((dist / 13) ** 2))
-        obj.location = (x, y, GROUND - 0.2 + mound)
+        obj.location = (x, y, ground_height(x, y) - 0.1)
         obj.rotation_euler = (0, 0, r.uniform(0, 2 * math.pi))
-        k = r.uniform(0.55, 1.15)
+        k = r.uniform(0.6, 1.5)
         obj.scale = (k, k, k)
         obj.parent = holder
         bpy.context.scene.collection.objects.link(obj)
@@ -713,6 +974,11 @@ def kept_clear(point):
     return in_close_up(point) or in_close_up(point - Vector((0, 0, 12)))
 
 
+def bears_leaves(point):
+    """Whether a spray may hang here (see place_sprays)."""
+    return not kept_clear(point) and not (point.z < CLEAR_Z and math.hypot(point.x, point.y) < CLEAR_R)
+
+
 def prune_close_up(chain_list):
     """Cuts the fine branches back out of the close-up shots, like a pruned
     tree: a thin branch ends at its last point outside, and the branches
@@ -728,9 +994,14 @@ def prune_close_up(chain_list):
             kept.append((chain, attached))
             continue
         cut = next((i for i, n in enumerate(chain) if (not attached or i > 0) and (in_close_up(n.co) or in_close_up(n.co - Vector((0, 0, 4))))), None)
-        if cut is None:
+        # Back to where it can end in leaves: no bare twig is left hanging.
+        end = len(chain) if cut is None else cut
+        while end > 0 and not bears_leaves(chain[end - 1].co):
+            end -= 1
+        if end == len(chain):
             kept.append((chain, attached))
             continue
+        cut = max(end, 1 if attached else 0)
         removed.update(chain[cut:])
         if cut >= (3 if attached else 2):
             kept.append((chain[:cut], attached))
@@ -752,12 +1023,10 @@ def place_sprays(chain_list, sprays):
         tip = chain[-1]
         candidates = chain[-6:] if len(chain) > 6 else chain[1:]
         # A leafy clump at each tip (sprays fanned round it), single sprays behind it.
-        jobs = [(tip, a) for a in (0.0, 2.1, -2.1)] + [(n, 0.0) for n in candidates if n is not tip and r.random() < 0.75]
+        jobs = [(tip, a) for a in (-0.7, 0.9)] + [(n, 0.0) for n in candidates if n is not tip and r.random() < 0.55]
         for node, fan in jobs:
-            if node.co.z < CLEAR_Z and math.hypot(node.co.x, node.co.y) < CLEAR_R:
-                continue
             # A spray hangs ≈ 12 below its twig and spreads ≈ 8 to the side.
-            if kept_clear(node.co):
+            if not bears_leaves(node.co):
                 continue
             parent = node.parent or node
             growth = (node.co - parent.co).normalized() if node is not parent else Vector((0, 0, 1))
@@ -765,24 +1034,44 @@ def place_sprays(chain_list, sprays):
             out = (out.normalized() if out.length > 0 else Vector((1, 0, 0))) * 0.6 + Vector((growth.x, growth.y, 0)) * 0.4
             out.normalize()
             yaw = math.atan2(out.y, out.x) - math.pi / 2 + fan + r.uniform(-0.6, 0.6)
-            pitch = r.uniform(-0.3, 0.35)
-            scale = r.uniform(0.85, 1.15)
+            pitch = r.uniform(-0.35, 0.5)
+            scale = r.uniform(0.82, 1.18)
             obj = bpy.data.objects.new(f"spray.{count}", sprays[r.randrange(len(sprays))])
             obj.location = node.co
-            obj.rotation_euler = (pitch, r.uniform(-0.3, 0.3), yaw)
+            obj.rotation_euler = (pitch, r.uniform(-0.45, 0.45), yaw)
             obj.scale = (scale, scale, scale)
             obj.parent = holder
             bpy.context.scene.collection.objects.link(obj)
             count += 1
     print("sprays", count)
+    # The heart of the crown: larger, deeply shaded branches well inside it,
+    # so the gaps between the outer leaves open onto foliage, not onto the
+    # bare page (white specks all over the crown).
+    inner = [n for chain, _ in chain_list for n in chain[1:] if n.radius < 1.2 and n.co.z > CLEAR_Z + 6 and in_crown(n.co) < 0.62 and not kept_clear(n.co)]
+    r.shuffle(inner)
+    hearts = []
+    for node in inner:
+        if len(hearts) >= 300:
+            break
+        if any((node.co - h).length < 9 for h in hearts):
+            continue
+        hearts.append(node.co)
+        obj = bpy.data.objects.new(f"spray.heart.{len(hearts)}", sprays[r.randrange(len(sprays))])
+        obj.location = node.co
+        obj.rotation_euler = (r.uniform(-0.5, 0.6), r.uniform(-0.5, 0.5), r.uniform(0, 2 * math.pi))
+        scale = r.uniform(1.5, 1.8)
+        obj.scale = (scale, scale, scale)
+        obj.parent = holder
+        bpy.context.scene.collection.objects.link(obj)
+    print("heart sprays", len(hearts))
     return holder
 
 
 def build_ground():
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new("UVMap")
-    radius = 72.0
-    rings, sides = 28, 80
+    radius = GROUND_RADIUS
+    rings, sides = 30, 72
     verts = []
     for i in range(rings + 1):
         rr = radius * (i / rings) ** 1.35
@@ -790,8 +1079,7 @@ def build_ground():
         for j in range(sides):
             a = 2 * math.pi * j / sides
             x, y = rr * math.cos(a), rr * math.sin(a)
-            mound = 1.4 * math.exp(-((rr / 13) ** 2)) + 0.25 * math.sin(x * 0.21) * math.cos(y * 0.17) * (rr / radius)
-            v = bm.verts.new((x, y, GROUND - 0.05 + mound))
+            v = bm.verts.new((x, y, ground_height(x, y)))
             row.append((v, 0.5 + x / (2 * radius), 0.5 + y / (2 * radius)))
         verts.append(row)
     for i in range(rings):
@@ -968,6 +1256,7 @@ def main():
         mesh.materials.append(leaves)
     place_sprays(chain_list, sprays)
     build_groundcover(leaves)
+    dress_ground(leaves)
 
     ground = build_ground()
     ground.data.materials.append(material("soil", TEX / "soil_color.png", alpha="blend", roughness=1.0))
