@@ -42,9 +42,9 @@ export function SiteFooter() {
     <footer id="contact" className={styles.footer} aria-labelledby="contact-title">
       <div className={`container ${styles.inner}`}>
         <div className={styles.top}>
-          {/* The official mark in soft sky (shastra-mark-sky), as the file itself. */}
+          {/* The official mark in cornflower (shastra-mark-cornflower), as the file itself. */}
           <span className={styles.mark} aria-hidden="true">
-            <Image src={logos.markSky} alt="" width={769} height={820} />
+            <Image src={logos.markCornflower} alt="" width={769} height={820} />
           </span>
 
           <div className={styles.message}>

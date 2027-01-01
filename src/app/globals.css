@@ -1,39 +1,45 @@
 /* ==========================================================================
    SHASTRA design tokens
-   Colour theme: the Dynvault website's own values, so the company site and
-   the product site read as one brand (owner's decision, 2026-12-31; it
-   replaced Emerald, Tangerine and Mint). The same values live in
-   dynvault-website/app/globals.css.
-     White     #FFFFFF  the dominant foundation: most surfaces
-     Ink       #080B12  all type, the key action, the close (into Midnight)
-     Sky       #78B9F2  the accent: arrow keys, markers, active states
-     Soft sky  #A5CDF2  the hero's sky, quiet marks, type on ink
-     Azure     #4E8CF5  focus rings and thin signals that need more strength
-     Slate / Steel      secondary type on white / on the hero's sky
-     Mist      #F4F7FB  the one supporting ground
+   Colour theme: the Dynvault brand palette, the same values and names as
+   dynvault-website/app/globals.css (owner's decision, 2027-01-02). Source:
+   dynvault-assets/DYNVAULT_Colour_Palette_Complete. Use no other values.
+     White       #FFFFFF  the dominant foundation: most surfaces
+     Ink         #1E1F2B  all type on light grounds, the key action
+     Cornflower  #4E8AF7  the accent: arrow keys, markers, focus, signals
+     Onyx / Midnight / Footer   the dark chapters, the menu, the close
+     Lavender    #F0EEFF  the one supporting ground
+     Graphite / Ash             secondary type on light / on dark
+     Pale blue, Periwinkle, Light cornflower, Deep blue   gradients, light
    Photographs, trees and app screens keep their natural colours.
 
    Contrast (WCAG):
-     Ink on White 19.7, on Soft sky 11.8, on Sky 9.4 : 1
-     Slate on White 6.9, on Mist 6.4 : 1      Steel on Soft sky 6.6 : 1
-     Soft sky on Ink 11.8 : 1                 Azure on White 3.3, on Ink 6.0 : 1
-     Sky on White 2.1 : 1, decorative only, never text; nor White on Sky
+     Ink on White 16.3, on Pale blue 10.4, on Cornflower 4.9 : 1
+     Graphite on White 6.0, on Lavender 5.3 : 1   Ash on Onyx 8.2 : 1
+     Cornflower on White 3.3 : 1, never small text; on Onyx 4.9 : 1
    ========================================================================== */
 
 :root {
   /* Brand */
-  --color-ink: #080b12;
-  --color-midnight: #0b1220;
   --color-white: #ffffff;
-  --color-sky: #78b9f2;
-  --color-sky-soft: #a5cdf2;
-  --color-azure: #4e8cf5;
-  --color-steel: #263d5b;
-  --color-slate: #4a5b73;
+  --color-ink: #1e1f2b;
+  --color-cornflower: #4e8af7;
+  --color-onyx: #1e2124;
+  --color-midnight: #20262f;
+  --color-footer: #202426;
+  --color-deepest: #0e0f12;
+  /* Text and lines */
+  --color-graphite: #636363;
+  --color-rules: #aaaaaa;
+  --color-ash: #b9b9b9;
+  /* Tints of Cornflower, for gradients and light */
+  --color-deep-blue: #2f5fc4;
+  --color-light-cornflower: #7fa6fa;
+  --color-periwinkle: #9dbbff;
+  --color-pale-blue: #b9ceff;
   /* The supporting ground. */
-  --mist: #f4f7fb;
+  --lavender: #f0eeff;
   /* Icon tiles and quiet marks: ink on it is 15 : 1. */
-  --sky-tile: color-mix(in srgb, var(--color-sky-soft) 55%, var(--color-white));
+  --tile: color-mix(in srgb, var(--color-pale-blue) 55%, var(--color-white));
 
   /* Soft whites: Ink mixed into White, so no new hue enters. */
   --soft-50: color-mix(in oklab, var(--color-ink) 2.5%, var(--color-white));
@@ -42,15 +48,15 @@
 
   /* Derived tints */
   --color-text-primary: var(--color-ink);
-  --color-text-secondary: var(--color-slate);
+  --color-text-secondary: var(--color-graphite);
   /* The softer second line of a two-line heading: solid, as on the Dynvault site. */
   --color-heading-soft: var(--color-text-primary);
   --color-surface: var(--color-white);
-  --color-surface-muted: var(--mist);
-  --color-border: color-mix(in srgb, var(--color-steel) 16%, var(--color-white));
-  --color-rule-strong: color-mix(in srgb, var(--color-steel) 36%, var(--color-white));
+  --color-surface-muted: var(--lavender);
+  --color-border: color-mix(in srgb, var(--color-rules) 45%, var(--color-white));
+  --color-rule-strong: var(--color-rules);
   --color-on-ink: var(--color-white);
-  --color-on-ink-secondary: color-mix(in srgb, var(--color-white) 76%, var(--color-ink));
+  --color-on-ink-secondary: var(--color-ash);
   --color-on-ink-border: color-mix(in srgb, var(--color-white) 18%, var(--color-ink));
   --color-on-ink-surface: color-mix(in srgb, var(--color-white) 6%, var(--color-ink));
 
@@ -65,29 +71,30 @@
     180deg,
     var(--color-white) 0%,
     var(--color-white) 36%,
-    color-mix(in oklab, var(--mist) 3.8%, var(--color-white)) 44%,
-    color-mix(in oklab, var(--mist) 14.6%, var(--color-white)) 52%,
-    color-mix(in oklab, var(--mist) 30.9%, var(--color-white)) 60%,
-    color-mix(in oklab, var(--mist) 50%, var(--color-white)) 68%,
-    color-mix(in oklab, var(--mist) 69.1%, var(--color-white)) 76%,
-    color-mix(in oklab, var(--mist) 85.4%, var(--color-white)) 84%,
-    color-mix(in oklab, var(--mist) 96.2%, var(--color-white)) 92%,
-    var(--mist) 100%
+    color-mix(in oklab, var(--lavender) 3.8%, var(--color-white)) 44%,
+    color-mix(in oklab, var(--lavender) 14.6%, var(--color-white)) 52%,
+    color-mix(in oklab, var(--lavender) 30.9%, var(--color-white)) 60%,
+    color-mix(in oklab, var(--lavender) 50%, var(--color-white)) 68%,
+    color-mix(in oklab, var(--lavender) 69.1%, var(--color-white)) 76%,
+    color-mix(in oklab, var(--lavender) 85.4%, var(--color-white)) 84%,
+    color-mix(in oklab, var(--lavender) 96.2%, var(--color-white)) 92%,
+    var(--lavender) 100%
   );
-  /* The hero: Dynvault's sky, with soft light behind the product. */
-  --hero-ground: radial-gradient(46% 60% at 71% 56%, #cfe5fb, transparent), var(--color-sky-soft);
-  /* Dark chapters: ink, lit from below, as Dynvault's product launch. */
-  --ink-ground: radial-gradient(60% 46% at 50% 78%, #1c3a5f 0%, #0d1828 48%, var(--color-ink) 100%);
+  /* The hero: Dynvault's pale blue, with soft light behind the product. */
+  --hero-ground: radial-gradient(46% 60% at 71% 56%, color-mix(in srgb, var(--color-pale-blue) 50%, var(--color-white)), transparent), var(--color-pale-blue);
+  /* Dark chapters: onyx, lit from below, as Dynvault's product launch. */
+  --ink-ground: radial-gradient(60% 46% at 50% 78%, color-mix(in srgb, var(--color-deep-blue) 50%, transparent), transparent),
+    linear-gradient(var(--color-onyx), var(--color-midnight));
   --ground-handover: linear-gradient(
     180deg,
-    var(--mist) 0%,
-    color-mix(in oklab, var(--mist) 96.2%, var(--color-white)) 12.5%,
-    color-mix(in oklab, var(--mist) 85.4%, var(--color-white)) 25%,
-    color-mix(in oklab, var(--mist) 69.1%, var(--color-white)) 37.5%,
-    color-mix(in oklab, var(--mist) 50%, var(--color-white)) 50%,
-    color-mix(in oklab, var(--mist) 30.9%, var(--color-white)) 62.5%,
-    color-mix(in oklab, var(--mist) 14.6%, var(--color-white)) 75%,
-    color-mix(in oklab, var(--mist) 3.8%, var(--color-white)) 87.5%,
+    var(--lavender) 0%,
+    color-mix(in oklab, var(--lavender) 96.2%, var(--color-white)) 12.5%,
+    color-mix(in oklab, var(--lavender) 85.4%, var(--color-white)) 25%,
+    color-mix(in oklab, var(--lavender) 69.1%, var(--color-white)) 37.5%,
+    color-mix(in oklab, var(--lavender) 50%, var(--color-white)) 50%,
+    color-mix(in oklab, var(--lavender) 30.9%, var(--color-white)) 62.5%,
+    color-mix(in oklab, var(--lavender) 14.6%, var(--color-white)) 75%,
+    color-mix(in oklab, var(--lavender) 3.8%, var(--color-white)) 87.5%,
     var(--color-white) 100%
   );
 
@@ -240,12 +247,12 @@ dd {
 }
 
 ::selection {
-  background: var(--color-sky);
+  background: var(--color-cornflower);
   color: var(--color-ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-azure);
+  outline: 2px solid var(--color-cornflower);
   outline-offset: 3px;
   border-radius: var(--radius-xs);
 }
@@ -283,7 +290,7 @@ dd {
   z-index: 100;
   padding: var(--space-3) var(--space-5);
   border-radius: var(--radius-sm);
-  background: var(--color-sky);
+  background: var(--color-cornflower);
   color: var(--color-ink);
   font-weight: 500;
   text-decoration: none;

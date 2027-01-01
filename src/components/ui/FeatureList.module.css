@@ -21,7 +21,7 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: var(--radius-sm);
-  background: var(--sky-tile);
+  background: var(--tile);
   color: var(--color-ink);
 }
 

@@ -1,9 +1,9 @@
 /* ==========================================================================
-   The gateway, as a measured drawing on the sky-tinted ground: the tower
+   The gateway, as a measured drawing on the lavender ground: the tower
    with its ~35 ft dimension, its head framed and led out to a white detail card
    keyed to the named parts, then the reach and the specs.
    Palette: ink line work at measured strengths, white for the detail
-   view, sky-blue only for the gateway's point on the dimension (decorative,
+   view, cornflower only for the gateway's point on the dimension (decorative,
    never text: 2.2:1 on white).
    ========================================================================== */
 
@@ -15,7 +15,7 @@
   padding-block: var(--section-space);
   overflow-x: clip;
   color: var(--color-ink);
-  background: var(--mist);
+  background: var(--lavender);
 }
 
 /* --- Intro, drawing and key ------------------------------------------------- */
@@ -78,7 +78,7 @@
 }
 
 .gatewayDot {
-  fill: var(--color-sky);
+  fill: var(--color-cornflower);
 }
 
 .tower {
@@ -352,13 +352,13 @@
   vector-effect: non-scaling-stroke;
 }
 
-/* The flow: azure, filling the track to the
+/* The flow: cornflower, filling the track to the
    gateway (pathLength 1), farm by farm at a steady pace; it holds, then
    drains. Every farm runs the same 4.8s cycle, offset 1.2s apart, as in
    How it works. */
 .flow {
   fill: none;
-  stroke: var(--color-azure);
+  stroke: var(--color-cornflower);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-dasharray: 1;
@@ -370,7 +370,7 @@
 /* The glow: only at the flow's moving tip, a short (3.5%) wider stroke,
    blurred by the SVG filter, that rides the tip and fades on arrival. */
 .glow {
-  stroke: var(--color-sky);
+  stroke: var(--color-light-cornflower);
   stroke-width: 6;
   stroke-dasharray: 0.035 2;
   stroke-dashoffset: 0.035;

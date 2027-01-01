@@ -64,7 +64,7 @@ Avoid generic SaaS templates and generic environmental website aesthetics.
 
 ### Colour hierarchy
 
-The Dynvault website's colour theme: White, Ink `#080B12` (into Midnight `#0B1220`), Sky `#78B9F2`, Soft sky `#A5CDF2`, Azure `#4E8CF5`, Slate `#4A5B73`, Steel `#263D5B`, Mist `#F4F7FB`. Roles and rules are in `DESIGN.md` §3.
+The Dynvault website's colour theme: White, Ink `#1E1F2B`, Cornflower `#4E8AF7`, Onyx `#1E2124`, Midnight `#20262F`, Lavender mist `#F0EEFF`, Graphite `#636363`, Ash `#B9B9B9` and the gradient blues. Roles and rules are in `DESIGN.md` §3.
 
 ### Typography
 

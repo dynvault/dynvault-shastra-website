@@ -66,7 +66,7 @@ The pitch deck is marked confidential. Do not automatically publish every intern
 
 ## 5. Brand identity
 
-The site uses the Dynvault website's colour theme (owner's decision, 2026-12-31): White, Ink `#080B12` (into Midnight `#0B1220`), Sky `#78B9F2`, Soft sky `#A5CDF2`, Azure `#4E8CF5`, Slate `#4A5B73`, Steel `#263D5B`, Mist `#F4F7FB`.
+The site uses the Dynvault website's colour theme (owner's decision, 2027-01-02): White, Ink `#1E1F2B`, Cornflower `#4E8AF7`, Onyx `#1E2124`, Midnight `#20262F`, Lavender mist `#F0EEFF`, Graphite `#636363`, Ash `#B9B9B9` and the gradient blues.
 
 Follow `DESIGN.md` for the visual system.
 

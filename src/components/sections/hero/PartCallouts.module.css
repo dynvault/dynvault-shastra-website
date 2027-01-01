@@ -30,14 +30,14 @@
   will-change: transform;
 }
 
-/* The v2 hero's label language on the white stage: a sky-blue anchor with
+/* The v2 hero's label language on the white stage: a cornflower anchor with
    a white ring, an ink hairline leader and a white pill. */
 .dot {
   width: 8px;
   height: 8px;
   margin: -4px 0 0 -4px;
   border-radius: 50%;
-  background: var(--color-sky);
+  background: var(--color-cornflower);
   box-shadow:
     0 0 0 2px var(--color-white),
     0 0 0 3px color-mix(in srgb, var(--color-ink) 30%, transparent);

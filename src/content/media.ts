@@ -12,7 +12,7 @@ export type Media = {
 export const logos = {
   horizontalInk: "/assets/logos/shastra-horizontal-ink.svg",
   horizontalWhite: "/assets/logos/shastra-horizontal-white.svg",
-  markSky: "/assets/logos/shastra-mark-sky.svg",
+  markCornflower: "/assets/logos/shastra-mark-cornflower.svg",
   /** width ÷ height of the horizontal logo viewBox */
   horizontalAspect: 4116.39 / 820.28,
 } as const;

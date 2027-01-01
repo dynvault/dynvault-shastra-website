@@ -54,7 +54,7 @@ then load it in the background before a visitor clicks through (`Supports-Loadin
 ## Experience
 
 The page is one continuous story. Each chapter is a "sheet" that slides over
-the previous one, on white, mist and ink.
+the previous one, on white, lavender and onyx.
 
 1. **Hero** (pinned): the real 3D tracker turns and separates into its
    assemblies, labelled with the pitch deck's own part names.
@@ -74,7 +74,7 @@ the previous one, on white, mist and ink.
 
 ### Colour
 
-The Dynvault website's theme: white, ink and sky. Tokens are in `src/app/globals.css`, rules in `DESIGN.md` §3.
+The Dynvault website's theme, the Dynvault brand palette: white, ink and cornflower. Tokens are in `src/app/globals.css`, rules in `DESIGN.md` §3.
 
 ### Motion architecture
 

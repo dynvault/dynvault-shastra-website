@@ -12,11 +12,11 @@
 
 /* The hero's sky, with soft light behind the content. */
 .sky {
-  --color-text-secondary: var(--color-steel);
-  --sky-tile: color-mix(in srgb, var(--color-white) 70%, transparent);
+  --color-text-secondary: var(--color-ink);
+  --tile: color-mix(in srgb, var(--color-white) 70%, transparent);
   background:
-    radial-gradient(55% 90% at 78% 40%, #cfe5fb, transparent),
-    linear-gradient(200deg, var(--color-sky-soft) 40%, var(--color-sky));
+    radial-gradient(55% 90% at 78% 40%, color-mix(in srgb, var(--color-pale-blue) 50%, var(--color-white)), transparent),
+    linear-gradient(200deg, var(--color-pale-blue) 40%, var(--color-periwinkle));
 }
 
 .mist {
@@ -26,7 +26,7 @@
 .ink {
   --color-text-primary: var(--color-white);
   --color-heading-soft: var(--color-white);
-  --color-text-secondary: rgb(255 255 255 / 0.72);
+  --color-text-secondary: var(--color-ash);
   --color-border: rgb(255 255 255 / 0.16);
   --color-rule-strong: rgb(255 255 255 / 0.3);
   background: var(--ink-ground);

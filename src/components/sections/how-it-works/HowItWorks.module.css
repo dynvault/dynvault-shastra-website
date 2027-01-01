@@ -153,8 +153,8 @@
   color: var(--color-text-secondary);
 }
 
-/* Sky on white is 2.2:1, decorative only (DESIGN.md §3): the number
-   is ink text, and the dash beside it carries the sky-blue accent. */
+/* Cornflower on white is 3.3:1, decorative only (DESIGN.md §3): the number
+   is ink text, and the dash beside it carries the cornflower accent. */
 .index {
   color: var(--color-ink);
 }
@@ -165,7 +165,7 @@
   height: 1px;
   margin: 0 0.5rem;
   vertical-align: middle;
-  background: var(--color-azure);
+  background: var(--color-cornflower);
 }
 
 .name {
@@ -205,8 +205,8 @@
    Every link runs the same 7.5s cycle, offset by its delay (1.5s each). */
 .flow {
   fill: none;
-  /* Azure: bright, still clear on white. */
-  stroke: var(--color-azure);
+  /* Cornflower: bright, still clear on white. */
+  stroke: var(--color-cornflower);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-dasharray: 1;
@@ -216,11 +216,11 @@
 
 /* The glow: only at the leading tip of the flow. A short (3.5% of the link)
    wider stroke, softly blurred by an SVG filter (see NetworkStory), in
-   the lighter sky so it reads as light. It rides the tip at the
+   the lighter tint so it reads as light. It rides the tip at the
    same pace as the fill (dash offset 0.035 → −0.965 over the same 20%), then
    fades as the flow arrives. */
 .glow {
-  stroke: var(--color-sky);
+  stroke: var(--color-light-cornflower);
   stroke-width: 6;
   stroke-dasharray: 0.035 2;
   stroke-dashoffset: 0.035;

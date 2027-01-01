@@ -9,7 +9,7 @@
 }
 
 .dot {
-  fill: var(--color-azure);
+  fill: var(--color-cornflower);
   transform-box: fill-box;
   transform-origin: center;
 }

@@ -4,7 +4,7 @@ type ButtonLinkProps = {
   href: string;
   children: React.ReactNode;
   /**
-   * primary: the single key action (an ink body with a sky key).
+   * primary: the single key action (an ink body with a cornflower key).
    * secondary: solid ink, for light grounds.
    * outline: a hairline-outlined secondary action on white (hero).
    * text / text-on-dark: an understated link with an arrow.

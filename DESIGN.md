@@ -48,29 +48,31 @@ Every section has its own visual purpose and composition. Consistency comes from
 
 ## 3. Brand colour system
 
-The site uses the colour theme of the Dynvault website (owner's decision, 2026-12-31). It replaced Emerald, Tangerine and Mint. Values are tokens in `src/app/globals.css` and match `dynvault-website/app/globals.css`; change both together.
+The site uses the Dynvault brand palette, exactly as the Dynvault website does (owner's decision, 2027-01-02). It replaced the earlier cornflower set. Source: `dynvault-assets/DYNVAULT_Colour_Palette_Complete.pdf`. Values are tokens in `src/app/globals.css` and match `dynvault-website/app/globals.css`; change both together.
 
 | Token | Colour | Value | Role |
 | --- | --- | --- | --- |
 | `--color-white` | White | `#FFFFFF` | Dominant foundation: most surfaces |
-| `--color-ink` | Ink | `#080B12` | All type, the key action, the close (into Midnight `#0B1220`) |
-| `--color-sky` | Sky | `#78B9F2` | The accent: arrow keys, markers, active states |
-| `--color-sky-soft` | Soft sky | `#A5CDF2` | The hero's sky, quiet marks, type on ink |
-| `--color-azure` | Azure | `#4E8CF5` | Focus rings and thin signals |
-| `--color-slate` | Slate | `#4A5B73` | Secondary type on white |
-| `--color-steel` | Steel | `#263D5B` | Secondary type on the hero's sky, base of the rules |
-| `--mist` | Mist | `#F4F7FB` | The one supporting ground |
+| `--color-ink` | Ink | `#1E1F2B` | All type on light grounds, the key action |
+| `--color-cornflower` | Cornflower | `#4E8AF7` | The accent: arrow keys, markers, active states, focus rings, signals |
+| `--color-onyx`, `--color-midnight`, `--color-footer` | Onyx, Midnight, Footer | `#1E2124`, `#20262F`, `#202426` | Dark chapters, the menu, the close |
+| `--lavender` | Lavender mist | `#F0EEFF` | The one supporting ground |
+| `--color-graphite` | Graphite | `#636363` | Secondary type on light grounds |
+| `--color-ash` | Ash grey | `#B9B9B9` | Secondary type on dark grounds |
+| `--color-rules` | Rules | `#AAAAAA` | Lines and borders |
+| `--color-pale-blue`, `--color-periwinkle`, `--color-light-cornflower`, `--color-deep-blue` | Gradient blues | `#B9CEFF`, `#9DBBFF`, `#7FA6FA`, `#2F5FC4` | Blue grounds, gradients and light |
+| `--color-deepest` | Deepest | `#0E0F12` | Shadows |
 
 ### Colour rules
 
-- The hero, Customer value and the closing Dynvault panel are sky. Problem, App and the close are ink, lit from below (`--ink-ground`). The rest is white or mist.
-- The menu is Dynvault's floating ink bar, the same over every chapter.
+- The hero, Customer value and the closing Dynvault panel are pale blue. Problem, App and the close are dark, with a deep-blue glow (`--ink-ground`). The rest is white or lavender.
+- The menu is Dynvault's floating onyx bar, the same over every chapter.
 - Type is Host Grotesk, Dynvault's typeface, at weight 500; headings are one solid colour.
-- The key action is an ink body with a sky key, as on the Dynvault site. On ink grounds its body is white.
-- Sky on White is 2.1 : 1: decorative only, never text, and never white text on sky. Ink on Sky is 9.4 : 1.
+- The key action is an ink body with a cornflower key, as on the Dynvault site. On dark grounds its body is white.
+- Cornflower on White is 3.3 : 1: never small text, and no white text on cornflower. Ink on Cornflower is 4.9 : 1.
 - Tints and gradients are mixed only from these colours, with eased stops so no band shows.
 - Product renders, trees, photographs and the app's real screens keep their natural colours.
-- Logo files: `shastra-horizontal-ink.svg`, `shastra-mark-ink.svg` and `shastra-mark-sky.svg` are the official artwork in theme colours. The originals stay in `public/assets/logos`.
+- Logo files: `shastra-horizontal-ink.svg`, `shastra-mark-ink.svg` and `shastra-mark-cornflower.svg` are the official artwork in theme colours. The originals stay in `public/assets/logos`.
 
 ## 4. Typography
 
@@ -152,7 +154,7 @@ This is what separates a bespoke product site from a generated one.
 
 - Compose each render deliberately: crop, scale and position it for the story the section tells (a macro of the cap, the exploded view for construction, the tower for height and placement).
 - Prefer a few large, well-composed images over many small ones.
-- Light and colour around the product (a sky ground, a sky-blue rim light, white space) should flatter the render, never compete with it.
+- Light and colour around the product (a pale-blue ground, a cornflower rim light, white space) should flatter the render, never compete with it.
 
 ### Section transitions
 
@@ -290,7 +292,7 @@ Do not:
 
 - Use an unrelated 3D tracker model.
 - Add colours outside the brand direction.
-- Use sky for text on white.
+- Use cornflower for small text on white.
 - Use animations that interfere with reading.
 - Invent product features to fill empty sections.
 - Use fabricated metrics or testimonials.

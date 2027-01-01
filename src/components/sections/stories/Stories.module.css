@@ -1,14 +1,14 @@
 /* ==========================================================================
    Stories — what sandalwood growers say about SHASTRA ("Stories" in the nav).
-   On white, with ink and sky-blue kept small. Desktop and laptops: a
+   On white, with ink and cornflower kept small. Desktop and laptops: a
    compact player on the left; who is speaking and every story on the
    right, the whole section (heading included) fitting one screen under the
    header. Tablets and phones: player, speaker, stories, top to bottom.
    The player is the one dark thing: each video sits whole over a softly
    blurred copy of its own poster, so portrait and landscape videos share
    one frame without black bars.
-   Contrast on white: ink 13:1; text-secondary 5.4:1; ink on soft sky
-   tint 12:1; ink on sky-blue 5.7:1; white on the player shade 7:1+.
+   Contrast on white: ink 13:1; text-secondary 5.4:1; ink on cornflower
+   tint 12:1; ink on cornflower 5.7:1; white on the player shade 7:1+.
    ========================================================================== */
 
 /* Less air above the heading than other sections: from the nav, the
@@ -101,7 +101,7 @@ section.section {
   width: 2.75rem;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--color-sky);
+  background: var(--color-cornflower);
   color: var(--color-ink);
   transition: scale var(--duration-base) var(--ease-out);
 }
@@ -210,11 +210,11 @@ section.section {
   color: var(--color-text-secondary);
 }
 
-/* What the video covers: set off by a short sky-blue rule. */
+/* What the video covers: set off by a short cornflower rule. */
 .speakerSummary {
   max-width: 34rem;
   padding-left: var(--space-5);
-  border-left: 2px solid var(--color-azure);
+  border-left: 2px solid var(--color-cornflower);
   font-size: var(--text-lead);
   line-height: 1.55;
   color: var(--color-ink);
@@ -316,7 +316,7 @@ section.section {
   left: 0;
   z-index: 2;
   height: 3px;
-  background: var(--color-sky);
+  background: var(--color-cornflower);
   transform-origin: left;
   transition: transform 250ms linear;
 }
@@ -359,7 +359,7 @@ section.section {
   margin-top: var(--space-1);
   padding: 0.0625rem var(--space-2);
   border-radius: var(--radius-pill);
-  background: var(--color-sky-soft);
+  background: var(--color-pale-blue);
   color: var(--color-ink);
   font-size: var(--text-label);
   font-weight: 500;
@@ -369,7 +369,7 @@ section.section {
   width: 0.375rem;
   height: 0.375rem;
   border-radius: 50%;
-  background: var(--color-sky);
+  background: var(--color-cornflower);
 }
 
 /* Phones: a smaller thumbnail, and the role on up to two lines. */

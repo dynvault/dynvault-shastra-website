@@ -10,7 +10,7 @@ const TRACE = "M0 16h58l6-10 8 22 7-26 6 14h71";
 
 /**
  * The SHASTRA heartbeat trace. Decorative only. When animated, a soft
- * ink light travels the line every few seconds and the sky-blue end
+ * ink light travels the line every few seconds and the cornflower end
  * point gives one gentle beat as it arrives (static under reduced motion).
  */
 export function HeartbeatLine({ className, animated = false }: HeartbeatLineProps) {

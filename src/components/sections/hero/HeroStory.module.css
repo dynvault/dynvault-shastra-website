@@ -4,19 +4,18 @@
    Story mode (html.js + motion allowed): a pinned, full-viewport stage where
    the 3D tracker turns and separates while copy cross-fades.
 
-   Colour: the sky of the Dynvault hero, lighter behind the product. Ink sets the type, steel the secondary type (6.6 : 1 on the
-   deepest sky). Icon tiles and rules are cut from white and ink.
+   Colour: the sky of the Dynvault hero, lighter behind the product. Ink sets all type (10.4 : 1). Icon tiles and rules are cut from white and ink.
    ========================================================================== */
 
 /* The outer ground is the same sky, so the stage's recede at the end of the pin
    reveals no edge. */
 .hero {
   position: relative;
-  --color-text-secondary: var(--color-steel);
+  --color-text-secondary: var(--color-ink);
   --color-border: color-mix(in srgb, var(--color-ink) 16%, transparent);
   --color-rule-strong: color-mix(in srgb, var(--color-ink) 45%, transparent);
-  --sky-tile: color-mix(in srgb, var(--color-white) 60%, transparent);
-  background: var(--color-sky-soft);
+  --tile: color-mix(in srgb, var(--color-white) 60%, transparent);
+  background: var(--color-pale-blue);
   color: var(--color-ink);
 }
 
@@ -182,7 +181,7 @@
   width: 2.25rem;
   height: 2.25rem;
   border-radius: var(--radius-sm);
-  background: var(--sky-tile);
+  background: var(--tile);
   color: var(--color-ink);
 }
 

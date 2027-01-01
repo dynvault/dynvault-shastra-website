@@ -56,7 +56,7 @@
   height: 2.5rem;
   margin-top: 0.125rem;
   border-radius: var(--radius-sm);
-  background: var(--sky-tile);
+  background: var(--tile);
   color: var(--color-ink);
 }
 
@@ -83,14 +83,14 @@
   scroll-margin-top: var(--header-height);
 }
 
-/* One quiet soft sky panel: the label and its Target tag, the figure, the note. */
+/* One quiet cornflower panel: the label and its Target tag, the figure, the note. */
 .battery {
   display: grid;
   align-content: space-between;
   gap: var(--space-8);
   padding: clamp(var(--space-6), 3vw, var(--space-10));
   border-radius: var(--radius-lg);
-  background: var(--mist);
+  background: var(--lavender);
 }
 
 .batteryHead {
@@ -112,7 +112,7 @@
 .batteryTag {
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-pill);
-  background: var(--color-sky);
+  background: var(--color-cornflower);
   font-size: var(--text-label);
   font-weight: 500;
   color: var(--color-ink);

@@ -64,9 +64,9 @@
   border-radius: var(--radius-pill) 0 0 var(--radius-pill);
   background: linear-gradient(
     to right,
-    rgb(78 140 245 / 0.18),
-    var(--color-azure) 70%,
-    var(--color-sky-soft)
+    color-mix(in srgb, var(--color-cornflower) 18%, transparent),
+    var(--color-cornflower) 70%,
+    var(--color-pale-blue)
   );
   transform-origin: left center;
 }
@@ -184,7 +184,7 @@
   gap: var(--space-3);
   padding: var(--space-8);
   border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 4rem;
-  background: linear-gradient(215deg, #d5eafd, var(--color-sky) 45%, var(--color-azure));
+  background: linear-gradient(215deg, var(--color-pale-blue), var(--color-light-cornflower) 45%, var(--color-cornflower));
   color: var(--color-ink);
 }
 
