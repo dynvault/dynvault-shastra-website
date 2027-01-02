@@ -50,6 +50,12 @@ so `npm run build` leaves the original videos (`public/assets/video`) out of `ou
 Put this site on the same parent domain as the Dynvault site (`shastra.example.com` and `example.com`): Chrome and Edge
 then load it in the background before a visitor clicks through (`Supports-Loading-Mode` in `_headers`,
 `src/lib/prerender.ts`). On two `*.pages.dev` addresses browsers do not allow this.
+Safari and Firefox cannot load a page in the background. For them the build writes `out/preload.json`
+(`scripts/write-preload-list.mjs`), a list of the files this site opens with, and the Dynvault site fetches those ahead of a
+click. `_headers` allows `https://dynvault.in` to do so.
+
+A click on Dynvault's "Explore SHASTRA" crosses over with the mark: this page opens on the same picture the Dynvault site
+ends with (`src/lib/arrival.ts`), then brings in its content. Change both sites together, and publish them together.
 
 ## Experience
 

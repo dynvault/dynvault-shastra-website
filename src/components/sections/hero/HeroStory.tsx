@@ -14,6 +14,7 @@ import { hero, trackerStory } from "@/content/product";
 import { site } from "@/content/site";
 import { IMMERSIVE_MEDIA, isImmersive, useImmersive } from "@/lib/experience";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
+import { openFromDynvault } from "@/lib/arrival";
 import { whenPageOpened } from "@/lib/prerender";
 import styles from "./HeroStory.module.css";
 import { PartCallouts } from "./PartCallouts";
@@ -141,15 +142,21 @@ export function HeroStory() {
       // GSAP rather than CSS: the hero pin moves the stage into its spacer on
       // every ScrollTrigger refresh, which restarts CSS animations.
       mm.add(MOTION_OK, () => {
+        const q = gsap.utils.selector(root);
+        const enter = (from: gsap.TweenVars, delay: number) =>
+          gsap.from(q("[data-intro-item]"), {
+            ...from,
+            autoAlpha: 0,
+            duration: 1.1,
+            ease: "power3.out",
+            stagger: 0.08,
+            delay,
+          });
+        // From Dynvault the words slide in sideways, on from the page that slid away.
+        const arrival = openFromDynvault(q("[data-mark]")[0], () => enter({ x: Math.min(160, window.innerWidth * 0.12) }, 0));
+        if (arrival) return arrival;
         if (performance.now() > ENTRANCE_WINDOW_MS) return;
-        gsap.from(gsap.utils.selector(root)("[data-intro-item]"), {
-          y: 36,
-          autoAlpha: 0,
-          duration: 1.1,
-          ease: "power3.out",
-          stagger: 0.08,
-          delay: 0.1,
-        });
+        enter({ y: 36 }, 0.1);
       });
 
       // The pinned story is for wide screens; narrow ones read the hero as a

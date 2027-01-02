@@ -191,6 +191,11 @@ html[data-landing] :is(main, body > footer) {
   visibility: hidden;
 }
 
+/* Coming from Dynvault (lib/arrival): never a white frame between the two sites. */
+html[data-arrival] {
+  background: var(--color-pale-blue);
+}
+
 /* Native smooth anchors only when Lenis is not running. */
 html:not(.lenis) {
   scroll-behavior: smooth;

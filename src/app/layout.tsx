@@ -4,6 +4,7 @@ import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { site } from "@/content/site";
+import { ARRIVAL_SCRIPT } from "@/lib/arrival";
 import { LANDING_SCRIPT } from "@/lib/landing";
 import "lenis/dist/lenis.css";
 import "./globals.css";
@@ -48,8 +49,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         {/* Enables scroll-story layouts before first paint; without JS the page stays a normal document.
-            Then: a refresh opens where the page was left (lib/landing). */}
-        <script dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add("js");${LANDING_SCRIPT}` }} />
+            Then: a refresh opens where the page was left (lib/landing), and
+            a visitor from Dynvault arrives with the mark (lib/arrival). */}
+        <script dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add("js");${LANDING_SCRIPT};${ARRIVAL_SCRIPT}` }} />
       </head>
       <body>
         <a className="skip-link" href="#main">

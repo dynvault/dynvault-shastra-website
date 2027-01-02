@@ -119,3 +119,19 @@
     font-size: var(--text-small);
   }
 }
+
+/* Arriving from Dynvault (lib/arrival): the bar drops in once the page opens. */
+:global(html[data-arrival=""]) .header {
+  opacity: 0;
+}
+
+:global(html[data-arrival="open"]) .header {
+  animation: arrive 900ms 150ms var(--ease-out) backwards;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 -1.5rem;
+  }
+}

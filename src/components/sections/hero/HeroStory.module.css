@@ -60,7 +60,8 @@
   height: min(var(--size), 96vw);
   aspect-ratio: 768.82 / 820.28;
   background: color-mix(in srgb, var(--color-white) 42%, transparent);
-  mask: url("/assets/logos/shastra-mark-ink.svg") center / contain no-repeat;
+  /* assets/logos/shastra-mark-ink.svg, written out so it is there in the very first frame (lib/arrival). */
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='115.59 89.86 768.82 820.28'%3E%3Cpath d='M 173.18 361.84 A 22.44 22.44 0 0 0 158.41 385.79 L 164.68 435.60 A 20.03 20.03 0 0 0 183.08 453.07 A 951.79 951.79 0 0 1 408.16 497.49 L 408.16 497.49 A 15.22 15.22 0 0 0 425.34 491.78 L 456.89 446.96 A 17.63 17.63 0 0 0 447.42 419.89 L 356.88 393.43 A 3.21 3.21 0 0 1 356.71 387.33 L 674.19 274.96 A 4.01 4.01 0 0 1 678.80 281.04 L 393.54 686.23 A 19.23 19.23 0 0 0 398.20 713.03 L 437.78 740.90 A 17.63 17.63 0 0 0 462.35 736.63 L 747.75 331.23 A 4.81 4.81 0 0 1 756.49 334.00 L 756.49 667.26 A 4.01 4.01 0 0 1 749.23 669.60 L 696.13 595.71 A 18.43 18.43 0 0 0 666.09 595.86 L 636.56 637.81 A 18.43 18.43 0 0 0 636.88 659.46 A 1047.72 1047.72 0 0 1 752.98 856.18 L 752.98 856.18 A 19.23 19.23 0 0 0 774.75 867.03 L 824.89 855.71 A 21.64 21.64 0 0 0 841.77 834.61 L 841.77 150.13 A 17.63 17.63 0 0 0 818.26 133.51 Z'/%3E%3C/svg%3E") center / contain no-repeat;
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -510,4 +511,32 @@
     grid-column: 1;
   }
 
+}
+
+/* ==========================================================================
+   Arriving from Dynvault (lib/arrival): only the ground and the mark, where
+   the Dynvault site left them. Its "Crossing over" styles hold the same
+   places; change both together.
+   ========================================================================== */
+
+:global(html[data-arrival=""]) .visual .canvas,
+:global(html[data-arrival=""]) .visual .fallback,
+:global(html[data-arrival=""]) .intro > * {
+  opacity: 0;
+}
+
+@media (max-width: 959px) {
+  .backdrop {
+    transition: opacity 900ms var(--ease-out);
+  }
+
+  :global(html[data-arrival=""]) .backdrop {
+    opacity: 0;
+  }
+
+  :global(html[data-arrival=""]) .mark {
+    --size: min(44svh, 70vw);
+    position: fixed;
+    top: 50svh;
+  }
 }
