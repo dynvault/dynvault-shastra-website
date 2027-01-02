@@ -61,12 +61,13 @@ The site uses the Dynvault brand palette, exactly as the Dynvault website does (
 | `--color-ash` | Ash grey | `#B9B9B9` | Secondary type on dark grounds |
 | `--color-rules` | Rules | `#AAAAAA` | Lines and borders |
 | `--color-pale-blue`, `--color-periwinkle`, `--color-light-cornflower`, `--color-deep-blue` | Gradient blues | `#B9CEFF`, `#9DBBFF`, `#7FA6FA`, `#2F5FC4` | Blue grounds, gradients and light |
-| `--color-deepest` | Deepest | `#0E0F12` | Shadows |
+| `--color-deepest` | Deepest | `#0E0F12` | The menu bar, shadows |
+| `--color-dark-border` | Dark border | `#494A4B` | Light on the phone frame |
 
 ### Colour rules
 
-- The hero, Customer value and the closing Dynvault panel are pale blue. Problem, App and the close are dark, with a deep-blue glow (`--ink-ground`). The rest is white or lavender.
-- The menu is Dynvault's floating onyx bar, the same over every chapter.
+- The hero and Customer value are pale blue. The closing Dynvault panel is white with the ink mark. Problem, App and the close are dark, with a deep-blue glow (`--ink-ground`). The rest is white or lavender.
+- The menu is Dynvault's floating bar, solid Deepest with white links, the same over every chapter.
 - Type is Host Grotesk, Dynvault's typeface, at weight 500; headings are one solid colour.
 - The key action is an ink body with a cornflower key, as on the Dynvault site. On dark grounds its body is white.
 - Cornflower on White is 3.3 : 1: never small text, and no white text on cornflower. Ink on Cornflower is 4.9 : 1.

@@ -14,9 +14,9 @@
   /* Brushed titanium in deep ink: a few tonal steps, no colour cast. */
   background: linear-gradient(
     140deg,
-    color-mix(in oklab, var(--ink-deep) 70%, #3d4654) 0%,
+    color-mix(in oklab, var(--ink-deep) 70%, var(--color-dark-border)) 0%,
     var(--ink-deep) 34%,
-    color-mix(in oklab, var(--ink-deep) 82%, #475163) 58%,
+    color-mix(in oklab, var(--ink-deep) 82%, var(--color-dark-border)) 58%,
     var(--ink-deep) 100%
   );
   box-shadow:
@@ -33,7 +33,7 @@
   position: absolute;
   width: 1.2cqw;
   border-radius: 1cqw;
-  background: color-mix(in oklab, var(--ink-deep) 80%, #475163);
+  background: color-mix(in oklab, var(--ink-deep) 80%, var(--color-dark-border));
 }
 
 .body::before {
@@ -72,6 +72,6 @@
   width: 30cqw;
   height: 8.4cqw;
   border-radius: 99px;
-  background: #05070a;
+  background: var(--color-deepest);
   transform: translateX(-50%);
 }

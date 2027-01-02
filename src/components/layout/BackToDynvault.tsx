@@ -2,8 +2,8 @@ import { site } from "@/content/site";
 import styles from "./BackToDynvault.module.css";
 
 /**
- * The page's last panel, one large link to the company site: Dynvault's sky
- * and its mark, whose blue key locks into place as the panel arrives.
+ * The page's last panel, one large link to the company site: white,
+ * with Dynvault's mark, whose blue key locks into place as the panel arrives.
  */
 export function BackToDynvault() {
   return (

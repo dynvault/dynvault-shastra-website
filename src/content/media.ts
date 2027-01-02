@@ -53,7 +53,7 @@ export const media = {
   treeWhole: {
     src: "/assets/images/tree-broad.webp",
     width: 1200,
-    height: 1360,
+    height: 1318,
     alt: "A standing sandalwood tree, whole from its roots to its broad crown.",
   },
   solutionEntering: {
@@ -123,7 +123,7 @@ export const media = {
 } satisfies Record<string, Media>;
 
 /** Where the tracker enters the trunk in `media.treeWhole` (fractions of it; printed by scripts/solution-stills.mjs). */
-export const TREE_CAP = { x: 0.499, y: 0.698 } as const;
+export const TREE_CAP = { x: 0.49, y: 0.721 } as const;
 
 /**
  * The gateway's farms, decorative: groves of the site's own tree, and the

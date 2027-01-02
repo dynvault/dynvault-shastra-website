@@ -1,4 +1,4 @@
-/* The Dynvault site's floating bar: ink glass over every chapter. */
+/* The Dynvault site's floating bar: solid and near black over every chapter. */
 .header {
   --button-face: var(--color-white);
   --button-label: var(--color-ink);
@@ -22,16 +22,13 @@
   pointer-events: auto;
 }
 
-/* The glass is its own layer: a backdrop filter on the bar itself would trap
-   the menu panel (position: fixed) inside it. */
 .inner::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: 1rem;
-  background: color-mix(in srgb, var(--color-onyx) 90%, transparent);
-  backdrop-filter: blur(20px) saturate(1.6);
+  background: var(--color-deepest);
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.1),
     inset 0 1px 0 rgb(255 255 255 / 0.16),
@@ -65,13 +62,12 @@
   padding-inline: 1.05rem;
   font-size: 0.9375rem;
   text-decoration: none;
-  color: var(--color-ash);
+  color: var(--color-white);
   transition: color var(--duration-fast) var(--ease-out);
 }
 
-.link:hover,
-.link[aria-current] {
-  color: var(--color-white);
+.link:hover:not([aria-current]) {
+  color: var(--color-light-cornflower);
 }
 
 /* A soft panel behind the section in view, gliding between links (NavLinks). */

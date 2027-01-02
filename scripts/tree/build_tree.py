@@ -151,13 +151,14 @@ SCAFFOLDS = [
 
 # Limbs that reach out past the round of the crown, so its outline is
 # branches, not a ball (the owner's wish): the same reach left and right, in
-# three tiers, and a short pair below the leader, which rises in one peak. Same columns; each is grown
-# to the right and mirrored to the left.
+# three tiers, and two climbing pairs below the leader, which rises in one
+# peak. Same columns; each is grown to the right and mirrored to the left.
 REACHING = [
-    (42, 6, 133, 25, 0.7),
-    (78, -6, 126, 31, 0.6),
-    (114, 8, 106, 41, 0.5),
-    (150, -14, 68, 47, 0.35),
+    (42, 6, 152, 25, 0.7),
+    (78, -6, 146, 31, 0.6),
+    (114, 8, 125, 41, 0.5),
+    (150, -14, 86, 49, 0.35),
+    (166, 12, 52, 56, 0.25),
 ]
 # The ends of those limbs: foliage gathers there (see colonise).
 REACHING_LIMBS = []
@@ -338,9 +339,9 @@ def colonise(trunk, limb_nodes):
                 points.append(p)
 
     # The leader's own peak, a little off centre.
-    for _ in range(70 if QUICK else 150):
+    for _ in range(70 if QUICK else 190):
         up = reach_rng.random()
-        points.append(Vector((4 + reach_rng.gauss(0, 15 - 9 * up), -2 + reach_rng.gauss(0, 15 - 9 * up), 206 + 22 * up)))
+        points.append(Vector((4 + reach_rng.gauss(0, 15 - 9 * up), -2 + reach_rng.gauss(0, 15 - 9 * up), 206 + 50 * up)))
 
     grow_from = [n for limb in REACHING_LIMBS for n, s, _ in limb if s > 0.5]
     grow_from += [n for n, s, _ in limb_nodes if s > 0.25] + [n for n in trunk if n.co.z > 110]
@@ -1023,7 +1024,9 @@ def place_sprays(chain_list, sprays):
         tip = chain[-1]
         candidates = chain[-6:] if len(chain) > 6 else chain[1:]
         # A leafy clump at each tip (sprays fanned round it), single sprays behind it.
-        jobs = [(tip, a) for a in (-0.7, 0.9)] + [(n, 0.0) for n in candidates if n is not tip and r.random() < 0.55]
+        # Not every one: an airy crown, light and limbs showing between its masses.
+        fans = (-0.7, 0.9) if r.random() < 0.42 else (0.1,)
+        jobs = [(tip, a) for a in fans] + [(n, 0.0) for n in candidates if n is not tip and r.random() < 0.34]
         for node, fan in jobs:
             # A spray hangs ≈ 12 below its twig and spreads ≈ 8 to the side.
             if not bears_leaves(node.co):

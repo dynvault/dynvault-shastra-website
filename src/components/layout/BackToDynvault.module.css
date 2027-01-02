@@ -1,11 +1,11 @@
-/* Ink on these blues: 6.7 : 1 or more. The mark is decorative. */
+/* White, with the mark in its official colours for light grounds. */
 .panel {
   display: block;
   overflow: clip;
   margin-top: clamp(var(--space-8), 4vw, var(--space-12));
   /* Dynvault's one large corner, taken from the blue piece in its mark. */
   border-top-left-radius: clamp(4.5rem, 11vw, 11rem);
-  background: linear-gradient(200deg, var(--color-pale-blue), var(--color-periwinkle) 45%, var(--color-light-cornflower));
+  background: var(--color-white);
   color: var(--color-ink);
   text-decoration: none;
 }
@@ -65,7 +65,7 @@
   right: var(--page-gutter);
   width: clamp(15rem, 27vw, 25rem);
   overflow: visible;
-  color: var(--color-white);
+  color: var(--color-ink);
 }
 
 .key {
